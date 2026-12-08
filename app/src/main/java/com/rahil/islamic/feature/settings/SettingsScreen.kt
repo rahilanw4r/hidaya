@@ -66,6 +66,7 @@ private enum class SettingsPicker {
 @Composable
 fun SettingsScreen(
     onBack: () -> Unit,
+    onOpenDownloads: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -194,6 +195,20 @@ fun SettingsScreen(
                         onClick = { activePicker = SettingsPicker.HIGH_LATITUDE },
                     )
                 }
+            }
+
+            SectionHeader(title = "Downloads")
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = colors.surface,
+                border = BorderStroke(1.dp, colors.outline),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                SettingsRowItem(
+                    title = "My downloads",
+                    value = "Quran translations, Tajweed, and 15-line Mushaf",
+                    onClick = onOpenDownloads,
+                )
             }
 
             SectionHeader(title = "About")

@@ -23,6 +23,7 @@ import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.feature.hadith.BooksScreen
 import com.rahil.islamic.feature.home.HomeScreen
 import com.rahil.islamic.feature.qibla.QiblaScreen
+import com.rahil.islamic.feature.quran.OfflineDownloadsScreen
 import com.rahil.islamic.feature.quran.QuranReaderScreen
 import com.rahil.islamic.feature.quran.QuranScreen
 import com.rahil.islamic.feature.quran.QuranSearchScreen
@@ -91,6 +92,7 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
             composable(BottomNavDestination.QURAN.route) {
                 QuranScreen(
                     onOpenSearch = { navController.navigate(AppRoutes.QURAN_SEARCH) },
+                    onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                     onOpenSurah = { surahId, ayahNumber ->
                         navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
                     },
@@ -111,10 +113,16 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
             composable(AppRoutes.SETTINGS) {
                 SettingsScreen(
                     onBack = { navController.popBackStack() },
+                    onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                 )
             }
             composable(AppRoutes.TASBIH) {
                 TasbihScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(AppRoutes.QURAN_DOWNLOADS) {
+                OfflineDownloadsScreen(
                     onBack = { navController.popBackStack() },
                 )
             }
@@ -141,6 +149,7 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
             ) {
                 QuranReaderScreen(
                     onBack = { navController.popBackStack() },
+                    onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                 )
             }
             composable(
@@ -151,6 +160,7 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
             ) {
                 QuranReaderScreen(
                     onBack = { navController.popBackStack() },
+                    onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                 )
             }
         }
