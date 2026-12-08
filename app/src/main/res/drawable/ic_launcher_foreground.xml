@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer rotated square (45 deg) -->
+    <path
+        android:pathData="M54,28 L80,54 L54,80 L28,54 Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#E0B861"
+        android:strokeLineJoin="round" />
+    <!-- Axis-aligned square -->
+    <path
+        android:pathData="M35.6,35.6 L72.4,35.6 L72.4,72.4 L35.6,72.4 Z"
+        android:strokeWidth="2.4"
+        android:strokeColor="#E0B861"
+        android:strokeLineJoin="round" />
+    <!-- Center circle -->
+    <path
+        android:fillColor="#2E9E6B"
+        android:pathData="M54,54m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0" />
+</vector>
