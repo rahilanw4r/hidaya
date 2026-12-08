@@ -613,6 +613,56 @@ object IslamicIcons {
         }
     }
 
+    val Calendar: ImageVector by lazy {
+        lineIcon("Calendar") {
+            strokePath {
+                moveTo(5f, 4f)
+                horizontalLineTo(19f)
+                arcTo(2f, 2f, 0f, false, true, 21f, 6f)
+                verticalLineTo(20f)
+                arcTo(2f, 2f, 0f, false, true, 19f, 22f)
+                horizontalLineTo(5f)
+                arcTo(2f, 2f, 0f, false, true, 3f, 20f)
+                verticalLineTo(6f)
+                arcTo(2f, 2f, 0f, false, true, 5f, 4f)
+                close()
+                moveTo(16f, 2f)
+                verticalLineTo(6f)
+                moveTo(8f, 2f)
+                verticalLineTo(6f)
+                moveTo(3f, 10f)
+                horizontalLineTo(21f)
+            }
+        }
+    }
+
+    val Grid: ImageVector by lazy {
+        lineIcon("Grid") {
+            strokePath {
+                moveTo(4f, 4f)
+                horizontalLineTo(10f)
+                verticalLineTo(10f)
+                horizontalLineTo(4f)
+                close()
+                moveTo(14f, 4f)
+                horizontalLineTo(20f)
+                verticalLineTo(10f)
+                horizontalLineTo(14f)
+                close()
+                moveTo(14f, 14f)
+                horizontalLineTo(20f)
+                verticalLineTo(20f)
+                horizontalLineTo(14f)
+                close()
+                moveTo(4f, 14f)
+                horizontalLineTo(10f)
+                verticalLineTo(20f)
+                horizontalLineTo(4f)
+                close()
+            }
+        }
+    }
+
     private fun lineIcon(
         name: String,
         content: ImageVector.Builder.() -> Unit,

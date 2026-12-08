@@ -1,0 +1,142 @@
+package com.rahil.islamic.feature.tools
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.rahil.islamic.domain.IslamicCalendarProvider
+import com.rahil.islamic.domain.model.HijriCalendarDay
+import com.rahil.islamic.domain.model.HijriMonthGrid
+import com.rahil.islamic.domain.model.PresetCities
+import com.rahil.islamic.domain.model.RamadanDayEntry
+import com.rahil.islamic.domain.repository.AppPreferencesRepository
+import com.rahil.islamic.domain.repository.LocationRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.LocalDate
+import java.time.ZoneId
+import javax.inject.Inject
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class CalendarToolTab(val label: String) {
+    HIJRI("Hijri Calendar"),
+    RAMADAN("Ramadan Timetable"),
+}
+
+data class HijriCalendarUiState(
+    val activeTab: CalendarToolTab = CalendarToolTab.HIJRI,
+    val grid: HijriMonthGrid = IslamicCalendarProvider.currentHijriYearMonth().let { (y, m) ->
+        IslamicCalendarProvider.buildHijriMonth(y, m)
+    },
+    val selectedDay: HijriCalendarDay? = null,
+    val ramadanYear: Int = IslamicCalendarProvider.targetRamadanHijriYear(),
+    val ramadanEntries: List<RamadanDayEntry> = emptyList(),
+    val locationLabel: String = PresetCities.DEFAULT.displayLabel,
+    val methodLabel: String = "",
+    val zoneId: ZoneId = ZoneId.systemDefault(),
+) {
+    val displayedDay: HijriCalendarDay?
+        get() = selectedDay ?: grid.days.firstOrNull { it.isToday } ?: grid.days.firstOrNull()
+}
+
+@HiltViewModel
+class HijriCalendarViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val preferencesRepository: AppPreferencesRepository,
+    private val locationRepository: LocationRepository,
+) : ViewModel() {
+
+    private val initialRamadan = savedStateHandle.get<String>("tab") == "ramadan"
+
+    private val _uiState = MutableStateFlow(
+        HijriCalendarUiState(
+            activeTab = if (initialRamadan) CalendarToolTab.RAMADAN else CalendarToolTab.HIJRI,
+        ),
+    )
+    val uiState: StateFlow<HijriCalendarUiState> = _uiState.asStateFlow()
+
+    init {
+        loadRamadanSchedule(ramadanYear = _uiState.value.ramadanYear)
+    }
+
+    fun selectTab(tab: CalendarToolTab) {
+        _uiState.update { it.copy(activeTab = tab) }
+    }
+
+    fun stepMonth(delta: Int) {
+        _uiState.update { state ->
+            val (nextYear, nextMonth) = IslamicCalendarProvider.stepHijriMonth(
+                state.grid.hijriYear,
+                state.grid.hijriMonth,
+                delta,
+            )
+            state.copy(
+                grid = IslamicCalendarProvider.buildHijriMonth(nextYear, nextMonth),
+                selectedDay = null,
+            )
+        }
+    }
+
+    fun jumpToToday() {
+        val (y, m) = IslamicCalendarProvider.currentHijriYearMonth(LocalDate.now())
+        _uiState.update { state ->
+            state.copy(
+                grid = IslamicCalendarProvider.buildHijriMonth(y, m),
+                selectedDay = null,
+            )
+        }
+    }
+
+    fun selectDay(day: HijriCalendarDay) {
+        _uiState.update { it.copy(selectedDay = day) }
+    }
+
+    fun stepRamadanYear(deltaYears: Int) {
+        val target = (_uiState.value.ramadanYear + deltaYears).coerceIn(1400, 1550)
+        loadRamadanSchedule(target)
+    }
+
+    private fun loadRamadanSchedule(ramadanYear: Int) {
+        viewModelScope.launch {
+            val prefs = preferencesRepository.preferences.first()
+            val presetCity = PresetCities.ALL.firstOrNull { it.id == prefs.manualCityId } ?: PresetCities.DEFAULT
+            var lat = presetCity.latitude
+            var lon = presetCity.longitude
+            var cityLabel = presetCity.displayLabel
+            var zoneId = ZoneId.of(presetCity.timeZoneId)
+
+            if (prefs.useDeviceLocation && locationRepository.hasLocationPermission()) {
+                val gps = locationRepository.getCurrentLocation().getOrNull()
+                if (gps != null) {
+                    lat = gps.latitude
+                    lon = gps.longitude
+                    cityLabel = gps.cityName ?: "Current Location"
+                    zoneId = ZoneId.systemDefault()
+                }
+            }
+
+            val entries = IslamicCalendarProvider.buildRamadanTimetable(
+                hijriYear = ramadanYear,
+                latitude = lat,
+                longitude = lon,
+                zoneId = zoneId,
+                method = prefs.prayerMethod,
+                madhab = prefs.asrMadhab,
+                highLatitudeRule = prefs.highLatitudePreference,
+                adjustments = prefs.prayerAdjustments,
+            )
+            _uiState.update {
+                it.copy(
+                    ramadanYear = ramadanYear,
+                    ramadanEntries = entries,
+                    locationLabel = cityLabel,
+                    methodLabel = prefs.prayerMethod.label,
+                    zoneId = zoneId,
+                )
+            }
+        }
+    }
+}

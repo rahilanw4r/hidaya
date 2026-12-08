@@ -44,7 +44,12 @@ import com.rahil.islamic.feature.reciters.MiniPlayerBar
 import com.rahil.islamic.feature.reciters.ReciterDetailScreen
 import com.rahil.islamic.feature.reciters.RecitersScreen
 import com.rahil.islamic.feature.settings.SettingsScreen
+import com.rahil.islamic.feature.tools.AdhkarScreen
+import com.rahil.islamic.feature.tools.HijriCalendarScreen
+import com.rahil.islamic.feature.tools.NamesOfAllahScreen
 import com.rahil.islamic.feature.tools.TasbihScreen
+import com.rahil.islamic.feature.tools.ToolsHubScreen
+import com.rahil.islamic.feature.tools.ZakatScreen
 
 /**
  * Root navigation shell hosting the 5 primary bottom tabs, secondary routes,
@@ -124,6 +129,8 @@ fun IslamicAppShell(
                     onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
                     onNavigateToQibla = { navigateToTab(BottomNavDestination.QIBLA) },
                     onOpenTasbih = { navController.navigate(AppRoutes.TASBIH) },
+                    onOpenAdhkar = { navController.navigate(AppRoutes.ADHKAR) },
+                    onOpenTools = { navController.navigate(AppRoutes.TOOLS_HUB) },
                     onOpenQuranReader = { surahId, ayahNumber ->
                         navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
                     },
@@ -207,6 +214,46 @@ fun IslamicAppShell(
             }
             composable(AppRoutes.TASBIH) {
                 TasbihScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(AppRoutes.TOOLS_HUB) {
+                ToolsHubScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenAdhkar = { navController.navigate(AppRoutes.ADHKAR) },
+                    onOpenNamesOfAllah = { navController.navigate(AppRoutes.NAMES_OF_ALLAH) },
+                    onOpenTasbih = { navController.navigate(AppRoutes.TASBIH) },
+                    onOpenCalendar = { initialRamadan ->
+                        navController.navigate(AppRoutes.hijriCalendar(ramadanTab = initialRamadan))
+                    },
+                    onOpenZakat = { navController.navigate(AppRoutes.ZAKAT) },
+                )
+            }
+            composable(AppRoutes.ADHKAR) {
+                AdhkarScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(AppRoutes.NAMES_OF_ALLAH) {
+                NamesOfAllahScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(AppRoutes.ZAKAT) {
+                ZakatScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = AppRoutes.HIJRI_CALENDAR,
+                arguments = listOf(
+                    navArgument("tab") {
+                        type = NavType.StringType
+                        defaultValue = "hijri"
+                    },
+                ),
+            ) {
+                HijriCalendarScreen(
                     onBack = { navController.popBackStack() },
                 )
             }

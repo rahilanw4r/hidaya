@@ -81,6 +81,8 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onNavigateToQibla: () -> Unit,
     onOpenTasbih: () -> Unit,
+    onOpenAdhkar: () -> Unit,
+    onOpenTools: () -> Unit,
     onOpenQuranReader: (surahId: Int, ayahNumber: Int?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
@@ -186,6 +188,25 @@ fun HomeScreen(
                     subtitle = "Counter",
                     onClick = onOpenTasbih,
                     modifier = Modifier.weight(1f),
+                )
+                QuickActionCard(
+                    icon = IslamicIcons.Sun,
+                    label = "Adhkar",
+                    subtitle = "Morning & Duas",
+                    onClick = onOpenAdhkar,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                QuickActionCard(
+                    icon = IslamicIcons.Grid,
+                    label = "Islamic Tools",
+                    subtitle = "99 Names, Hijri, Zakat",
+                    onClick = onOpenTools,
+                    modifier = Modifier.weight(1.3f),
                 )
                 QuickActionCard(
                     icon = IslamicIcons.Settings,

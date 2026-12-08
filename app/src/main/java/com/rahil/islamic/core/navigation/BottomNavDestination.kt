@@ -24,6 +24,11 @@ enum class BottomNavDestination(
 object AppRoutes {
     const val SETTINGS = "settings"
     const val TASBIH = "tasbih"
+    const val TOOLS_HUB = "tools"
+    const val ADHKAR = "tools/adhkar"
+    const val NAMES_OF_ALLAH = "tools/names"
+    const val ZAKAT = "tools/zakat"
+    const val HIJRI_CALENDAR = "tools/calendar?tab={tab}"
     const val QURAN_SEARCH = "quran/search"
     const val QURAN_DOWNLOADS = "quran/downloads"
     const val QURAN_READER_SURAH = "quran/reader/surah/{surahId}?ayah={ayahNumber}"
@@ -31,6 +36,9 @@ object AppRoutes {
     const val RECITER_DETAIL = "reciters/{reciterId}"
     const val HADITH_CHAPTERS = "hadith/{collectionId}"
     const val HADITH_READER = "hadith/{collectionId}/chapter/{chapterNumber}?hadith={targetHadith}"
+
+    fun hijriCalendar(ramadanTab: Boolean = false): String =
+        if (ramadanTab) "tools/calendar?tab=ramadan" else "tools/calendar?tab=hijri"
 
     fun quranReaderSurah(surahId: Int, ayahNumber: Int? = null): String =
         if (ayahNumber != null) {
