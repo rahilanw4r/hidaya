@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Rahil Islamic</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_quran">Quran</string>
+    <string name="nav_reciters">Reciters</string>
+    <string name="nav_books">Books</string>
+    <string name="nav_qibla">Qibla</string>
+    <string name="nav_settings">Settings</string>
+</resources>
