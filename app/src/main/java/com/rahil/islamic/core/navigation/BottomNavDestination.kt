@@ -26,6 +26,9 @@ object AppRoutes {
     const val QURAN_DOWNLOADS = "quran/downloads"
     const val QURAN_READER_SURAH = "quran/reader/surah/{surahId}?ayah={ayahNumber}"
     const val QURAN_READER_JUZ = "quran/reader/juz/{juzNumber}"
+    const val RECITER_DETAIL = "reciters/{reciterId}"
+
+    fun reciterDetail(reciterId: Int): String = "reciters/$reciterId"
 
     fun quranReaderSurah(surahId: Int, ayahNumber: Int? = null): String =
         if (ayahNumber != null) {
