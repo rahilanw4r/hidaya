@@ -6,12 +6,14 @@ import com.batoulapps.adhan2.Coordinates
 import com.batoulapps.adhan2.HighLatitudeRule
 import com.batoulapps.adhan2.Madhab
 import com.batoulapps.adhan2.Prayer
+import com.batoulapps.adhan2.PrayerAdjustments
 import com.batoulapps.adhan2.PrayerTimes
 import com.batoulapps.adhan2.data.DateComponents
 import com.rahil.islamic.domain.model.AsrMadhab
 import com.rahil.islamic.domain.model.DailyPrayerSchedule
 import com.rahil.islamic.domain.model.HighLatitudePreference
 import com.rahil.islamic.domain.model.PrayerCalculationMethod
+import com.rahil.islamic.domain.model.PrayerManualAdjustments
 import com.rahil.islamic.domain.model.PrayerTimeEntry
 import com.rahil.islamic.domain.model.PrayerType
 import java.time.Instant as JavaInstant
@@ -57,9 +59,10 @@ object PrayerTimeProvider {
         method: PrayerCalculationMethod = PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE,
         madhab: AsrMadhab = AsrMadhab.SHAFI,
         highLatitudeRule: HighLatitudePreference = HighLatitudePreference.MIDDLE_OF_THE_NIGHT,
+        adjustments: PrayerManualAdjustments = PrayerManualAdjustments(),
     ): DailyPrayerSchedule {
         val coordinates = Coordinates(latitude, longitude)
-        val params = buildParameters(method, madhab, highLatitudeRule)
+        val params = buildParameters(method, madhab, highLatitudeRule, adjustments)
         val today = JavaInstant.ofEpochMilli(nowEpochMillis).atZone(zoneId).toLocalDate()
         val todayPrayers = PrayerTimes(coordinates, today.toDateComponents(), params)
         val nowInstant = KotlinxInstant.fromEpochMilliseconds(nowEpochMillis)
@@ -127,11 +130,20 @@ object PrayerTimeProvider {
         method: PrayerCalculationMethod,
         madhab: AsrMadhab,
         highLatitudeRule: HighLatitudePreference,
+        adjustments: PrayerManualAdjustments,
     ): CalculationParameters {
         val base = method.toAdhanMethod().parameters
         return base.copy(
             madhab = madhab.toAdhanMadhab(),
             highLatitudeRule = highLatitudeRule.toAdhanRule(),
+            prayerAdjustments = PrayerAdjustments(
+                fajr = adjustments.fajrMinutes,
+                sunrise = adjustments.sunriseMinutes,
+                dhuhr = adjustments.dhuhrMinutes,
+                asr = adjustments.asrMinutes,
+                maghrib = adjustments.maghribMinutes,
+                isha = adjustments.ishaMinutes,
+            ),
         )
     }
 

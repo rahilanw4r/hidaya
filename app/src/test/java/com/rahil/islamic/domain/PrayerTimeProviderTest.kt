@@ -2,6 +2,7 @@ package com.rahil.islamic.domain
 
 import com.rahil.islamic.domain.model.AsrMadhab
 import com.rahil.islamic.domain.model.PrayerCalculationMethod
+import com.rahil.islamic.domain.model.PrayerManualAdjustments
 import com.rahil.islamic.domain.model.PrayerType
 import java.time.LocalDate
 import java.time.ZoneId
@@ -81,5 +82,33 @@ class PrayerTimeProviderTest {
         assertEquals("01:05:09", PrayerTimeProvider.formatCountdown(3_909_000L))
         val hijri = PrayerTimeProvider.formatHijriDate(LocalDate.of(2026, 12, 8))
         assertTrue(hijri.endsWith("AH"))
+    }
+
+    @Test
+    fun `manual prayer adjustments shift computed times by exact minutes`() {
+        val zone = ZoneId.of("Asia/Kolkata")
+        val morning = ZonedDateTime.of(2026, 12, 8, 9, 0, 0, 0, zone).toInstant().toEpochMilli()
+
+        val base = PrayerTimeProvider.computeSchedule(
+            latitude = 19.0760,
+            longitude = 72.8777,
+            zoneId = zone,
+            nowEpochMillis = morning,
+        )
+        val shifted = PrayerTimeProvider.computeSchedule(
+            latitude = 19.0760,
+            longitude = 72.8777,
+            zoneId = zone,
+            nowEpochMillis = morning,
+            adjustments = PrayerManualAdjustments(fajrMinutes = 5, maghribMinutes = -3),
+        )
+
+        val baseFajr = base.entries.first { it.type == PrayerType.FAJR }.timeEpochMillis
+        val shiftedFajr = shifted.entries.first { it.type == PrayerType.FAJR }.timeEpochMillis
+        val baseMaghrib = base.entries.first { it.type == PrayerType.MAGHRIB }.timeEpochMillis
+        val shiftedMaghrib = shifted.entries.first { it.type == PrayerType.MAGHRIB }.timeEpochMillis
+
+        assertEquals(5 * 60_000L, shiftedFajr - baseFajr)
+        assertEquals(-3 * 60_000L, shiftedMaghrib - baseMaghrib)
     }
 }

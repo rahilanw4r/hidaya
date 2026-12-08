@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.rahil.islamic.domain.model.AdhanAlertMode
 import com.rahil.islamic.domain.model.DailyPrayerSchedule
 import com.rahil.islamic.domain.model.PrayerType
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -21,12 +22,15 @@ class PrayerAlarmScheduler @Inject constructor(
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
     /** Schedules alarms for all remaining fard prayers in [schedule]. */
-    fun scheduleDailyAlarms(schedule: DailyPrayerSchedule) {
+    fun scheduleDailyAlarms(
+        schedule: DailyPrayerSchedule,
+        alertMode: AdhanAlertMode = AdhanAlertMode.SOUND,
+    ) {
         val now = System.currentTimeMillis()
         schedule.entries
             .filter { it.type.isFard && it.timeEpochMillis > now }
             .forEach { entry ->
-                scheduleAlarm(entry.type, entry.timeEpochMillis)
+                scheduleAlarm(entry.type, entry.timeEpochMillis, alertMode)
             }
     }
 
@@ -35,13 +39,17 @@ class PrayerAlarmScheduler @Inject constructor(
         PrayerType.entries
             .filter { it.isFard }
             .forEach { prayer ->
-                val intent = createPendingIntent(prayer)
+                val intent = createPendingIntent(prayer, AdhanAlertMode.SOUND)
                 alarmManager.cancel(intent)
             }
     }
 
-    private fun scheduleAlarm(prayer: PrayerType, triggerAtMillis: Long) {
-        val pendingIntent = createPendingIntent(prayer)
+    private fun scheduleAlarm(
+        prayer: PrayerType,
+        triggerAtMillis: Long,
+        alertMode: AdhanAlertMode,
+    ) {
+        val pendingIntent = createPendingIntent(prayer, alertMode)
         val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             alarmManager.canScheduleExactAlarms()
         } else {
@@ -63,10 +71,14 @@ class PrayerAlarmScheduler @Inject constructor(
         }
     }
 
-    private fun createPendingIntent(prayer: PrayerType): PendingIntent {
+    private fun createPendingIntent(
+        prayer: PrayerType,
+        alertMode: AdhanAlertMode,
+    ): PendingIntent {
         val intent = Intent(context, PrayerReminderReceiver::class.java).apply {
             putExtra(PrayerReminderReceiver.EXTRA_PRAYER_NAME, prayer.displayName)
             putExtra(PrayerReminderReceiver.EXTRA_PRAYER_ORDINAL, prayer.ordinal)
+            putExtra(PrayerReminderReceiver.EXTRA_ALERT_MODE, alertMode.name)
         }
         return PendingIntent.getBroadcast(
             context,

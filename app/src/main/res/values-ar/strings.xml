@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">رحيل الإسلامي</string>
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_quran">القرآن</string>
+    <string name="nav_reciters">القراء</string>
+    <string name="nav_books">الكتب</string>
+    <string name="nav_qibla">القبلة</string>
+    <string name="nav_settings">الإعدادات</string>
+    <string name="greeting_salam">السلام عليكم</string>
+    <string name="next_prayer_label">الصلاة القادمة</string>
+    <string name="todays_prayers">صلوات اليوم</string>
+    <string name="quick_actions">إجراءات سريعة</string>
+    <string name="tasbih_title">التسبيح</string>
+    <string name="tasbih_subtitle">عداد الذكر الهادئ</string>
+</resources>

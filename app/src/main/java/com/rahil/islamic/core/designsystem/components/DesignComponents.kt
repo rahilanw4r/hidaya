@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -202,6 +203,7 @@ private fun NavPillItem(
     modifier: Modifier = Modifier,
 ) {
     val colors = IslamicThemeTokens.colors
+    val label = stringResource(destination.labelRes)
     val containerColor = if (selected) {
         colors.deepGreen.copy(alpha = if (colors.isDark) 0.72f else 0.14f)
     } else {
@@ -220,7 +222,7 @@ private fun NavPillItem(
             )
             .semantics {
                 this.selected = selected
-                contentDescription = destination.label
+                contentDescription = label
             }
             .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -233,7 +235,7 @@ private fun NavPillItem(
             modifier = Modifier.size(20.dp),
         )
         Text(
-            text = destination.label,
+            text = label,
             style = MaterialTheme.typography.labelSmall,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             color = if (selected) colors.textPrimary else colors.textMuted,

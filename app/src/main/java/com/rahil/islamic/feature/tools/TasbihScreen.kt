@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.rahil.islamic.R
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.ArabicTypography
@@ -101,8 +103,8 @@ fun TasbihScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
-            title = "Tasbih",
-            subtitle = "Calm dhikr counter",
+            title = stringResource(R.string.tasbih_title),
+            subtitle = stringResource(R.string.tasbih_subtitle),
             navigationIcon = IslamicIcons.ArrowLeft,
             navigationContentDescription = "Navigate back",
             onNavigationClick = onBack,
@@ -252,7 +254,7 @@ fun TasbihScreen(
                 ) {
                     IconButton(
                         onClick = { count = 0 },
-                        modifier = Modifier.size(44.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = IslamicIcons.RotateCcw,

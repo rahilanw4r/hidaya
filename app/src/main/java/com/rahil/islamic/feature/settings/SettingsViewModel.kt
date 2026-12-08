@@ -1,14 +1,22 @@
 package com.rahil.islamic.feature.settings
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rahil.islamic.domain.model.AdhanAlertMode
+import com.rahil.islamic.domain.model.AppLanguage
 import com.rahil.islamic.domain.model.AsrMadhab
+import com.rahil.islamic.domain.model.AudioQuality
 import com.rahil.islamic.domain.model.HighLatitudePreference
 import com.rahil.islamic.domain.model.PrayerCalculationMethod
+import com.rahil.islamic.domain.model.PrayerManualAdjustments
 import com.rahil.islamic.domain.model.ThemeMode
 import com.rahil.islamic.domain.repository.AppPreferences
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
+import com.rahil.islamic.feature.home.KahfReminderWorker
+import com.rahil.islamic.feature.home.PrayerAlarmScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,11 +24,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * ViewModel exposing and updating application preferences on the Settings screen.
+ * ViewModel exposing and updating all application settings.
  */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val preferencesRepository: AppPreferencesRepository,
+    private val prayerAlarmScheduler: PrayerAlarmScheduler,
 ) : ViewModel() {
 
     /** Observable stream of persisted [AppPreferences]. */
@@ -35,6 +45,14 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setThemeMode(mode) }
     }
 
+    fun setAppLanguage(language: AppLanguage) {
+        viewModelScope.launch { preferencesRepository.setAppLanguage(language) }
+    }
+
+    fun setAudioQuality(quality: AudioQuality) {
+        viewModelScope.launch { preferencesRepository.setAudioQuality(quality) }
+    }
+
     fun setPrayerMethod(method: PrayerCalculationMethod) {
         viewModelScope.launch { preferencesRepository.setPrayerMethod(method) }
     }
@@ -45,6 +63,14 @@ class SettingsViewModel @Inject constructor(
 
     fun setHighLatitudePreference(rule: HighLatitudePreference) {
         viewModelScope.launch { preferencesRepository.setHighLatitudePreference(rule) }
+    }
+
+    fun setPrayerAdjustments(adjustments: PrayerManualAdjustments) {
+        viewModelScope.launch { preferencesRepository.setPrayerAdjustments(adjustments) }
+    }
+
+    fun setAdhanAlertMode(mode: AdhanAlertMode) {
+        viewModelScope.launch { preferencesRepository.setAdhanAlertMode(mode) }
     }
 
     fun setUseDeviceLocation(enabled: Boolean) {
@@ -59,6 +85,18 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setPrayerNotificationsEnabled(enabled: Boolean) {
-        viewModelScope.launch { preferencesRepository.setPrayerNotificationsEnabled(enabled) }
+        viewModelScope.launch {
+            preferencesRepository.setPrayerNotificationsEnabled(enabled)
+            if (!enabled) {
+                prayerAlarmScheduler.cancelAll()
+            }
+        }
+    }
+
+    fun setSurahKahfReminderEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setSurahKahfReminderEnabled(enabled)
+            KahfReminderWorker.setEnabled(context, enabled)
+        }
     }
 }

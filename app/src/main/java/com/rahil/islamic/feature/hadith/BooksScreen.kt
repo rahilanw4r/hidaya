@@ -348,7 +348,7 @@ private fun HadithBookCoverCard(
                                 else -> {
                                     IconButton(
                                         onClick = onDownloadClick,
-                                        modifier = Modifier.size(32.dp),
+                                        modifier = Modifier.size(48.dp),
                                     ) {
                                         Icon(
                                             imageVector = IslamicIcons.Download,
@@ -397,7 +397,7 @@ private fun BookmarkedHadithCard(
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.goldAccent,
                 )
-                IconButton(onClick = onRemoveBookmark, modifier = Modifier.size(38.dp)) {
+                IconButton(onClick = onRemoveBookmark, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = IslamicIcons.Bookmark,
                         contentDescription = "Remove bookmark",

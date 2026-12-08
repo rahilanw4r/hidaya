@@ -653,7 +653,7 @@ private fun AyahCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     IconButton(
                         onClick = onToggleBookmark,
-                        modifier = Modifier.size(44.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = IslamicIcons.Bookmark,
@@ -664,7 +664,7 @@ private fun AyahCard(
                     }
                     IconButton(
                         onClick = onCopy,
-                        modifier = Modifier.size(44.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = IslamicIcons.Copy,
@@ -675,7 +675,7 @@ private fun AyahCard(
                     }
                     IconButton(
                         onClick = onShare,
-                        modifier = Modifier.size(44.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = IslamicIcons.Share,

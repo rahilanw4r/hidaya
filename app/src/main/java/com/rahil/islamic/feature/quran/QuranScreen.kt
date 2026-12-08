@@ -592,7 +592,7 @@ private fun SurahListItemCard(
                 }
                 IconButton(
                     onClick = onToggleFavourite,
-                    modifier = Modifier.size(44.dp),
+                    modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
                         imageVector = IslamicIcons.Star,
@@ -689,7 +689,7 @@ private fun BookmarkListItemCard(
                 IconButton(
                     onClick = onRemove,
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .semantics { contentDescription = "Remove bookmark" },
                 ) {
                     Icon(
