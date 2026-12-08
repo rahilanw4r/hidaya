@@ -23,7 +23,7 @@ private val Context.qiblaDataStore: DataStore<Preferences> by preferencesDataSto
  */
 @Singleton
 class DataStoreQiblaPreferencesRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) : QiblaPreferencesRepository {
 
     override val distanceUnit: Flow<DistanceUnit> = context.qiblaDataStore.data.map { prefs ->

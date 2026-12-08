@@ -67,13 +67,13 @@ fun IslamicScreenHeader(
             .background(
                 Brush.verticalGradient(
                     colors = listOf(
-                        colors.deepGreen.copy(alpha = if (colors.isDark) 0.22f else 0.08f),
+                        colors.deepGreen.copy(alpha = if (colors.isDark) 0.24f else 0.08f),
                         colors.background,
                     ),
                 ),
             )
             .statusBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+            .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -286,13 +286,92 @@ fun RubElHizbBadge(
 }
 
 /**
- * Minimal milestone card for scaffolded sections that will be built in upcoming milestones.
+ * Subtle geometric 8-point star & concentric ring motif used as calm background texture
+ * inside hero prayer and feature cards.
  */
 @Composable
-fun MilestoneScaffoldCard(
+fun IslamicGeometricMotif(
+    modifier: Modifier = Modifier,
+    accentColor: Color = IslamicThemeTokens.colors.goldAccent,
+) {
+    Canvas(modifier = modifier) {
+        val center = Offset(size.width * 0.84f, size.height * 0.42f)
+        val baseRadius = size.minDimension * 0.56f
+        val stroke = Stroke(width = 1.2.dp.toPx())
+
+        drawCircle(
+            color = accentColor.copy(alpha = 0.14f),
+            radius = baseRadius,
+            center = center,
+            style = stroke,
+        )
+        drawCircle(
+            color = accentColor.copy(alpha = 0.09f),
+            radius = baseRadius * 0.72f,
+            center = center,
+            style = stroke,
+        )
+
+        val side = baseRadius * 1.15f
+        val topLeft = Offset(center.x - side / 2f, center.y - side / 2f)
+        rotate(degrees = 15f, pivot = center) {
+            drawRect(
+                color = accentColor.copy(alpha = 0.13f),
+                topLeft = topLeft,
+                size = Size(side, side),
+                style = stroke,
+            )
+        }
+        rotate(degrees = 60f, pivot = center) {
+            drawRect(
+                color = accentColor.copy(alpha = 0.13f),
+                topLeft = topLeft,
+                size = Size(side, side),
+                style = stroke,
+            )
+        }
+    }
+}
+
+/**
+ * Clean section header row for Home and library lists.
+ */
+@Composable
+fun SectionHeader(
+    title: String,
+    trailing: String? = null,
+    modifier: Modifier = Modifier,
+) {
+    val colors = IslamicThemeTokens.colors
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = colors.textPrimary,
+        )
+        if (!trailing.isNullOrBlank()) {
+            Text(
+                text = trailing,
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.textMuted,
+            )
+        }
+    }
+}
+
+/**
+ * Minimal milestone card for upcoming library sections with planned capabilities.
+ */
+@Composable
+fun MilestonePreviewCard(
     badge: String,
     title: String,
-    description: String,
+    subtitle: String,
+    capabilities: List<String>,
     modifier: Modifier = Modifier,
 ) {
     val colors = IslamicThemeTokens.colors
@@ -302,27 +381,52 @@ fun MilestoneScaffoldCard(
         color = colors.surface,
         border = BorderStroke(1.dp, colors.outline),
     ) {
-        Column(
-            modifier = Modifier.padding(22.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                RubElHizbBadge(label = badge)
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleLarge,
-                    color = colors.textPrimary,
-                )
-            }
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = colors.textMuted,
+        Box(modifier = Modifier.fillMaxWidth()) {
+            IslamicGeometricMotif(
+                modifier = Modifier
+                    .matchParentSize(),
             )
+            Column(
+                modifier = Modifier.padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    RubElHizbBadge(label = badge)
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = title,
+                            style = MaterialTheme.typography.titleLarge,
+                            color = colors.textPrimary,
+                        )
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textMuted,
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(2.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    capabilities.forEach { item ->
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = colors.surfaceHigh.copy(alpha = 0.7f),
+                            border = BorderStroke(1.dp, colors.outline),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = item,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textPrimary,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

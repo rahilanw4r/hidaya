@@ -180,6 +180,16 @@ object IslamicIcons {
         }
     }
 
+    val ChevronRight: ImageVector by lazy {
+        lineIcon("ChevronRight") {
+            strokePath {
+                moveTo(9f, 6f)
+                lineTo(15f, 12f)
+                lineTo(9f, 18f)
+            }
+        }
+    }
+
     val MapPin: ImageVector by lazy {
         lineIcon("MapPin") {
             strokePath {
@@ -245,6 +255,194 @@ object IslamicIcons {
                 moveTo(8.5f, 12.5f)
                 lineTo(11f, 15f)
                 lineTo(16f, 9.5f)
+            }
+        }
+    }
+
+    val Sunrise: ImageVector by lazy {
+        lineIcon("Sunrise") {
+            strokePath {
+                moveTo(12f, 3f)
+                verticalLineTo(7f)
+                moveTo(4.93f, 10.93f)
+                lineTo(6.34f, 12.34f)
+                moveTo(19.07f, 10.93f)
+                lineTo(17.66f, 12.34f)
+                moveTo(2f, 18f)
+                horizontalLineTo(22f)
+                moveTo(8f, 18f)
+                arcTo(4f, 4f, 0f, false, true, 16f, 18f)
+                moveTo(9f, 6f)
+                lineTo(12f, 3f)
+                lineTo(15f, 6f)
+            }
+        }
+    }
+
+    val Sun: ImageVector by lazy {
+        lineIcon("Sun") {
+            strokePath {
+                moveTo(12f, 8f)
+                arcTo(4f, 4f, 0f, true, true, 11.99f, 8f)
+                close()
+                moveTo(12f, 2f)
+                verticalLineTo(4f)
+                moveTo(12f, 20f)
+                verticalLineTo(22f)
+                moveTo(4.93f, 4.93f)
+                lineTo(6.34f, 6.34f)
+                moveTo(17.66f, 17.66f)
+                lineTo(19.07f, 19.07f)
+                moveTo(2f, 12f)
+                horizontalLineTo(4f)
+                moveTo(20f, 12f)
+                horizontalLineTo(22f)
+                moveTo(6.34f, 17.66f)
+                lineTo(4.93f, 19.07f)
+                moveTo(19.07f, 4.93f)
+                lineTo(17.66f, 6.34f)
+            }
+        }
+    }
+
+    val Sunset: ImageVector by lazy {
+        lineIcon("Sunset") {
+            strokePath {
+                moveTo(12f, 10f)
+                verticalLineTo(4f)
+                moveTo(9f, 7f)
+                lineTo(12f, 10f)
+                lineTo(15f, 7f)
+                moveTo(2f, 18f)
+                horizontalLineTo(22f)
+                moveTo(8f, 18f)
+                arcTo(4f, 4f, 0f, false, true, 16f, 18f)
+                moveTo(4.93f, 11.93f)
+                lineTo(6.34f, 13.34f)
+                moveTo(19.07f, 11.93f)
+                lineTo(17.66f, 13.34f)
+            }
+        }
+    }
+
+    val Moon: ImageVector by lazy {
+        lineIcon("Moon") {
+            strokePath {
+                moveTo(20.5f, 14.5f)
+                arcTo(8.5f, 8.5f, 0f, true, true, 9.5f, 3.5f)
+                arcTo(6.8f, 6.8f, 0f, false, false, 20.5f, 14.5f)
+                close()
+            }
+        }
+    }
+
+    val Bell: ImageVector by lazy {
+        lineIcon("Bell") {
+            strokePath {
+                moveTo(18f, 8f)
+                arcTo(6f, 6f, 0f, false, false, 6f, 8f)
+                curveTo(6f, 15f, 3f, 17f, 3f, 17f)
+                horizontalLineTo(21f)
+                reflectiveCurveTo(18f, 15f, 18f, 8f)
+                close()
+                moveTo(10.3f, 20f)
+                arcTo(2f, 2f, 0f, false, false, 13.7f, 20f)
+            }
+        }
+    }
+
+    val BellOff: ImageVector by lazy {
+        lineIcon("BellOff") {
+            strokePath {
+                moveTo(8.7f, 3.9f)
+                arcTo(6f, 6f, 0f, false, true, 18f, 8f)
+                curveTo(18f, 11.5f, 19f, 13.7f, 19.8f, 15.1f)
+                moveTo(17f, 17f)
+                horizontalLineTo(3f)
+                reflectiveCurveTo(6f, 15f, 6f, 8f)
+                moveTo(10.3f, 20f)
+                arcTo(2f, 2f, 0f, false, false, 13.7f, 20f)
+                moveTo(3f, 3f)
+                lineTo(21f, 21f)
+            }
+        }
+    }
+
+    val Clock: ImageVector by lazy {
+        lineIcon("Clock") {
+            strokePath {
+                moveTo(12f, 2f)
+                arcTo(10f, 10f, 0f, true, true, 11.99f, 2f)
+                close()
+                moveTo(12f, 6f)
+                verticalLineTo(12f)
+                lineTo(16f, 14f)
+            }
+        }
+    }
+
+    val Beads: ImageVector by lazy {
+        lineIcon("Beads") {
+            strokePath {
+                moveTo(12f, 4f)
+                arcTo(7.5f, 7.5f, 0f, true, true, 11.99f, 4f)
+                close()
+                moveTo(12f, 19f)
+                verticalLineTo(22f)
+                moveTo(12f, 2.5f)
+                arcTo(1.5f, 1.5f, 0f, true, true, 11.99f, 2.5f)
+                close()
+            }
+        }
+    }
+
+    val RotateCcw: ImageVector by lazy {
+        lineIcon("RotateCcw") {
+            strokePath {
+                moveTo(3f, 12f)
+                arcTo(9f, 9f, 0f, true, false, 5.64f, 5.64f)
+                lineTo(3f, 8f)
+                moveTo(3f, 3f)
+                verticalLineTo(8f)
+                horizontalLineTo(8f)
+            }
+        }
+    }
+
+    val Search: ImageVector by lazy {
+        lineIcon("Search") {
+            strokePath {
+                moveTo(11f, 3f)
+                arcTo(8f, 8f, 0f, true, true, 10.99f, 3f)
+                close()
+                moveTo(21f, 21f)
+                lineTo(16.65f, 16.65f)
+            }
+        }
+    }
+
+    val Bookmark: ImageVector by lazy {
+        lineIcon("Bookmark") {
+            strokePath {
+                moveTo(19f, 21f)
+                lineTo(12f, 16.5f)
+                lineTo(5f, 21f)
+                verticalLineTo(5f)
+                arcTo(2f, 2f, 0f, false, true, 7f, 3f)
+                horizontalLineTo(17f)
+                arcTo(2f, 2f, 0f, false, true, 19f, 5f)
+                close()
+            }
+        }
+    }
+
+    val Play: ImageVector by lazy {
+        lineIcon("Play") {
+            strokePath {
+                moveTo(7f, 4.5f)
+                lineTo(19f, 12f)
+                lineTo(7f, 19.5f)
+                close()
             }
         }
     }
