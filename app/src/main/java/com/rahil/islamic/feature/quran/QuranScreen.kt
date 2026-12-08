@@ -69,6 +69,7 @@ import com.rahil.islamic.domain.model.TranslationPack
 @Composable
 fun QuranScreen(
     onOpenSearch: () -> Unit,
+    onOpenDownloads: () -> Unit,
     onOpenSurah: (surahId: Int, ayahNumber: Int?) -> Unit,
     onOpenJuz: (juzNumber: Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -141,6 +142,7 @@ fun QuranScreen(
                     )
                     TranslationsOverviewCard(
                         packs = uiState.translationPacks,
+                        onClick = onOpenDownloads,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -445,14 +447,17 @@ private fun KhatamGoalCard(
 @Composable
 private fun TranslationsOverviewCard(
     packs: List<TranslationPack>,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = IslamicThemeTokens.colors
     val activePack = packs.firstOrNull { it.isEnabled }
-    val pendingCount = packs.count { !it.isDownloaded }
+    val downloadedCount = packs.count { it.isDownloaded }
 
     Surface(
-        modifier = modifier,
+        modifier = modifier
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick),
         shape = MaterialTheme.shapes.large,
         color = colors.surface,
         border = BorderStroke(1.dp, colors.outline),
@@ -462,7 +467,7 @@ private fun TranslationsOverviewCard(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
-                text = "Translation",
+                text = "Offline packs",
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.textPrimary,
             )
@@ -474,11 +479,7 @@ private fun TranslationsOverviewCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = if (pendingCount > 0) {
-                    "$pendingCount packs in Milestone 5"
-                } else {
-                    "Offline ready"
-                },
+                text = "$downloadedCount/${packs.size} translations",
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.textMuted,
                 maxLines = 1,

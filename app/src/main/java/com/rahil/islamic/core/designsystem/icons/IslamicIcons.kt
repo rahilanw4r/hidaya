@@ -512,6 +512,43 @@ object IslamicIcons {
         }
     }
 
+    val Download: ImageVector by lazy {
+        lineIcon("Download") {
+            strokePath {
+                moveTo(12f, 3f)
+                verticalLineTo(15f)
+                moveTo(7f, 10f)
+                lineTo(12f, 15f)
+                lineTo(17f, 10f)
+                moveTo(4f, 17f)
+                verticalLineTo(19f)
+                arcTo(2f, 2f, 0f, false, false, 6f, 21f)
+                horizontalLineTo(18f)
+                arcTo(2f, 2f, 0f, false, false, 20f, 19f)
+                verticalLineTo(17f)
+            }
+        }
+    }
+
+    val Trash: ImageVector by lazy {
+        lineIcon("Trash") {
+            strokePath {
+                moveTo(4f, 7f)
+                horizontalLineTo(20f)
+                moveTo(9f, 7f)
+                verticalLineTo(4f)
+                horizontalLineTo(15f)
+                verticalLineTo(7f)
+                moveTo(6f, 7f)
+                lineTo(7f, 20f)
+                arcTo(1.5f, 1.5f, 0f, false, false, 8.5f, 21f)
+                horizontalLineTo(15.5f)
+                arcTo(1.5f, 1.5f, 0f, false, false, 17f, 20f)
+                lineTo(18f, 7f)
+            }
+        }
+    }
+
     private fun lineIcon(
         name: String,
         content: ImageVector.Builder.() -> Unit,
