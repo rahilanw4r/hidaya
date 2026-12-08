@@ -30,7 +30,7 @@ import kotlinx.datetime.Instant as KotlinxInstant
  */
 object PrayerTimeProvider {
 
-    private val HIJRI_MONTHS = arrayOf(
+    val HIJRI_MONTHS = arrayOf(
         "Muharram",
         "Safar",
         "Rabi al-Awwal",
@@ -46,6 +46,33 @@ object PrayerTimeProvider {
     )
 
     private val GREGORIAN_FORMATTER = DateTimeFormatter.ofPattern("EEEE, d MMM yyyy", Locale.ENGLISH)
+
+    /**
+     * Computes prayer times for a specific [date] at ([latitude], [longitude]),
+     * useful for multi-day timetables such as the Ramadan Sehri/Iftar schedule.
+     */
+    fun computeScheduleForDate(
+        date: LocalDate,
+        latitude: Double,
+        longitude: Double,
+        zoneId: ZoneId = ZoneId.systemDefault(),
+        method: PrayerCalculationMethod = PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE,
+        madhab: AsrMadhab = AsrMadhab.SHAFI,
+        highLatitudeRule: HighLatitudePreference = HighLatitudePreference.MIDDLE_OF_THE_NIGHT,
+        adjustments: PrayerManualAdjustments = PrayerManualAdjustments(),
+    ): DailyPrayerSchedule {
+        val noonMillis = date.atTime(12, 0).atZone(zoneId).toInstant().toEpochMilli()
+        return computeSchedule(
+            latitude = latitude,
+            longitude = longitude,
+            zoneId = zoneId,
+            nowEpochMillis = noonMillis,
+            method = method,
+            madhab = madhab,
+            highLatitudeRule = highLatitudeRule,
+            adjustments = adjustments,
+        )
+    }
 
     /**
      * Computes today's prayer schedule for ([latitude], [longitude]) at [nowEpochMillis],
