@@ -3,6 +3,7 @@ package com.rahil.islamic.data.quran
 import android.content.Context
 import com.rahil.islamic.data.room.AyahEntity
 import com.rahil.islamic.data.room.KhatamGoalEntity
+import com.rahil.islamic.data.room.OfflineContentPackEntity
 import com.rahil.islamic.data.room.QuranDao
 import com.rahil.islamic.data.room.SurahEntity
 import com.rahil.islamic.data.room.TranslationPackEntity
@@ -47,8 +48,8 @@ private data class BundledAyah(
 )
 
 /**
- * One-time offline importer loading verified Quran Uthmani text and English translation
- * from `assets/quran/quran_bundle.json` into Room.
+ * One-time offline importer loading verified Quran Uthmani text, English translation,
+ * and data-driven offline pack catalog metadata into Room.
  */
 @Singleton
 class QuranAssetImporter @Inject constructor(
@@ -58,108 +59,176 @@ class QuranAssetImporter @Inject constructor(
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** Ensures all 114 surahs and 6,236 ayahs are populated in Room. */
+    /** Ensures all 114 surahs, 6,236 ayahs, and pack catalogs are populated in Room. */
     suspend fun ensureImported() {
-        if (isAlreadyImported()) return
+        val coreReady = isCoreImported()
+        val catalogReady = isCatalogSynced()
+        if (coreReady && catalogReady) return
+
         mutex.withLock {
-            if (isAlreadyImported()) return
             withContext(Dispatchers.IO) {
-                val raw = context.assets.open(ASSET_PATH).bufferedReader().use { it.readText() }
-                val payload = json.decodeFromString<BundledQuranPayload>(raw)
+                if (!isCoreImported()) {
+                    val raw = context.assets.open(ASSET_PATH).bufferedReader().use { it.readText() }
+                    val payload = json.decodeFromString<BundledQuranPayload>(raw)
 
-                val surahEntities = ArrayList<SurahEntity>(payload.surahs.size)
-                val ayahEntities = ArrayList<AyahEntity>(6236)
+                    val surahEntities = ArrayList<SurahEntity>(payload.surahs.size)
+                    val ayahEntities = ArrayList<AyahEntity>(6236)
 
-                payload.surahs.forEach { surah ->
-                    surahEntities.add(
-                        SurahEntity(
-                            id = surah.id,
-                            nameArabic = surah.nameAr,
-                            nameEnglish = surah.nameEn,
-                            meaning = surah.meaning,
-                            revelationPlace = surah.place,
-                            bismillahPre = surah.bismillahPre,
-                            startPage = surah.startPage,
-                            endPage = surah.endPage,
-                            ayahCount = surah.ayahCount,
-                        ),
-                    )
-                    surah.ayahs.forEach { ayah ->
-                        ayahEntities.add(
-                            AyahEntity(
-                                ayahKey = "${surah.id}:${ayah.n}",
-                                surahId = surah.id,
-                                ayahNumber = ayah.n,
-                                juzNumber = ayah.j,
-                                pageNumber = ayah.p,
-                                textUthmani = ayah.ar,
-                                textArabicPlain = QuranSearchParser.normalizeArabic(ayah.ar),
-                                translationEn = ayah.en,
+                    payload.surahs.forEach { surah ->
+                        surahEntities.add(
+                            SurahEntity(
+                                id = surah.id,
+                                nameArabic = surah.nameAr,
+                                nameEnglish = surah.nameEn,
+                                meaning = surah.meaning,
+                                revelationPlace = surah.place,
+                                bismillahPre = surah.bismillahPre,
+                                startPage = surah.startPage,
+                                endPage = surah.endPage,
+                                ayahCount = surah.ayahCount,
                             ),
                         )
+                        surah.ayahs.forEach { ayah ->
+                            ayahEntities.add(
+                                AyahEntity(
+                                    ayahKey = "${surah.id}:${ayah.n}",
+                                    surahId = surah.id,
+                                    ayahNumber = ayah.n,
+                                    juzNumber = ayah.j,
+                                    pageNumber = ayah.p,
+                                    textUthmani = ayah.ar,
+                                    textArabicPlain = QuranSearchParser.normalizeArabic(ayah.ar),
+                                    translationEn = ayah.en,
+                                ),
+                            )
+                        }
                     }
+
+                    val defaultGoal = KhatamGoalEntity(
+                        id = 1,
+                        dailyPagesTarget = 4,
+                        pagesReadToday = 0,
+                        lastReadDate = LocalDate.now().toString(),
+                    )
+
+                    quranDao.importBundle(
+                        surahs = surahEntities,
+                        ayahs = ayahEntities,
+                        packs = defaultTranslationPacks(),
+                        offlinePacks = defaultOfflinePacks(),
+                        defaultGoal = defaultGoal,
+                    )
+                } else if (!isCatalogSynced()) {
+                    quranDao.syncPackCatalogs(
+                        packs = defaultTranslationPacks(),
+                        offlinePacks = defaultOfflinePacks(),
+                    )
                 }
-
-                val defaultPacks = listOf(
-                    TranslationPackEntity(
-                        id = "en_saheeh",
-                        name = "Saheeh International",
-                        language = "English",
-                        author = "Saheeh International",
-                        isBundled = true,
-                        isDownloaded = true,
-                        isEnabled = true,
-                    ),
-                    TranslationPackEntity(
-                        id = "ur_jalandhari",
-                        name = "Fateh Muhammad Jalandhari",
-                        language = "Urdu",
-                        author = "Jalandhari",
-                        isBundled = false,
-                        isDownloaded = false,
-                        isEnabled = false,
-                    ),
-                    TranslationPackEntity(
-                        id = "hi_farooq",
-                        name = "Muhammad Farooq Khan",
-                        language = "Hindi",
-                        author = "Suhel Farooq Khan",
-                        isBundled = false,
-                        isDownloaded = false,
-                        isEnabled = false,
-                    ),
-                    TranslationPackEntity(
-                        id = "ur_roman",
-                        name = "Roman Urdu",
-                        language = "Roman Urdu",
-                        author = "Abul A'la Maududi",
-                        isBundled = false,
-                        isDownloaded = false,
-                        isEnabled = false,
-                    ),
-                )
-
-                val defaultGoal = KhatamGoalEntity(
-                    id = 1,
-                    dailyPagesTarget = 4,
-                    pagesReadToday = 0,
-                    lastReadDate = LocalDate.now().toString(),
-                )
-
-                quranDao.importBundle(
-                    surahs = surahEntities,
-                    ayahs = ayahEntities,
-                    packs = defaultPacks,
-                    defaultGoal = defaultGoal,
-                )
             }
         }
     }
 
-    private suspend fun isAlreadyImported(): Boolean =
+    private suspend fun isCoreImported(): Boolean =
         quranDao.getSurahCount() >= 114 && quranDao.getAyahCount() >= 6236
 
-    private companion object {
+    private suspend fun isCatalogSynced(): Boolean =
+        quranDao.getOfflinePackCount() >= 2 && quranDao.getPopulatedTranslationCatalogCount() >= 6
+
+    private fun defaultTranslationPacks(): List<TranslationPackEntity> = listOf(
+        TranslationPackEntity(
+            id = "en_saheeh",
+            resourceId = 20,
+            name = "Saheeh International",
+            language = "English",
+            author = "Saheeh International",
+            isBundled = true,
+            isDownloaded = true,
+            isEnabled = true,
+        ),
+        TranslationPackEntity(
+            id = "en_haleem",
+            resourceId = 85,
+            name = "M.A.S. Abdel Haleem",
+            language = "English",
+            author = "Abdul Haleem",
+            isBundled = false,
+            isDownloaded = false,
+            isEnabled = false,
+        ),
+        TranslationPackEntity(
+            id = "ur_jalandhari",
+            resourceId = 234,
+            name = "Fateh Muhammad Jalandhari",
+            language = "Urdu",
+            author = "Fatah Muhammad Jalandhari",
+            isBundled = false,
+            isDownloaded = false,
+            isEnabled = false,
+        ),
+        TranslationPackEntity(
+            id = "hi_farooq",
+            resourceId = 122,
+            name = "Maulana Azizul Haque al-Umari",
+            language = "Hindi",
+            author = "Maulana Azizul Haque al-Umari",
+            isBundled = false,
+            isDownloaded = false,
+            isEnabled = false,
+        ),
+        TranslationPackEntity(
+            id = "ur_roman",
+            resourceId = 831,
+            name = "Abul A'la Maududi (Roman Urdu)",
+            language = "Roman Urdu",
+            author = "Abul Ala Maududi",
+            isBundled = false,
+            isDownloaded = false,
+            isEnabled = false,
+        ),
+        TranslationPackEntity(
+            id = "id_kfgqpc",
+            resourceId = 134,
+            name = "King Fahad Quran Complex",
+            language = "Indonesian",
+            author = "King Fahad Quran Complex",
+            isBundled = false,
+            isDownloaded = false,
+            isEnabled = false,
+        ),
+        TranslationPackEntity(
+            id = "tr_diyanet",
+            resourceId = 77,
+            name = "Diyanet Isleri",
+            language = "Turkish",
+            author = "Diyanet Isleri",
+            isBundled = false,
+            isDownloaded = false,
+            isEnabled = false,
+        ),
+    )
+
+    private fun defaultOfflinePacks(): List<OfflineContentPackEntity> = listOf(
+        OfflineContentPackEntity(
+            id = PACK_TAJWEED,
+            title = "Tajweed colour script",
+            subtitle = "Colour-coded Uthmani script highlighting Maddah, Ghunnah, Ikhfa, and Qalqalah",
+            sizeLabel = "~1.9 MB",
+            isDownloaded = false,
+            isEnabled = false,
+        ),
+        OfflineContentPackEntity(
+            id = PACK_MUSHAF_LINES,
+            title = "15-line Madani Mushaf",
+            subtitle = "Exact 604-page KFGQPC line-by-line Madani Mushaf layout for offline reading",
+            sizeLabel = "~4.8 MB",
+            isDownloaded = false,
+            isEnabled = false,
+        ),
+    )
+
+    companion object {
         const val ASSET_PATH = "quran/quran_bundle.json"
+        const val PACK_TAJWEED = "tajweed_uthmani"
+        const val PACK_MUSHAF_LINES = "mushaf_madani_lines"
     }
 }

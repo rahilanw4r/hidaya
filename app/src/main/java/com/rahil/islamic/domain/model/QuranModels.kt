@@ -14,7 +14,7 @@ data class SurahInfo(
     val isFavourite: Boolean,
 )
 
-/** Single Ayah with verified Uthmani Arabic text and active translation. */
+/** Single Ayah with verified Uthmani Arabic text, optional Tajweed markup, and active translation. */
 data class AyahInfo(
     val ayahKey: String,
     val surahId: Int,
@@ -22,8 +22,16 @@ data class AyahInfo(
     val juzNumber: Int,
     val pageNumber: Int,
     val textUthmani: String,
+    val textTajweed: String? = null,
     val translationText: String,
     val isBookmarked: Boolean,
+)
+
+/** Single line of the 15-line Madani Mushaf layout for a given page. */
+data class MushafLine(
+    val pageNumber: Int,
+    val lineNumber: Int,
+    val textUthmani: String,
 )
 
 /** Summary row for a Juz (1..30). */
@@ -75,13 +83,32 @@ data class KhatamGoal(
     val pagesReadToday: Int,
 )
 
-/** Data-driven translation pack descriptor (bundled or downloadable in Milestone 5). */
+/** Data-driven translation pack descriptor (bundled or downloaded via WorkManager). */
 data class TranslationPack(
     val id: String,
+    val resourceId: Int,
     val name: String,
     val language: String,
     val author: String,
     val isBundled: Boolean,
     val isDownloaded: Boolean,
     val isEnabled: Boolean,
+)
+
+/** Downloadable study pack descriptor (Tajweed colour script, 15-line Madani Mushaf layout). */
+data class OfflineContentPack(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val sizeLabel: String,
+    val isDownloaded: Boolean,
+    val isEnabled: Boolean,
+)
+
+/** Active WorkManager job status for an offline pack. */
+data class PackDownloadProgress(
+    val packId: String,
+    val isRunning: Boolean,
+    val progressPercent: Int,
+    val errorMessage: String? = null,
 )

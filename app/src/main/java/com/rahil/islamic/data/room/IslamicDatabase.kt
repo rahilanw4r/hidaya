@@ -4,7 +4,8 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 
 /**
- * Primary offline Room database storing Quran text, translations, bookmarks, and reading progress.
+ * Primary offline Room database storing Quran text, downloaded translations, Tajweed,
+ * Mushaf page lines, bookmarks, and reading progress.
  */
 @Database(
     entities = [
@@ -16,8 +17,12 @@ import androidx.room.RoomDatabase
         KhatamGoalEntity::class,
         ReadPageLogEntity::class,
         TranslationPackEntity::class,
+        AyahTranslationEntity::class,
+        AyahTajweedEntity::class,
+        MushafLineEntity::class,
+        OfflineContentPackEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class IslamicDatabase : RoomDatabase() {

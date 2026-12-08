@@ -1,6 +1,7 @@
 package com.rahil.islamic.data.quran
 
 import com.rahil.islamic.data.room.AyahSearchRow
+import com.rahil.islamic.data.room.AyahWithBookmarkRow
 import com.rahil.islamic.data.room.BookmarkEntity
 import com.rahil.islamic.data.room.FavouriteSurahEntity
 import com.rahil.islamic.data.room.KhatamGoalEntity
@@ -13,6 +14,8 @@ import com.rahil.islamic.domain.model.AyahSearchHit
 import com.rahil.islamic.domain.model.BookmarkItem
 import com.rahil.islamic.domain.model.JuzSummary
 import com.rahil.islamic.domain.model.KhatamGoal
+import com.rahil.islamic.domain.model.MushafLine
+import com.rahil.islamic.domain.model.OfflineContentPack
 import com.rahil.islamic.domain.model.ReadingProgress
 import com.rahil.islamic.domain.model.SurahInfo
 import com.rahil.islamic.domain.model.TranslationPack
@@ -75,33 +78,21 @@ class RoomQuranRepository @Inject constructor(
         }
 
     override fun observeAyahsForSurah(surahId: Int): Flow<List<AyahInfo>> =
-        quranDao.observeAyahsForSurah(surahId).map { rows ->
-            rows.map { row ->
-                AyahInfo(
-                    ayahKey = row.ayahKey,
-                    surahId = row.surahId,
-                    ayahNumber = row.ayahNumber,
-                    juzNumber = row.juzNumber,
-                    pageNumber = row.pageNumber,
-                    textUthmani = row.textUthmani,
-                    translationText = row.translationEn,
-                    isBookmarked = row.isBookmarked,
-                )
-            }
-        }
+        quranDao.observeAyahsForSurah(surahId).map { rows -> rows.map { it.toDomain() } }
 
     override fun observeAyahsForJuz(juzNumber: Int): Flow<List<AyahInfo>> =
-        quranDao.observeAyahsForJuz(juzNumber).map { rows ->
+        quranDao.observeAyahsForJuz(juzNumber).map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeAyahsForPage(pageNumber: Int): Flow<List<AyahInfo>> =
+        quranDao.observeAyahsForPage(pageNumber).map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeMushafLinesForPage(pageNumber: Int): Flow<List<MushafLine>> =
+        quranDao.observeMushafLinesForPage(pageNumber).map { rows ->
             rows.map { row ->
-                AyahInfo(
-                    ayahKey = row.ayahKey,
-                    surahId = row.surahId,
-                    ayahNumber = row.ayahNumber,
-                    juzNumber = row.juzNumber,
+                MushafLine(
                     pageNumber = row.pageNumber,
+                    lineNumber = row.lineNumber,
                     textUthmani = row.textUthmani,
-                    translationText = row.translationEn,
-                    isBookmarked = row.isBookmarked,
                 )
             }
         }
@@ -140,6 +131,7 @@ class RoomQuranRepository @Inject constructor(
             rows.map { row ->
                 TranslationPack(
                     id = row.id,
+                    resourceId = row.resourceId,
                     name = row.name,
                     language = row.language,
                     author = row.author,
@@ -149,6 +141,49 @@ class RoomQuranRepository @Inject constructor(
                 )
             }
         }
+
+    override fun observeOfflineContentPacks(): Flow<List<OfflineContentPack>> =
+        quranDao.observeOfflineContentPacks().map { rows ->
+            rows.map { row ->
+                OfflineContentPack(
+                    id = row.id,
+                    title = row.title,
+                    subtitle = row.subtitle,
+                    sizeLabel = row.sizeLabel,
+                    isDownloaded = row.isDownloaded,
+                    isEnabled = row.isEnabled,
+                )
+            }
+        }
+
+    override suspend fun selectTranslationPack(packId: String) {
+        val pack = quranDao.getTranslationPack(packId) ?: return
+        if (pack.isDownloaded) {
+            quranDao.setActiveTranslationPack(packId)
+        }
+    }
+
+    override suspend fun deleteTranslationPack(packId: String) {
+        val pack = quranDao.getTranslationPack(packId) ?: return
+        if (pack.isBundled) return
+        quranDao.deleteTranslationsForPack(packId)
+        quranDao.updateTranslationPackStatus(packId, downloaded = false, enabled = false)
+        if (pack.isEnabled) {
+            quranDao.setActiveTranslationPack("en_saheeh")
+        }
+    }
+
+    override suspend fun setOfflinePackEnabled(packId: String, enabled: Boolean) {
+        quranDao.setOfflinePackEnabled(packId, enabled)
+    }
+
+    override suspend fun deleteOfflineContentPack(packId: String) {
+        when (packId) {
+            QuranAssetImporter.PACK_TAJWEED -> quranDao.deleteAllTajweedAyahs()
+            QuranAssetImporter.PACK_MUSHAF_LINES -> quranDao.deleteAllMushafLines()
+        }
+        quranDao.updateOfflinePackStatus(packId, downloaded = false, enabled = false)
+    }
 
     override suspend fun toggleSurahFavourite(surahId: Int) {
         if (quranDao.isSurahFavourite(surahId)) {
@@ -241,6 +276,18 @@ class RoomQuranRepository @Inject constructor(
         endPage = endPage,
         ayahCount = ayahCount,
         isFavourite = isFavourite,
+    )
+
+    private fun AyahWithBookmarkRow.toDomain() = AyahInfo(
+        ayahKey = ayahKey,
+        surahId = surahId,
+        ayahNumber = ayahNumber,
+        juzNumber = juzNumber,
+        pageNumber = pageNumber,
+        textUthmani = textUthmani,
+        textTajweed = textTajweed,
+        translationText = translationText,
+        isBookmarked = isBookmarked,
     )
 
     private fun AyahSearchRow.toDomain() = AyahSearchHit(

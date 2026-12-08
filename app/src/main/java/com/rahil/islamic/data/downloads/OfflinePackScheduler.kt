@@ -1,0 +1,130 @@
+package com.rahil.islamic.data.downloads
+
+import android.content.Context
+import androidx.work.Constraints
+import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.workDataOf
+import com.rahil.islamic.data.quran.QuranAssetImporter
+import com.rahil.islamic.domain.model.PackDownloadProgress
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/**
+ * Schedules and observes WorkManager downloads for Quran translations, Tajweed, and Mushaf packs.
+ */
+@Singleton
+class OfflinePackScheduler @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+) {
+    private val workManager = WorkManager.getInstance(context)
+
+    /** Enqueues a background download for a Quran translation pack. */
+    fun enqueueTranslationDownload(packId: String, resourceId: Int) {
+        val request = OneTimeWorkRequestBuilder<TranslationDownloadWorker>()
+            .setConstraints(networkConstraints())
+            .setInputData(
+                workDataOf(
+                    TranslationDownloadWorker.KEY_PACK_ID to packId,
+                    TranslationDownloadWorker.KEY_RESOURCE_ID to resourceId,
+                ),
+            )
+            .addTag(TAG_OFFLINE_PACK)
+            .addTag(packTag(packId))
+            .build()
+
+        workManager.enqueueUniqueWork(
+            uniqueWorkName(packId),
+            ExistingWorkPolicy.KEEP,
+            request,
+        )
+    }
+
+    /** Enqueues a background download for the Tajweed colour script pack. */
+    fun enqueueTajweedDownload() {
+        val packId = QuranAssetImporter.PACK_TAJWEED
+        val request = OneTimeWorkRequestBuilder<TajweedDownloadWorker>()
+            .setConstraints(networkConstraints())
+            .addTag(TAG_OFFLINE_PACK)
+            .addTag(packTag(packId))
+            .build()
+
+        workManager.enqueueUniqueWork(
+            uniqueWorkName(packId),
+            ExistingWorkPolicy.KEEP,
+            request,
+        )
+    }
+
+    /** Enqueues a background download for the 604-page 15-line Madani Mushaf pack. */
+    fun enqueueMushafDownload() {
+        val packId = QuranAssetImporter.PACK_MUSHAF_LINES
+        val request = OneTimeWorkRequestBuilder<MushafDownloadWorker>()
+            .setConstraints(networkConstraints())
+            .addTag(TAG_OFFLINE_PACK)
+            .addTag(packTag(packId))
+            .build()
+
+        workManager.enqueueUniqueWork(
+            uniqueWorkName(packId),
+            ExistingWorkPolicy.KEEP,
+            request,
+        )
+    }
+
+    /** Cancels an active download for [packId]. */
+    fun cancelDownload(packId: String) {
+        workManager.cancelUniqueWork(uniqueWorkName(packId))
+    }
+
+    /** Observes active and recently failed download jobs keyed by pack id. */
+    fun observeDownloads(): Flow<Map<String, PackDownloadProgress>> =
+        workManager.getWorkInfosByTagFlow(TAG_OFFLINE_PACK).map { infos ->
+            val result = mutableMapOf<String, PackDownloadProgress>()
+            infos.forEach { info ->
+                val packId = info.tags.firstOrNull { it.startsWith(PACK_TAG_PREFIX) }
+                    ?.removePrefix(PACK_TAG_PREFIX)
+                    ?: info.progress.getString(TranslationDownloadWorker.KEY_PACK_ID)
+                    ?: info.outputData.getString(TranslationDownloadWorker.KEY_PACK_ID)
+                    ?: return@forEach
+
+                val isRunning = info.state == WorkInfo.State.ENQUEUED ||
+                    info.state == WorkInfo.State.RUNNING ||
+                    info.state == WorkInfo.State.BLOCKED
+                val progress = info.progress.getInt(TranslationDownloadWorker.KEY_PROGRESS, 0)
+                val error = if (info.state == WorkInfo.State.FAILED) {
+                    info.outputData.getString(TranslationDownloadWorker.KEY_ERROR) ?: "Download failed"
+                } else {
+                    null
+                }
+
+                if (isRunning || error != null) {
+                    result[packId] = PackDownloadProgress(
+                        packId = packId,
+                        isRunning = isRunning,
+                        progressPercent = progress,
+                        errorMessage = error,
+                    )
+                }
+            }
+            result
+        }
+
+    private fun networkConstraints(): Constraints = Constraints.Builder()
+        .setRequiredNetworkType(NetworkType.CONNECTED)
+        .build()
+
+    private fun uniqueWorkName(packId: String) = "offline_pack_$packId"
+    private fun packTag(packId: String) = "$PACK_TAG_PREFIX$packId"
+
+    private companion object {
+        const val TAG_OFFLINE_PACK = "offline_pack"
+        const val PACK_TAG_PREFIX = "pack_id:"
+    }
+}
