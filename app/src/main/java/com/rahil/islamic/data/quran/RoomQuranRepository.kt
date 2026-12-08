@@ -1,0 +1,256 @@
+package com.rahil.islamic.data.quran
+
+import com.rahil.islamic.data.room.AyahSearchRow
+import com.rahil.islamic.data.room.BookmarkEntity
+import com.rahil.islamic.data.room.FavouriteSurahEntity
+import com.rahil.islamic.data.room.KhatamGoalEntity
+import com.rahil.islamic.data.room.QuranDao
+import com.rahil.islamic.data.room.ReadPageLogEntity
+import com.rahil.islamic.data.room.ReadingProgressEntity
+import com.rahil.islamic.data.room.SurahWithFavouriteRow
+import com.rahil.islamic.domain.model.AyahInfo
+import com.rahil.islamic.domain.model.AyahSearchHit
+import com.rahil.islamic.domain.model.BookmarkItem
+import com.rahil.islamic.domain.model.JuzSummary
+import com.rahil.islamic.domain.model.KhatamGoal
+import com.rahil.islamic.domain.model.ReadingProgress
+import com.rahil.islamic.domain.model.SurahInfo
+import com.rahil.islamic.domain.model.TranslationPack
+import com.rahil.islamic.domain.repository.QuranRepository
+import java.time.LocalDate
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+/**
+ * Room-backed implementation of [QuranRepository].
+ */
+@Singleton
+class RoomQuranRepository @Inject constructor(
+    private val quranDao: QuranDao,
+    private val importer: QuranAssetImporter,
+) : QuranRepository {
+
+    override suspend fun ensureInitialized() {
+        importer.ensureImported()
+    }
+
+    override fun observeSurahs(): Flow<List<SurahInfo>> =
+        quranDao.observeSurahs().map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeSurah(surahId: Int): Flow<SurahInfo?> =
+        quranDao.observeSurah(surahId).map { it?.toDomain() }
+
+    override fun observeJuzSummaries(): Flow<List<JuzSummary>> =
+        quranDao.observeJuzSummaries().map { rows ->
+            rows.map { row ->
+                JuzSummary(
+                    juzNumber = row.juzNumber,
+                    startSurahId = row.startSurahId,
+                    startSurahName = row.startSurahName,
+                    startAyahNumber = row.startAyahNumber,
+                    ayahCount = row.ayahCount,
+                )
+            }
+        }
+
+    override fun observeFavouriteSurahs(): Flow<List<SurahInfo>> =
+        quranDao.observeFavouriteSurahs().map { rows -> rows.map { it.toDomain() } }
+
+    override fun observeBookmarks(): Flow<List<BookmarkItem>> =
+        quranDao.observeBookmarks().map { rows ->
+            rows.map { row ->
+                BookmarkItem(
+                    ayahKey = row.ayahKey,
+                    surahId = row.surahId,
+                    surahNameEnglish = row.surahNameEnglish,
+                    ayahNumber = row.ayahNumber,
+                    pageNumber = row.pageNumber,
+                    textUthmani = row.textUthmani,
+                    translationText = row.translationEn,
+                    addedAt = row.addedAt,
+                )
+            }
+        }
+
+    override fun observeAyahsForSurah(surahId: Int): Flow<List<AyahInfo>> =
+        quranDao.observeAyahsForSurah(surahId).map { rows ->
+            rows.map { row ->
+                AyahInfo(
+                    ayahKey = row.ayahKey,
+                    surahId = row.surahId,
+                    ayahNumber = row.ayahNumber,
+                    juzNumber = row.juzNumber,
+                    pageNumber = row.pageNumber,
+                    textUthmani = row.textUthmani,
+                    translationText = row.translationEn,
+                    isBookmarked = row.isBookmarked,
+                )
+            }
+        }
+
+    override fun observeAyahsForJuz(juzNumber: Int): Flow<List<AyahInfo>> =
+        quranDao.observeAyahsForJuz(juzNumber).map { rows ->
+            rows.map { row ->
+                AyahInfo(
+                    ayahKey = row.ayahKey,
+                    surahId = row.surahId,
+                    ayahNumber = row.ayahNumber,
+                    juzNumber = row.juzNumber,
+                    pageNumber = row.pageNumber,
+                    textUthmani = row.textUthmani,
+                    translationText = row.translationEn,
+                    isBookmarked = row.isBookmarked,
+                )
+            }
+        }
+
+    override fun observeReadingProgress(): Flow<ReadingProgress?> =
+        quranDao.observeReadingProgress().map { row ->
+            row?.let {
+                ReadingProgress(
+                    surahId = it.surahId,
+                    surahNameEnglish = it.surahNameEnglish,
+                    surahNameArabic = it.surahNameArabic,
+                    ayahNumber = it.ayahNumber,
+                    totalAyahsInSurah = it.totalAyahsInSurah,
+                    pageNumber = it.pageNumber,
+                )
+            }
+        }
+
+    override fun observeKhatamGoal(): Flow<KhatamGoal> {
+        val today = LocalDate.now().toString()
+        return quranDao.observeKhatamGoal().map { entity ->
+            if (entity == null) {
+                KhatamGoal(dailyPagesTarget = 4, pagesReadToday = 0)
+            } else {
+                val pagesToday = if (entity.lastReadDate == today) entity.pagesReadToday else 0
+                KhatamGoal(
+                    dailyPagesTarget = entity.dailyPagesTarget,
+                    pagesReadToday = pagesToday,
+                )
+            }
+        }
+    }
+
+    override fun observeTranslationPacks(): Flow<List<TranslationPack>> =
+        quranDao.observeTranslationPacks().map { rows ->
+            rows.map { row ->
+                TranslationPack(
+                    id = row.id,
+                    name = row.name,
+                    language = row.language,
+                    author = row.author,
+                    isBundled = row.isBundled,
+                    isDownloaded = row.isDownloaded,
+                    isEnabled = row.isEnabled,
+                )
+            }
+        }
+
+    override suspend fun toggleSurahFavourite(surahId: Int) {
+        if (quranDao.isSurahFavourite(surahId)) {
+            quranDao.deleteFavouriteSurah(surahId)
+        } else {
+            quranDao.insertFavouriteSurah(
+                FavouriteSurahEntity(surahId = surahId, addedAt = System.currentTimeMillis()),
+            )
+        }
+    }
+
+    override suspend fun toggleAyahBookmark(ayahKey: String, surahId: Int, ayahNumber: Int) {
+        if (quranDao.isAyahBookmarked(ayahKey)) {
+            quranDao.deleteBookmark(ayahKey)
+        } else {
+            quranDao.insertBookmark(
+                BookmarkEntity(
+                    ayahKey = ayahKey,
+                    surahId = surahId,
+                    ayahNumber = ayahNumber,
+                    addedAt = System.currentTimeMillis(),
+                ),
+            )
+        }
+    }
+
+    override suspend fun updateReadingProgress(surahId: Int, ayahNumber: Int, pageNumber: Int) {
+        val now = System.currentTimeMillis()
+        quranDao.upsertReadingProgress(
+            ReadingProgressEntity(
+                id = 1,
+                surahId = surahId,
+                ayahNumber = ayahNumber,
+                pageNumber = pageNumber,
+                updatedAt = now,
+            ),
+        )
+        val today = LocalDate.now().toString()
+        quranDao.insertReadPage(ReadPageLogEntity(readDate = today, pageNumber = pageNumber))
+        val pagesCount = quranDao.countPagesReadOnDate(today)
+        val existingGoal = quranDao.getKhatamGoal()
+        quranDao.upsertKhatamGoal(
+            KhatamGoalEntity(
+                id = 1,
+                dailyPagesTarget = existingGoal?.dailyPagesTarget ?: 4,
+                pagesReadToday = pagesCount,
+                lastReadDate = today,
+            ),
+        )
+    }
+
+    override suspend fun setDailyKhatamTarget(pages: Int) {
+        val clamped = pages.coerceIn(1, 30)
+        val today = LocalDate.now().toString()
+        val existing = quranDao.getKhatamGoal()
+        val readToday = if (existing?.lastReadDate == today) existing.pagesReadToday else 0
+        quranDao.upsertKhatamGoal(
+            KhatamGoalEntity(
+                id = 1,
+                dailyPagesTarget = clamped,
+                pagesReadToday = readToday,
+                lastReadDate = today,
+            ),
+        )
+    }
+
+    override suspend fun findAyahReference(surahId: Int, ayahNumber: Int): AyahSearchHit? =
+        quranDao.getAyahReference(surahId, ayahNumber)?.toDomain()
+
+    override suspend fun findFirstAyahOnPage(pageNumber: Int): AyahSearchHit? =
+        quranDao.getFirstAyahOnPage(pageNumber)?.toDomain()
+
+    override suspend fun searchSurahs(query: String): List<SurahInfo> =
+        quranDao.searchSurahs(query).map { it.toDomain() }
+
+    override suspend fun searchAyahs(
+        rawQuery: String,
+        normalizedArabicQuery: String,
+    ): List<AyahSearchHit> =
+        quranDao.searchAyahs(rawQuery, normalizedArabicQuery).map { it.toDomain() }
+
+    private fun SurahWithFavouriteRow.toDomain() = SurahInfo(
+        id = id,
+        nameArabic = nameArabic,
+        nameEnglish = nameEnglish,
+        meaning = meaning,
+        revelationPlace = revelationPlace,
+        bismillahPre = bismillahPre,
+        startPage = startPage,
+        endPage = endPage,
+        ayahCount = ayahCount,
+        isFavourite = isFavourite,
+    )
+
+    private fun AyahSearchRow.toDomain() = AyahSearchHit(
+        ayahKey = ayahKey,
+        surahId = surahId,
+        surahNameEnglish = surahNameEnglish,
+        ayahNumber = ayahNumber,
+        pageNumber = pageNumber,
+        juzNumber = juzNumber,
+        textUthmani = textUthmani,
+        translationText = translationEn,
+    )
+}
