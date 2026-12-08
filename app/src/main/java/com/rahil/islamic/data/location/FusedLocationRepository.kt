@@ -30,7 +30,7 @@ import kotlinx.coroutines.withContext
  */
 @Singleton
 class FusedLocationRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) : LocationRepository {
 
     private val fusedClient = LocationServices.getFusedLocationProviderClient(context)
