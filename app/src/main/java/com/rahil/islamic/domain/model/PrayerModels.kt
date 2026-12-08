@@ -56,6 +56,49 @@ enum class ThemeMode(val label: String) {
 }
 
 /**
+ * Supported UI localisation options.
+ */
+enum class AppLanguage(val label: String, val languageTag: String?) {
+    SYSTEM("System", null),
+    ENGLISH("English", "en"),
+    ARABIC("العربية", "ar"),
+    URDU("اردو", "ur"),
+}
+
+/**
+ * Streaming and offline audio quality preference.
+ */
+enum class AudioQuality(val label: String) {
+    STANDARD("Standard (64 kbps)"),
+    HIGH("High (128 kbps)"),
+}
+
+/**
+ * Notification sound and vibration mode for prayer alerts.
+ */
+enum class AdhanAlertMode(val label: String) {
+    SOUND("Sound"),
+    VIBRATE("Vibrate"),
+    SILENT("Silent"),
+}
+
+/**
+ * Per-prayer manual minute offsets in `[-30, +30]` minutes.
+ */
+data class PrayerManualAdjustments(
+    val fajrMinutes: Int = 0,
+    val sunriseMinutes: Int = 0,
+    val dhuhrMinutes: Int = 0,
+    val asrMinutes: Int = 0,
+    val maghribMinutes: Int = 0,
+    val ishaMinutes: Int = 0,
+) {
+    val hasAnyOffset: Boolean
+        get() = fajrMinutes != 0 || sunriseMinutes != 0 || dhuhrMinutes != 0 ||
+            asrMinutes != 0 || maghribMinutes != 0 || ishaMinutes != 0
+}
+
+/**
  * Single prayer or solar event entry for the daily timetable.
  */
 data class PrayerTimeEntry(

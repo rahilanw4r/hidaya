@@ -49,12 +49,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rahil.islamic.R
 import com.rahil.islamic.core.designsystem.components.IslamicGeometricMotif
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
 import com.rahil.islamic.core.designsystem.components.SectionHeader
@@ -132,11 +134,11 @@ fun HomeScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
-            title = "Assalamu Alaikum",
+            title = stringResource(R.string.greeting_salam),
             subtitle = schedule?.let { "${it.hijriDateLabel}  •  ${it.gregorianDateLabel}" }
                 ?: "Daily prayer timetable",
             actionIcon = IslamicIcons.Settings,
-            actionContentDescription = "Open settings",
+            actionContentDescription = stringResource(R.string.nav_settings),
             onActionClick = onOpenSettings,
         )
 
@@ -166,21 +168,21 @@ fun HomeScreen(
                 )
             }
 
-            SectionHeader(title = "Quick actions")
+            SectionHeader(title = stringResource(R.string.quick_actions))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 QuickActionCard(
                     icon = IslamicIcons.Compass,
-                    label = "Qibla",
+                    label = stringResource(R.string.nav_qibla),
                     subtitle = "Compass",
                     onClick = onNavigateToQibla,
                     modifier = Modifier.weight(1f),
                 )
                 QuickActionCard(
                     icon = IslamicIcons.Beads,
-                    label = "Tasbih",
+                    label = stringResource(R.string.tasbih_title),
                     subtitle = "Counter",
                     onClick = onOpenTasbih,
                     modifier = Modifier.weight(1f),
@@ -196,7 +198,7 @@ fun HomeScreen(
 
             if (schedule != null) {
                 SectionHeader(
-                    title = "Today's prayers",
+                    title = stringResource(R.string.todays_prayers),
                     trailing = uiState.calculationMethod.label,
                 )
                 PrayerTimetableCard(
