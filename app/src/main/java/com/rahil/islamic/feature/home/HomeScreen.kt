@@ -1,43 +1,769 @@
 package com.rahil.islamic.feature.home
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rahil.islamic.core.designsystem.components.IslamicGeometricMotif
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
-import com.rahil.islamic.core.designsystem.components.MilestoneScaffoldCard
+import com.rahil.islamic.core.designsystem.components.SectionHeader
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
+import com.rahil.islamic.core.theme.IslamicThemeTokens
+import com.rahil.islamic.domain.model.AsrMadhab
+import com.rahil.islamic.domain.model.PrayerTimeEntry
+import com.rahil.islamic.domain.model.PrayerType
+import com.rahil.islamic.domain.model.PresetCities
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
- * Home tab screen.
- * Prayer times, daily reminders, and quick actions will be wired in Milestone 3.
+ * Home tab screen showing Hijri + Gregorian date, live next-prayer countdown,
+ * daily prayer timetable, and quick actions.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     onOpenSettings: () -> Unit,
+    onNavigateToQibla: () -> Unit,
+    onOpenTasbih: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = hiltViewModel(),
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val colors = IslamicThemeTokens.colors
+    val context = LocalContext.current
+
+    var showCitySheet by remember { mutableStateOf(false) }
+    var showNotificationRationale by remember { mutableStateOf(false) }
+    var showLocationRationale by remember { mutableStateOf(false) }
+
+    val locationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+    ) { grants ->
+        val granted = grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
+            grants[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        viewModel.onLocationPermissionResult(granted)
+    }
+
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            viewModel.setNotificationsEnabled(true)
+        }
+    }
+
+    val onToggleReminders = {
+        if (uiState.notificationsEnabled) {
+            viewModel.setNotificationsEnabled(false)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
+            if (granted) {
+                viewModel.setNotificationsEnabled(true)
+            } else {
+                showNotificationRationale = true
+            }
+        } else {
+            viewModel.setNotificationsEnabled(true)
+        }
+    }
+
+    val schedule = uiState.schedule
+    val timeFormatter = remember(uiState.zoneId) {
+        DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH).withZone(uiState.zoneId)
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
-            title = "Home",
-            subtitle = "Daily prayers and quick access",
+            title = "Assalamu Alaikum",
+            subtitle = schedule?.let { "${it.hijriDateLabel}  •  ${it.gregorianDateLabel}" }
+                ?: "Daily prayer timetable",
             actionIcon = IslamicIcons.Settings,
             actionContentDescription = "Open settings",
             onActionClick = onOpenSettings,
         )
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            MilestoneScaffoldCard(
-                badge = "3",
-                title = "Prayer times",
-                description = "On-device Adhan calculation, live next-prayer countdown, and Hijri date arrive in Milestone 3.",
+            LocationSummaryBar(
+                locationLabel = uiState.locationLabel,
+                isGps = uiState.isUsingDeviceLocation,
+                madhab = uiState.asrMadhab,
+                onClickLocation = { showCitySheet = true },
+            )
+
+            if (schedule != null) {
+                NextPrayerHeroCard(
+                    nextPrayer = schedule.nextPrayer,
+                    nextPrayerTimeFormatted = timeFormatter.format(
+                        Instant.ofEpochMilli(schedule.nextPrayerTimeEpochMillis),
+                    ),
+                    countdownText = uiState.countdownText,
+                    notificationsEnabled = uiState.notificationsEnabled,
+                    onToggleNotifications = onToggleReminders,
+                )
+            }
+
+            SectionHeader(title = "Quick actions")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                QuickActionCard(
+                    icon = IslamicIcons.Compass,
+                    label = "Qibla",
+                    subtitle = "Compass",
+                    onClick = onNavigateToQibla,
+                    modifier = Modifier.weight(1f),
+                )
+                QuickActionCard(
+                    icon = IslamicIcons.Beads,
+                    label = "Tasbih",
+                    subtitle = "Counter",
+                    onClick = onOpenTasbih,
+                    modifier = Modifier.weight(1f),
+                )
+                QuickActionCard(
+                    icon = IslamicIcons.Settings,
+                    label = "Method",
+                    subtitle = if (uiState.asrMadhab == AsrMadhab.HANAFI) "Hanafi" else "Shafi'i",
+                    onClick = onOpenSettings,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            if (schedule != null) {
+                SectionHeader(
+                    title = "Today's prayers",
+                    trailing = uiState.calculationMethod.label,
+                )
+                PrayerTimetableCard(
+                    entries = schedule.entries,
+                    zoneId = uiState.zoneId,
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+    }
+
+    if (showCitySheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showCitySheet = false },
+            containerColor = colors.surface,
+            contentColor = colors.textPrimary,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "Prayer location",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = colors.textPrimary,
+                )
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = if (uiState.isUsingDeviceLocation) colors.deepGreen else colors.surfaceHigh,
+                    border = BorderStroke(
+                        1.dp,
+                        if (uiState.isUsingDeviceLocation) colors.primaryGreen else colors.outline,
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable {
+                            showCitySheet = false
+                            if (uiState.hasLocationPermission) {
+                                viewModel.useDeviceLocation()
+                            } else {
+                                showLocationRationale = true
+                            }
+                        },
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 52.dp)
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(
+                            imageVector = IslamicIcons.MapPin,
+                            contentDescription = null,
+                            tint = colors.goldAccent,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Use device GPS",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = colors.textPrimary,
+                            )
+                            Text(
+                                text = if (uiState.hasLocationPermission) {
+                                    "Compute times for your current coordinates"
+                                } else {
+                                    "Requires approximate city-level location access"
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textMuted,
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = "Or pick a city",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.textMuted,
+                )
+
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(PresetCities.ALL, key = { it.id }) { city ->
+                        val selected = !uiState.isUsingDeviceLocation &&
+                            uiState.locationLabel == city.displayLabel
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) colors.deepGreen else colors.surfaceHigh,
+                            border = BorderStroke(
+                                1.dp,
+                                if (selected) colors.primaryGreen else colors.outline,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable {
+                                    viewModel.selectPresetCity(city.id)
+                                    showCitySheet = false
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = city.displayLabel,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = colors.textPrimary,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                )
+                                if (selected) {
+                                    Icon(
+                                        imageVector = IslamicIcons.CheckCircle,
+                                        contentDescription = null,
+                                        tint = colors.goldAccent,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showLocationRationale) {
+        AlertDialog(
+            onDismissRequest = { showLocationRationale = false },
+            containerColor = colors.surface,
+            titleContentColor = colors.textPrimary,
+            textContentColor = colors.textMuted,
+            title = { Text("Location for prayer times") },
+            text = {
+                Text(
+                    "Rahil Islamic uses your approximate city coordinates on-device to calculate accurate prayer times. Nothing is sent or stored remotely.",
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showLocationRationale = false
+                        locationPermissionLauncher.launch(
+                            arrayOf(
+                                Manifest.permission.ACCESS_COARSE_LOCATION,
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                            ),
+                        )
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.primaryGreen,
+                        contentColor = colors.background,
+                    ),
+                ) {
+                    Text("Allow location")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showLocationRationale = false }) {
+                    Text("Not now", color = colors.textMuted)
+                }
+            },
+        )
+    }
+
+    if (showNotificationRationale) {
+        AlertDialog(
+            onDismissRequest = { showNotificationRationale = false },
+            containerColor = colors.surface,
+            titleContentColor = colors.textPrimary,
+            textContentColor = colors.textMuted,
+            title = { Text("Prayer time reminders") },
+            text = {
+                Text(
+                    "Allow notifications so Rahil Islamic can alert you quietly when each daily prayer begins.",
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showNotificationRationale = false
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.primaryGreen,
+                        contentColor = colors.background,
+                    ),
+                ) {
+                    Text("Allow notifications")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showNotificationRationale = false }) {
+                    Text("Cancel", color = colors.textMuted)
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun LocationSummaryBar(
+    locationLabel: String,
+    isGps: Boolean,
+    madhab: AsrMadhab,
+    onClickLocation: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Surface(
+            shape = RoundedCornerShape(50),
+            color = colors.surface,
+            border = BorderStroke(1.dp, colors.outline),
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .clip(RoundedCornerShape(50))
+                .clickable(role = Role.Button, onClick = onClickLocation),
+        ) {
+            Row(
+                modifier = Modifier
+                    .defaultMinSize(minHeight = 40.dp)
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = IslamicIcons.MapPin,
+                    contentDescription = null,
+                    tint = colors.goldAccent,
+                    modifier = Modifier.size(16.dp),
+                )
+                Text(
+                    text = locationLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = if (isGps) "GPS" else "City",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.primaryGreen,
+                )
+            }
+        }
+
+        Text(
+            text = if (madhab == AsrMadhab.HANAFI) "Hanafi Asr" else "Standard Asr",
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.textMuted,
+            modifier = Modifier.padding(start = 10.dp),
+        )
+    }
+}
+
+@Composable
+private fun NextPrayerHeroCard(
+    nextPrayer: PrayerType,
+    nextPrayerTimeFormatted: String,
+    countdownText: String,
+    notificationsEnabled: Boolean,
+    onToggleNotifications: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    val cardBg = if (colors.isDark) colors.deepGreen else Color(0xFF14513A)
+    val onCardPrimary = Color(0xFFF2F5F3)
+    val onCardMuted = Color(0xFFC5D4CC)
+    val gold = Color(0xFFE0B861)
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = cardBg,
+        border = BorderStroke(1.dp, colors.primaryGreen.copy(alpha = 0.55f)),
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            IslamicGeometricMotif(
+                modifier = Modifier.matchParentSize(),
+                accentColor = gold,
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "NEXT PRAYER",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = gold,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = Color(0xFF0F1411).copy(alpha = 0.38f),
+                        border = BorderStroke(1.dp, gold.copy(alpha = 0.35f)),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable(role = Role.Switch, onClick = onToggleNotifications)
+                            .semantics {
+                                contentDescription = if (notificationsEnabled) {
+                                    "Prayer reminders enabled. Tap to disable."
+                                } else {
+                                    "Prayer reminders disabled. Tap to enable."
+                                }
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Icon(
+                                imageVector = if (notificationsEnabled) IslamicIcons.Bell else IslamicIcons.BellOff,
+                                contentDescription = null,
+                                tint = if (notificationsEnabled) gold else onCardMuted,
+                                modifier = Modifier.size(14.dp),
+                            )
+                            Text(
+                                text = if (notificationsEnabled) "Reminders on" else "Notify me",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (notificationsEnabled) onCardPrimary else onCardMuted,
+                            )
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = nextPrayer.displayName,
+                            style = MaterialTheme.typography.displaySmall,
+                            color = onCardPrimary,
+                        )
+                        Text(
+                            text = "Starts at $nextPrayerTimeFormatted",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = onCardMuted,
+                        )
+                    }
+
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text = "In",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = onCardMuted,
+                        )
+                        Text(
+                            text = countdownText,
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontFeatureSettings = "tnum",
+                            ),
+                            color = gold,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickActionCard(
+    icon: ImageVector,
+    label: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        modifier = modifier
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+    ) {
+        Column(
+            modifier = Modifier
+                .defaultMinSize(minHeight = 48.dp)
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = colors.surfaceHigh,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = colors.goldAccent,
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .size(18.dp),
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrayerTimetableCard(
+    entries: List<PrayerTimeEntry>,
+    zoneId: ZoneId,
+) {
+    val colors = IslamicThemeTokens.colors
+    val formatter = remember(zoneId) {
+        DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH).withZone(zoneId)
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+    ) {
+        Column(modifier = Modifier.padding(vertical = 6.dp)) {
+            entries.forEachIndexed { index, entry ->
+                PrayerTimeRow(
+                    entry = entry,
+                    formattedTime = formatter.format(Instant.ofEpochMilli(entry.timeEpochMillis)),
+                )
+                if (index < entries.lastIndex) {
+                    HorizontalDivider(
+                        color = colors.outline.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(horizontal = 18.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PrayerTimeRow(
+    entry: PrayerTimeEntry,
+    formattedTime: String,
+) {
+    val colors = IslamicThemeTokens.colors
+    val rowBg = when {
+        entry.isNext -> colors.deepGreen.copy(alpha = if (colors.isDark) 0.48f else 0.10f)
+        entry.isCurrent -> colors.surfaceHigh.copy(alpha = 0.7f)
+        else -> Color.Transparent
+    }
+    val icon = when (entry.type) {
+        PrayerType.FAJR -> IslamicIcons.Moon
+        PrayerType.SUNRISE -> IslamicIcons.Sunrise
+        PrayerType.DHUHR -> IslamicIcons.Sun
+        PrayerType.ASR -> IslamicIcons.Sun
+        PrayerType.MAGHRIB -> IslamicIcons.Sunset
+        PrayerType.ISHA -> IslamicIcons.Moon
+    }
+
+    Surface(
+        color = rowBg,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 52.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = when {
+                        entry.isNext -> colors.goldAccent
+                        entry.isCurrent -> colors.primaryGreen
+                        else -> colors.textMuted
+                    },
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = entry.type.displayName,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (entry.type.isFard) colors.textPrimary else colors.textMuted,
+                    fontWeight = if (entry.isNext || entry.isCurrent) FontWeight.SemiBold else FontWeight.Medium,
+                )
+                if (entry.isNext) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = colors.goldAccent.copy(alpha = 0.16f),
+                    ) {
+                        Text(
+                            text = "Next",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.goldAccent,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                } else if (entry.isCurrent) {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = colors.primaryGreen.copy(alpha = 0.16f),
+                    ) {
+                        Text(
+                            text = "Now",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.primaryGreen,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = formattedTime,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontFeatureSettings = "tnum",
+                ),
+                color = if (entry.isNext) colors.goldAccent else colors.textPrimary,
+                fontWeight = if (entry.isNext) FontWeight.SemiBold else FontWeight.Medium,
             )
         }
     }

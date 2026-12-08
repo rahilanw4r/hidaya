@@ -75,6 +75,7 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.play.services.location)
+    implementation(libs.adhan2)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

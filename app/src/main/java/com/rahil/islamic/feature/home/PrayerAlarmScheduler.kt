@@ -1,0 +1,82 @@
+package com.rahil.islamic.feature.home
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import com.rahil.islamic.domain.model.DailyPrayerSchedule
+import com.rahil.islamic.domain.model.PrayerType
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * Schedules on-device prayer time reminder alarms with exact-alarm fallback.
+ */
+@Singleton
+class PrayerAlarmScheduler @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+) {
+    private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+    /** Schedules alarms for all remaining fard prayers in [schedule]. */
+    fun scheduleDailyAlarms(schedule: DailyPrayerSchedule) {
+        val now = System.currentTimeMillis()
+        schedule.entries
+            .filter { it.type.isFard && it.timeEpochMillis > now }
+            .forEach { entry ->
+                scheduleAlarm(entry.type, entry.timeEpochMillis)
+            }
+    }
+
+    /** Cancels all pending prayer reminder alarms. */
+    fun cancelAll() {
+        PrayerType.entries
+            .filter { it.isFard }
+            .forEach { prayer ->
+                val intent = createPendingIntent(prayer)
+                alarmManager.cancel(intent)
+            }
+    }
+
+    private fun scheduleAlarm(prayer: PrayerType, triggerAtMillis: Long) {
+        val pendingIntent = createPendingIntent(prayer)
+        val canExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            alarmManager.canScheduleExactAlarms()
+        } else {
+            true
+        }
+
+        if (canExact) {
+            alarmManager.setExactAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pendingIntent,
+            )
+        } else {
+            alarmManager.setAndAllowWhileIdle(
+                AlarmManager.RTC_WAKEUP,
+                triggerAtMillis,
+                pendingIntent,
+            )
+        }
+    }
+
+    private fun createPendingIntent(prayer: PrayerType): PendingIntent {
+        val intent = Intent(context, PrayerReminderReceiver::class.java).apply {
+            putExtra(PrayerReminderReceiver.EXTRA_PRAYER_NAME, prayer.displayName)
+            putExtra(PrayerReminderReceiver.EXTRA_PRAYER_ORDINAL, prayer.ordinal)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            REQUEST_CODE_BASE + prayer.ordinal,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private companion object {
+        const val REQUEST_CODE_BASE = 2100
+    }
+}
