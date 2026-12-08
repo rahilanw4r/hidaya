@@ -102,6 +102,25 @@ class OfflinePackScheduler @Inject constructor(
         )
     }
 
+    /** Enqueues a background download for a full Hadith collection into Room. */
+    fun enqueueHadithCollectionDownload(collectionId: String) {
+        val packId = HadithCollectionDownloadWorker.packKey(collectionId)
+        val request = OneTimeWorkRequestBuilder<HadithCollectionDownloadWorker>()
+            .setConstraints(networkConstraints())
+            .setInputData(
+                workDataOf(HadithCollectionDownloadWorker.KEY_COLLECTION_ID to collectionId),
+            )
+            .addTag(TAG_OFFLINE_PACK)
+            .addTag(packTag(packId))
+            .build()
+
+        workManager.enqueueUniqueWork(
+            uniqueWorkName(packId),
+            ExistingWorkPolicy.KEEP,
+            request,
+        )
+    }
+
     /** Cancels an active download for [packId]. */
     fun cancelDownload(packId: String) {
         workManager.cancelUniqueWork(uniqueWorkName(packId))

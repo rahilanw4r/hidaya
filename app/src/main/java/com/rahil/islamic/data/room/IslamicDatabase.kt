@@ -4,8 +4,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 
 /**
- * Primary offline Room database storing Quran text, downloaded translations, Tajweed,
- * Mushaf page lines, bookmarks, reading progress, and audio reciter downloads.
+ * Primary offline Room database storing Quran, Hadith, audio reciters, bookmarks, and progress.
  */
 @Database(
     entities = [
@@ -24,11 +23,16 @@ import androidx.room.RoomDatabase
         FavouriteReciterEntity::class,
         ReciterTrackUrlEntity::class,
         DownloadedSurahAudioEntity::class,
+        HadithCollectionEntity::class,
+        HadithChapterEntity::class,
+        HadithEntity::class,
+        HadithBookmarkEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class IslamicDatabase : RoomDatabase() {
     abstract fun quranDao(): QuranDao
     abstract fun audioDao(): AudioDao
+    abstract fun hadithDao(): HadithDao
 }
