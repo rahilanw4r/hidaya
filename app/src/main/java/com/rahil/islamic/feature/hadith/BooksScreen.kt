@@ -1,44 +1,434 @@
 package com.rahil.islamic.feature.hadith
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rahil.islamic.core.designsystem.components.IslamicGeometricMotif
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
-import com.rahil.islamic.core.designsystem.components.MilestonePreviewCard
+import com.rahil.islamic.core.designsystem.icons.IslamicIcons
+import com.rahil.islamic.core.theme.ArabicTypography
+import com.rahil.islamic.core.theme.IslamicThemeTokens
+import com.rahil.islamic.data.downloads.HadithCollectionDownloadWorker
+import com.rahil.islamic.domain.model.HadithCollectionInfo
+import com.rahil.islamic.domain.model.HadithItem
+import com.rahil.islamic.domain.model.PackDownloadProgress
+import java.text.NumberFormat
 
 /**
- * Books (Hadith library) tab screen.
- * Collections, chapter browsing, and jump-to-number arrive in Milestone 7.
+ * Books (Hadith library) tab featuring original book-cover collection cards and saved bookmarks.
  */
 @Composable
-fun BooksScreen(modifier: Modifier = Modifier) {
+fun BooksScreen(
+    onOpenCollection: (collectionId: String) -> Unit,
+    onOpenHadith: (collectionId: String, chapterNumber: Int, hadithNumber: String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: BooksViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val colors = IslamicThemeTokens.colors
+
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
             title = "Books",
-            subtitle = "Hadith collections and chapters",
+            subtitle = "Kutub al-Sittah and 40 Hadith Nawawi",
         )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MilestonePreviewCard(
-                badge = "7",
-                title = "Verified Hadith library",
-                subtitle = "Major collections arriving in Milestone 7",
-                capabilities = listOf(
-                    "Sahih al-Bukhari, Sahih Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah",
-                    "Chapter browsing, grading metadata, and jump-to-hadith number",
-                    "Saved bookmarks and offline collection packs",
-                ),
+            item(key = "books_tabs") {
+                BooksTabBar(
+                    selectedTab = uiState.selectedTab,
+                    bookmarkCount = uiState.bookmarks.size,
+                    onSelectTab = viewModel::selectTab,
+                )
+            }
+
+            when (uiState.selectedTab) {
+                BooksTab.COLLECTIONS -> {
+                    items(
+                        items = uiState.collections.chunked(2),
+                        key = { pair -> pair.joinToString("_") { it.id } },
+                    ) { rowPair ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            rowPair.forEach { collection ->
+                                val progress = uiState.activeDownloads[
+                                    HadithCollectionDownloadWorker.packKey(collection.id),
+                                ]
+                                HadithBookCoverCard(
+                                    collection = collection,
+                                    downloadProgress = progress,
+                                    onClick = { onOpenCollection(collection.id) },
+                                    onDownloadClick = { viewModel.downloadCollection(collection.id) },
+                                    onCancelDownload = { viewModel.cancelDownload(collection.id) },
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            if (rowPair.size == 1) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+
+                BooksTab.BOOKMARKS -> {
+                    if (uiState.bookmarks.isEmpty()) {
+                        item(key = "empty_bookmarks") {
+                            Surface(
+                                shape = MaterialTheme.shapes.large,
+                                color = colors.surface,
+                                border = BorderStroke(1.dp, colors.outline),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(22.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Text(
+                                        text = "No saved hadith bookmarks",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = colors.textPrimary,
+                                    )
+                                    Text(
+                                        text = "Bookmark any Hadith while reading to revisit it offline anytime.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.textMuted,
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        items(uiState.bookmarks, key = { it.hadithKey }) { hadith ->
+                            BookmarkedHadithCard(
+                                hadith = hadith,
+                                onClick = {
+                                    onOpenHadith(
+                                        hadith.collectionId,
+                                        hadith.chapterNumber,
+                                        hadith.hadithNumber,
+                                    )
+                                },
+                                onRemoveBookmark = { viewModel.toggleBookmark(hadith) },
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "bottom_pad") {
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun BooksTabBar(
+    selectedTab: BooksTab,
+    bookmarkCount: Int,
+    onSelectTab: (BooksTab) -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            BooksTab.entries.forEach { tab ->
+                val selected = tab == selectedTab
+                val label = if (tab == BooksTab.BOOKMARKS && bookmarkCount > 0) {
+                    "${tab.label} ($bookmarkCount)"
+                } else {
+                    tab.label
+                }
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (selected) colors.deepGreen else Color.Transparent,
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 42.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(role = Role.Tab) { onSelectTab(tab) },
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (selected) colors.goldAccent else colors.textMuted,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HadithBookCoverCard(
+    collection: HadithCollectionInfo,
+    downloadProgress: PackDownloadProgress?,
+    onClick: () -> Unit,
+    onDownloadClick: () -> Unit,
+    onCancelDownload: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = IslamicThemeTokens.colors
+    val coverColor = runCatching {
+        Color(android.graphics.Color.parseColor(collection.accentHex))
+    }.getOrElse { Color(0xFF14513A) }
+    val gold = Color(0xFFE0B861)
+    val onCoverPrimary = Color(0xFFF2F5F3)
+    val onCoverMuted = Color(0xFFC8D3CC)
+    val formatter = NumberFormat.getIntegerInstance()
+
+    Surface(
+        modifier = modifier
+            .height(216.dp)
+            .clip(RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp),
+        color = coverColor,
+        border = BorderStroke(1.dp, gold.copy(alpha = 0.35f)),
+    ) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            // Left book spine binding
+            Box(
+                modifier = Modifier
+                    .width(10.dp)
+                    .fillMaxHeight()
+                    .background(Color.Black.copy(alpha = 0.28f)),
+            )
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .fillMaxHeight()
+                    .background(gold.copy(alpha = 0.4f)),
+            )
+
+            Box(modifier = Modifier.fillMaxSize()) {
+                IslamicGeometricMotif(
+                    modifier = Modifier.matchParentSize(),
+                    accentColor = gold,
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            Text(
+                                text = collection.nameArabic,
+                                style = ArabicTypography.title,
+                                color = gold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        Text(
+                            text = collection.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = onCoverPrimary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = collection.author,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = onCoverMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (downloadProgress?.isRunning == true) {
+                            LinearProgressIndicator(
+                                progress = { (downloadProgress.progressPercent / 100f).coerceIn(0f, 1f) },
+                                color = gold,
+                                trackColor = Color.Black.copy(alpha = 0.3f),
+                                strokeCap = StrokeCap.Round,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(4.dp),
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "${formatter.format(collection.totalHadiths)} hadiths",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = onCoverMuted,
+                            )
+
+                            when {
+                                downloadProgress?.isRunning == true -> {
+                                    Text(
+                                        text = "${downloadProgress.progressPercent}%",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = gold,
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .clickable(onClick = onCancelDownload)
+                                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                                    )
+                                }
+
+                                collection.isDownloaded -> {
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = Color.Black.copy(alpha = 0.28f),
+                                    ) {
+                                        Text(
+                                            text = "Offline",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = gold,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                        )
+                                    }
+                                }
+
+                                else -> {
+                                    IconButton(
+                                        onClick = onDownloadClick,
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = IslamicIcons.Download,
+                                            contentDescription = "Download ${collection.name}",
+                                            tint = gold,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BookmarkedHadithCard(
+    hadith: HadithItem,
+    onClick: () -> Unit,
+    onRemoveBookmark: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "${hadith.collectionName}  •  #${hadith.hadithNumber}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.goldAccent,
+                )
+                IconButton(onClick = onRemoveBookmark, modifier = Modifier.size(38.dp)) {
+                    Icon(
+                        imageVector = IslamicIcons.Bookmark,
+                        contentDescription = "Remove bookmark",
+                        tint = colors.goldAccent,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+            if (hadith.textArabic.isNotBlank()) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Text(
+                        text = hadith.textArabic,
+                        style = ArabicTypography.title,
+                        color = colors.textPrimary,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+            Text(
+                text = hadith.textEnglish,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textMuted,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "${hadith.chapterTitle}  •  ${hadith.grading}",
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.primaryGreen,
             )
         }
     }
