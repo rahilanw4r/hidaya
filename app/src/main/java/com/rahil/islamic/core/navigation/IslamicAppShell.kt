@@ -5,12 +5,21 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -27,21 +36,31 @@ import com.rahil.islamic.feature.quran.OfflineDownloadsScreen
 import com.rahil.islamic.feature.quran.QuranReaderScreen
 import com.rahil.islamic.feature.quran.QuranScreen
 import com.rahil.islamic.feature.quran.QuranSearchScreen
+import com.rahil.islamic.feature.reciters.AudioPlayerViewModel
+import com.rahil.islamic.feature.reciters.FullAudioPlayerSheet
+import com.rahil.islamic.feature.reciters.MiniPlayerBar
+import com.rahil.islamic.feature.reciters.ReciterDetailScreen
 import com.rahil.islamic.feature.reciters.RecitersScreen
 import com.rahil.islamic.feature.settings.SettingsScreen
 import com.rahil.islamic.feature.tools.TasbihScreen
 
 /**
- * Root navigation shell hosting the 5 primary bottom tabs and secondary routes.
+ * Root navigation shell hosting the 5 primary bottom tabs, secondary routes,
+ * and persistent audio mini player + full player sheet.
  */
 @Composable
-fun IslamicAppShell(modifier: Modifier = Modifier) {
+fun IslamicAppShell(
+    modifier: Modifier = Modifier,
+    audioPlayerViewModel: AudioPlayerViewModel = hiltViewModel(),
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val destinations = BottomNavDestination.entries
     val showBottomBar = destinations.any { it.route == currentRoute }
     val reduceMotion = IslamicThemeTokens.reduceMotion
+    val playbackState by audioPlayerViewModel.playbackState.collectAsStateWithLifecycle()
+    var showFullPlayer by remember { mutableStateOf(false) }
 
     val navigateToTab: (BottomNavDestination) -> Unit = { destination ->
         navController.navigate(destination.route) {
@@ -57,12 +76,31 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize(),
         containerColor = IslamicThemeTokens.colors.background,
         bottomBar = {
-            if (showBottomBar) {
-                FloatingNavPill(
-                    destinations = destinations,
-                    currentRoute = currentRoute,
-                    onSelect = navigateToTab,
-                )
+            if (showBottomBar || playbackState.hasActiveTrack) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (playbackState.hasActiveTrack) {
+                        MiniPlayerBar(
+                            playbackState = playbackState,
+                            onOpenFullPlayer = { showFullPlayer = true },
+                            onTogglePlayPause = audioPlayerViewModel::togglePlayPause,
+                            onSkipNext = audioPlayerViewModel::skipNext,
+                            modifier = if (showBottomBar) {
+                                Modifier
+                            } else {
+                                Modifier
+                                    .navigationBarsPadding()
+                                    .padding(bottom = 12.dp)
+                            },
+                        )
+                    }
+                    if (showBottomBar) {
+                        FloatingNavPill(
+                            destinations = destinations,
+                            currentRoute = currentRoute,
+                            onSelect = navigateToTab,
+                        )
+                    }
+                }
             }
         },
     ) { innerPadding ->
@@ -102,7 +140,19 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
                 )
             }
             composable(BottomNavDestination.RECITERS.route) {
-                RecitersScreen()
+                RecitersScreen(
+                    onOpenReciter = { reciterId ->
+                        navController.navigate(AppRoutes.reciterDetail(reciterId))
+                    },
+                )
+            }
+            composable(
+                route = AppRoutes.RECITER_DETAIL,
+                arguments = listOf(navArgument("reciterId") { type = NavType.IntType }),
+            ) {
+                ReciterDetailScreen(
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable(BottomNavDestination.BOOKS.route) {
                 BooksScreen()
@@ -164,5 +214,19 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
                 )
             }
         }
+    }
+
+    if (showFullPlayer && playbackState.hasActiveTrack) {
+        FullAudioPlayerSheet(
+            playbackState = playbackState,
+            onDismiss = { showFullPlayer = false },
+            onTogglePlayPause = audioPlayerViewModel::togglePlayPause,
+            onSeekTo = audioPlayerViewModel::seekTo,
+            onSkipPrevious = audioPlayerViewModel::skipPrevious,
+            onSkipNext = audioPlayerViewModel::skipNext,
+            onCycleSpeed = audioPlayerViewModel::cycleSpeed,
+            onCycleRepeat = audioPlayerViewModel::cycleRepeat,
+            onSelectSleepTimer = audioPlayerViewModel::setSleepTimerMinutes,
+        )
     }
 }

@@ -549,6 +549,70 @@ object IslamicIcons {
         }
     }
 
+    val Pause: ImageVector by lazy {
+        lineIcon("Pause") {
+            strokePath {
+                moveTo(7f, 5f)
+                horizontalLineTo(10f)
+                verticalLineTo(19f)
+                horizontalLineTo(7f)
+                close()
+                moveTo(14f, 5f)
+                horizontalLineTo(17f)
+                verticalLineTo(19f)
+                horizontalLineTo(14f)
+                close()
+            }
+        }
+    }
+
+    val SkipNext: ImageVector by lazy {
+        lineIcon("SkipNext") {
+            strokePath {
+                moveTo(5f, 5f)
+                lineTo(15f, 12f)
+                lineTo(5f, 19f)
+                close()
+                moveTo(19f, 5f)
+                verticalLineTo(19f)
+            }
+        }
+    }
+
+    val SkipPrevious: ImageVector by lazy {
+        lineIcon("SkipPrevious") {
+            strokePath {
+                moveTo(19f, 5f)
+                lineTo(9f, 12f)
+                lineTo(19f, 19f)
+                close()
+                moveTo(5f, 5f)
+                verticalLineTo(19f)
+            }
+        }
+    }
+
+    val Repeat: ImageVector by lazy {
+        lineIcon("Repeat") {
+            strokePath {
+                moveTo(17f, 2f)
+                lineTo(21f, 6f)
+                lineTo(17f, 10f)
+                moveTo(3f, 11f)
+                verticalLineTo(9f)
+                arcTo(3f, 3f, 0f, false, true, 6f, 6f)
+                horizontalLineTo(21f)
+                moveTo(7f, 22f)
+                lineTo(3f, 18f)
+                lineTo(7f, 14f)
+                moveTo(21f, 13f)
+                verticalLineTo(15f)
+                arcTo(3f, 3f, 0f, false, true, 18f, 18f)
+                horizontalLineTo(3f)
+            }
+        }
+    }
+
     private fun lineIcon(
         name: String,
         content: ImageVector.Builder.() -> Unit,
