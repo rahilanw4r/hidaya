@@ -83,7 +83,9 @@ class HomeViewModel @Inject constructor(
             preferencesRepository.setPrayerNotificationsEnabled(enabled)
             val current = _uiState.value
             if (enabled) {
-                current.schedule?.let { prayerAlarmScheduler.scheduleDailyAlarms(it) }
+                current.schedule?.let {
+                    prayerAlarmScheduler.scheduleDailyAlarms(it, latestPrefs.adhanAlertMode)
+                }
             } else {
                 prayerAlarmScheduler.cancelAll()
             }
@@ -156,6 +158,7 @@ class HomeViewModel @Inject constructor(
             method = prefs.prayerMethod,
             madhab = prefs.asrMadhab,
             highLatitudeRule = prefs.highLatitudePreference,
+            adjustments = prefs.prayerAdjustments,
         )
 
         val remaining = (schedule.nextPrayerTimeEpochMillis - now).coerceAtLeast(0L)
@@ -176,7 +179,7 @@ class HomeViewModel @Inject constructor(
         }
 
         if (prefs.prayerNotificationsEnabled) {
-            prayerAlarmScheduler.scheduleDailyAlarms(schedule)
+            prayerAlarmScheduler.scheduleDailyAlarms(schedule, prefs.adhanAlertMode)
         }
     }
 }

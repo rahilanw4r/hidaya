@@ -270,7 +270,7 @@ private fun SurahAudioRowCard(
 
                 when {
                     downloadProgress?.isRunning == true -> {
-                        IconButton(onClick = onCancelDownload, modifier = Modifier.size(40.dp)) {
+                        IconButton(onClick = onCancelDownload, modifier = Modifier.size(48.dp)) {
                             if (downloadProgress.progressPercent > 0) {
                                 Text(
                                     text = "${downloadProgress.progressPercent}%",
@@ -289,7 +289,7 @@ private fun SurahAudioRowCard(
                     }
 
                     track.isDownloaded -> {
-                        IconButton(onClick = onDeleteDownload, modifier = Modifier.size(40.dp)) {
+                        IconButton(onClick = onDeleteDownload, modifier = Modifier.size(48.dp)) {
                             Icon(
                                 imageVector = IslamicIcons.Trash,
                                 contentDescription = "Delete downloaded audio",
@@ -300,7 +300,7 @@ private fun SurahAudioRowCard(
                     }
 
                     else -> {
-                        IconButton(onClick = onDownloadClick, modifier = Modifier.size(40.dp)) {
+                        IconButton(onClick = onDownloadClick, modifier = Modifier.size(48.dp)) {
                             Icon(
                                 imageVector = IslamicIcons.Download,
                                 contentDescription = "Download surah audio",
@@ -318,7 +318,7 @@ private fun SurahAudioRowCard(
                 ) {
                     IconButton(
                         onClick = onPlayClick,
-                        modifier = Modifier.size(40.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = if (isPlaying) IslamicIcons.Pause else IslamicIcons.Play,

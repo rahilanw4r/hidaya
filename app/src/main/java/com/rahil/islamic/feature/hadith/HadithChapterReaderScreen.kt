@@ -307,7 +307,7 @@ private fun HadithCard(
                 )
 
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    IconButton(onClick = onToggleBookmark, modifier = Modifier.size(44.dp)) {
+                    IconButton(onClick = onToggleBookmark, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = IslamicIcons.Bookmark,
                             contentDescription = if (hadith.isBookmarked) "Remove bookmark" else "Bookmark hadith",
@@ -315,7 +315,7 @@ private fun HadithCard(
                             modifier = Modifier.size(18.dp),
                         )
                     }
-                    IconButton(onClick = onCopy, modifier = Modifier.size(44.dp)) {
+                    IconButton(onClick = onCopy, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = IslamicIcons.Copy,
                             contentDescription = "Copy hadith",
@@ -323,7 +323,7 @@ private fun HadithCard(
                             modifier = Modifier.size(18.dp),
                         )
                     }
-                    IconButton(onClick = onShare, modifier = Modifier.size(44.dp)) {
+                    IconButton(onClick = onShare, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = IslamicIcons.Share,
                             contentDescription = "Share hadith",

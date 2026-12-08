@@ -5,11 +5,16 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.rahil.islamic.domain.model.AdhanAlertMode
+import com.rahil.islamic.domain.model.AppLanguage
 import com.rahil.islamic.domain.model.AsrMadhab
+import com.rahil.islamic.domain.model.AudioQuality
 import com.rahil.islamic.domain.model.HighLatitudePreference
 import com.rahil.islamic.domain.model.PrayerCalculationMethod
+import com.rahil.islamic.domain.model.PrayerManualAdjustments
 import com.rahil.islamic.domain.model.PresetCities
 import com.rahil.islamic.domain.model.ThemeMode
 import com.rahil.islamic.domain.repository.AppPreferences
@@ -37,6 +42,12 @@ class DataStoreAppPreferencesRepository @Inject constructor(
             themeMode = prefs[KEY_THEME_MODE]?.let { name ->
                 ThemeMode.entries.firstOrNull { it.name == name }
             } ?: ThemeMode.DARK,
+            appLanguage = prefs[KEY_APP_LANGUAGE]?.let { name ->
+                AppLanguage.entries.firstOrNull { it.name == name }
+            } ?: AppLanguage.SYSTEM,
+            audioQuality = prefs[KEY_AUDIO_QUALITY]?.let { name ->
+                AudioQuality.entries.firstOrNull { it.name == name }
+            } ?: AudioQuality.HIGH,
             prayerMethod = prefs[KEY_PRAYER_METHOD]?.let { name ->
                 PrayerCalculationMethod.entries.firstOrNull { it.name == name }
             } ?: PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE,
@@ -46,14 +57,34 @@ class DataStoreAppPreferencesRepository @Inject constructor(
             highLatitudePreference = prefs[KEY_HIGH_LAT_RULE]?.let { name ->
                 HighLatitudePreference.entries.firstOrNull { it.name == name }
             } ?: HighLatitudePreference.MIDDLE_OF_THE_NIGHT,
+            prayerAdjustments = PrayerManualAdjustments(
+                fajrMinutes = prefs[KEY_ADJ_FAJR] ?: 0,
+                sunriseMinutes = prefs[KEY_ADJ_SUNRISE] ?: 0,
+                dhuhrMinutes = prefs[KEY_ADJ_DHUHR] ?: 0,
+                asrMinutes = prefs[KEY_ADJ_ASR] ?: 0,
+                maghribMinutes = prefs[KEY_ADJ_MAGHRIB] ?: 0,
+                ishaMinutes = prefs[KEY_ADJ_ISHA] ?: 0,
+            ),
+            adhanAlertMode = prefs[KEY_ADHAN_ALERT_MODE]?.let { name ->
+                AdhanAlertMode.entries.firstOrNull { it.name == name }
+            } ?: AdhanAlertMode.SOUND,
             useDeviceLocation = prefs[KEY_USE_DEVICE_LOCATION] ?: true,
             manualCityId = prefs[KEY_MANUAL_CITY_ID] ?: PresetCities.DEFAULT.id,
             prayerNotificationsEnabled = prefs[KEY_PRAYER_NOTIFICATIONS] ?: false,
+            surahKahfReminderEnabled = prefs[KEY_KAHF_REMINDER] ?: false,
         )
     }
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         context.appPreferencesStore.edit { it[KEY_THEME_MODE] = mode.name }
+    }
+
+    override suspend fun setAppLanguage(language: AppLanguage) {
+        context.appPreferencesStore.edit { it[KEY_APP_LANGUAGE] = language.name }
+    }
+
+    override suspend fun setAudioQuality(quality: AudioQuality) {
+        context.appPreferencesStore.edit { it[KEY_AUDIO_QUALITY] = quality.name }
     }
 
     override suspend fun setPrayerMethod(method: PrayerCalculationMethod) {
@@ -68,6 +99,21 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         context.appPreferencesStore.edit { it[KEY_HIGH_LAT_RULE] = rule.name }
     }
 
+    override suspend fun setPrayerAdjustments(adjustments: PrayerManualAdjustments) {
+        context.appPreferencesStore.edit { prefs ->
+            prefs[KEY_ADJ_FAJR] = adjustments.fajrMinutes.coerceIn(-30, 30)
+            prefs[KEY_ADJ_SUNRISE] = adjustments.sunriseMinutes.coerceIn(-30, 30)
+            prefs[KEY_ADJ_DHUHR] = adjustments.dhuhrMinutes.coerceIn(-30, 30)
+            prefs[KEY_ADJ_ASR] = adjustments.asrMinutes.coerceIn(-30, 30)
+            prefs[KEY_ADJ_MAGHRIB] = adjustments.maghribMinutes.coerceIn(-30, 30)
+            prefs[KEY_ADJ_ISHA] = adjustments.ishaMinutes.coerceIn(-30, 30)
+        }
+    }
+
+    override suspend fun setAdhanAlertMode(mode: AdhanAlertMode) {
+        context.appPreferencesStore.edit { it[KEY_ADHAN_ALERT_MODE] = mode.name }
+    }
+
     override suspend fun setUseDeviceLocation(enabled: Boolean) {
         context.appPreferencesStore.edit { it[KEY_USE_DEVICE_LOCATION] = enabled }
     }
@@ -80,13 +126,27 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         context.appPreferencesStore.edit { it[KEY_PRAYER_NOTIFICATIONS] = enabled }
     }
 
+    override suspend fun setSurahKahfReminderEnabled(enabled: Boolean) {
+        context.appPreferencesStore.edit { it[KEY_KAHF_REMINDER] = enabled }
+    }
+
     private companion object {
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
+        val KEY_APP_LANGUAGE = stringPreferencesKey("app_language")
+        val KEY_AUDIO_QUALITY = stringPreferencesKey("audio_quality")
         val KEY_PRAYER_METHOD = stringPreferencesKey("prayer_method")
         val KEY_ASR_MADHAB = stringPreferencesKey("asr_madhab")
         val KEY_HIGH_LAT_RULE = stringPreferencesKey("high_latitude_rule")
+        val KEY_ADJ_FAJR = intPreferencesKey("adj_fajr")
+        val KEY_ADJ_SUNRISE = intPreferencesKey("adj_sunrise")
+        val KEY_ADJ_DHUHR = intPreferencesKey("adj_dhuhr")
+        val KEY_ADJ_ASR = intPreferencesKey("adj_asr")
+        val KEY_ADJ_MAGHRIB = intPreferencesKey("adj_maghrib")
+        val KEY_ADJ_ISHA = intPreferencesKey("adj_isha")
+        val KEY_ADHAN_ALERT_MODE = stringPreferencesKey("adhan_alert_mode")
         val KEY_USE_DEVICE_LOCATION = booleanPreferencesKey("use_device_location")
         val KEY_MANUAL_CITY_ID = stringPreferencesKey("manual_city_id")
         val KEY_PRAYER_NOTIFICATIONS = booleanPreferencesKey("prayer_notifications_enabled")
+        val KEY_KAHF_REMINDER = booleanPreferencesKey("surah_kahf_reminder_enabled")
     }
 }

@@ -1,6 +1,8 @@
 package com.rahil.islamic.core.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.rahil.islamic.R
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 
 /**
@@ -8,14 +10,14 @@ import com.rahil.islamic.core.designsystem.icons.IslamicIcons
  */
 enum class BottomNavDestination(
     val route: String,
-    val label: String,
+    @param:StringRes val labelRes: Int,
     val icon: ImageVector,
 ) {
-    HOME(route = "home", label = "Home", icon = IslamicIcons.Home),
-    QURAN(route = "quran", label = "Quran", icon = IslamicIcons.Quran),
-    RECITERS(route = "reciters", label = "Reciters", icon = IslamicIcons.Reciters),
-    BOOKS(route = "books", label = "Books", icon = IslamicIcons.Books),
-    QIBLA(route = "qibla", label = "Qibla", icon = IslamicIcons.Compass),
+    HOME(route = "home", labelRes = R.string.nav_home, icon = IslamicIcons.Home),
+    QURAN(route = "quran", labelRes = R.string.nav_quran, icon = IslamicIcons.Quran),
+    RECITERS(route = "reciters", labelRes = R.string.nav_reciters, icon = IslamicIcons.Reciters),
+    BOOKS(route = "books", labelRes = R.string.nav_books, icon = IslamicIcons.Books),
+    QIBLA(route = "qibla", labelRes = R.string.nav_qibla, icon = IslamicIcons.Compass),
 }
 
 /** Secondary navigation routes outside the 5-tab bottom bar. */
@@ -30,14 +32,6 @@ object AppRoutes {
     const val HADITH_CHAPTERS = "hadith/{collectionId}"
     const val HADITH_READER = "hadith/{collectionId}/chapter/{chapterNumber}?hadith={targetHadith}"
 
-    fun reciterDetail(reciterId: Int): String = "reciters/$reciterId"
-    fun hadithChapters(collectionId: String): String = "hadith/$collectionId"
-    fun hadithReader(
-        collectionId: String,
-        chapterNumber: Int,
-        targetHadith: String? = null,
-    ): String = "hadith/$collectionId/chapter/$chapterNumber?hadith=${targetHadith ?: "0"}"
-
     fun quranReaderSurah(surahId: Int, ayahNumber: Int? = null): String =
         if (ayahNumber != null) {
             "quran/reader/surah/$surahId?ayah=$ayahNumber"
@@ -46,4 +40,11 @@ object AppRoutes {
         }
 
     fun quranReaderJuz(juzNumber: Int): String = "quran/reader/juz/$juzNumber"
+    fun reciterDetail(reciterId: Int): String = "reciters/$reciterId"
+    fun hadithChapters(collectionId: String): String = "hadith/$collectionId"
+    fun hadithReader(
+        collectionId: String,
+        chapterNumber: Int,
+        targetHadith: String? = null,
+    ): String = "hadith/$collectionId/chapter/$chapterNumber?hadith=${targetHadith ?: "0"}"
 }

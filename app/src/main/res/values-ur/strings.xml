@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name">رحیل اسلامی</string>
+    <string name="nav_home">ہوم</string>
+    <string name="nav_quran">قرآن</string>
+    <string name="nav_reciters">قراء</string>
+    <string name="nav_books">کتب</string>
+    <string name="nav_qibla">قبلہ</string>
+    <string name="nav_settings">ترتیبات</string>
+    <string name="greeting_salam">السلام علیکم</string>
+    <string name="next_prayer_label">اگلی نماز</string>
+    <string name="todays_prayers">آج کی نمازیں</string>
+    <string name="quick_actions">فوری سہولیات</string>
+    <string name="tasbih_title">تسبیح</string>
+    <string name="tasbih_subtitle">ذکر کا پرسکون کاؤنٹر</string>
+</resources>
