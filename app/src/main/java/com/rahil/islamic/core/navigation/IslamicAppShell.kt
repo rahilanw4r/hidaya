@@ -12,16 +12,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.rahil.islamic.core.designsystem.components.FloatingNavPill
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.feature.hadith.BooksScreen
 import com.rahil.islamic.feature.home.HomeScreen
 import com.rahil.islamic.feature.qibla.QiblaScreen
+import com.rahil.islamic.feature.quran.QuranReaderScreen
 import com.rahil.islamic.feature.quran.QuranScreen
+import com.rahil.islamic.feature.quran.QuranSearchScreen
 import com.rahil.islamic.feature.reciters.RecitersScreen
 import com.rahil.islamic.feature.settings.SettingsScreen
 import com.rahil.islamic.feature.tools.TasbihScreen
@@ -79,10 +83,21 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
                     onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
                     onNavigateToQibla = { navigateToTab(BottomNavDestination.QIBLA) },
                     onOpenTasbih = { navController.navigate(AppRoutes.TASBIH) },
+                    onOpenQuranReader = { surahId, ayahNumber ->
+                        navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
+                    },
                 )
             }
             composable(BottomNavDestination.QURAN.route) {
-                QuranScreen()
+                QuranScreen(
+                    onOpenSearch = { navController.navigate(AppRoutes.QURAN_SEARCH) },
+                    onOpenSurah = { surahId, ayahNumber ->
+                        navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
+                    },
+                    onOpenJuz = { juzNumber ->
+                        navController.navigate(AppRoutes.quranReaderJuz(juzNumber))
+                    },
+                )
             }
             composable(BottomNavDestination.RECITERS.route) {
                 RecitersScreen()
@@ -100,6 +115,41 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
             }
             composable(AppRoutes.TASBIH) {
                 TasbihScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(AppRoutes.QURAN_SEARCH) {
+                QuranSearchScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenSurah = { surahId, ayahNumber ->
+                        navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
+                    },
+                    onOpenJuz = { juzNumber ->
+                        navController.navigate(AppRoutes.quranReaderJuz(juzNumber))
+                    },
+                )
+            }
+            composable(
+                route = AppRoutes.QURAN_READER_SURAH,
+                arguments = listOf(
+                    navArgument("surahId") { type = NavType.IntType },
+                    navArgument("ayahNumber") {
+                        type = NavType.IntType
+                        defaultValue = 0
+                    },
+                ),
+            ) {
+                QuranReaderScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = AppRoutes.QURAN_READER_JUZ,
+                arguments = listOf(
+                    navArgument("juzNumber") { type = NavType.IntType },
+                ),
+            ) {
+                QuranReaderScreen(
                     onBack = { navController.popBackStack() },
                 )
             }

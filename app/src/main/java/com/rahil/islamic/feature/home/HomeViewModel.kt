@@ -8,6 +8,7 @@ import com.rahil.islamic.domain.model.UserLocation
 import com.rahil.islamic.domain.repository.AppPreferences
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
 import com.rahil.islamic.domain.repository.LocationRepository
+import com.rahil.islamic.domain.repository.QuranRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.ZoneId
 import javax.inject.Inject
@@ -27,6 +28,7 @@ class HomeViewModel @Inject constructor(
     private val locationRepository: LocationRepository,
     private val preferencesRepository: AppPreferencesRepository,
     private val prayerAlarmScheduler: PrayerAlarmScheduler,
+    private val quranRepository: QuranRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -41,6 +43,7 @@ class HomeViewModel @Inject constructor(
 
     init {
         observePreferences()
+        observeReadingProgress()
         startCountdownTicker()
     }
 
@@ -83,6 +86,15 @@ class HomeViewModel @Inject constructor(
                 current.schedule?.let { prayerAlarmScheduler.scheduleDailyAlarms(it) }
             } else {
                 prayerAlarmScheduler.cancelAll()
+            }
+        }
+    }
+
+    private fun observeReadingProgress() {
+        viewModelScope.launch {
+            quranRepository.ensureInitialized()
+            quranRepository.observeReadingProgress().collect { progress ->
+                _uiState.update { it.copy(readingProgress = progress) }
             }
         }
     }
