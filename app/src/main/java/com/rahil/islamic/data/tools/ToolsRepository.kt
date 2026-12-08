@@ -17,7 +17,7 @@ import org.json.JSONArray
  */
 @Singleton
 class ToolsRepository @Inject constructor(
-    @ApplicationContext private val context: Context,
+    @param:ApplicationContext private val context: Context,
 ) {
     @Volatile
     private var cachedAdhkar: List<AdhkarCategory>? = null
