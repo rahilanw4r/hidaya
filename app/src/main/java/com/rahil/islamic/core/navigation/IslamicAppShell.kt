@@ -30,6 +30,8 @@ import androidx.navigation.navArgument
 import com.rahil.islamic.core.designsystem.components.FloatingNavPill
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.feature.hadith.BooksScreen
+import com.rahil.islamic.feature.hadith.HadithChapterReaderScreen
+import com.rahil.islamic.feature.hadith.HadithChaptersScreen
 import com.rahil.islamic.feature.home.HomeScreen
 import com.rahil.islamic.feature.qibla.QiblaScreen
 import com.rahil.islamic.feature.quran.OfflineDownloadsScreen
@@ -155,7 +157,44 @@ fun IslamicAppShell(
                 )
             }
             composable(BottomNavDestination.BOOKS.route) {
-                BooksScreen()
+                BooksScreen(
+                    onOpenCollection = { collectionId ->
+                        navController.navigate(AppRoutes.hadithChapters(collectionId))
+                    },
+                    onOpenHadith = { collectionId, chapterNumber, hadithNumber ->
+                        navController.navigate(
+                            AppRoutes.hadithReader(collectionId, chapterNumber, hadithNumber),
+                        )
+                    },
+                )
+            }
+            composable(
+                route = AppRoutes.HADITH_CHAPTERS,
+                arguments = listOf(navArgument("collectionId") { type = NavType.StringType }),
+            ) {
+                HadithChaptersScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenChapter = { collectionId, chapterNumber, targetHadith ->
+                        navController.navigate(
+                            AppRoutes.hadithReader(collectionId, chapterNumber, targetHadith),
+                        )
+                    },
+                )
+            }
+            composable(
+                route = AppRoutes.HADITH_READER,
+                arguments = listOf(
+                    navArgument("collectionId") { type = NavType.StringType },
+                    navArgument("chapterNumber") { type = NavType.IntType },
+                    navArgument("targetHadith") {
+                        type = NavType.StringType
+                        defaultValue = "0"
+                    },
+                ),
+            ) {
+                HadithChapterReaderScreen(
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable(BottomNavDestination.QIBLA.route) {
                 QiblaScreen()
