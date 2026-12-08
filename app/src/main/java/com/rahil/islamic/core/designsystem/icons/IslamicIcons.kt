@@ -447,6 +447,71 @@ object IslamicIcons {
         }
     }
 
+    val Star: ImageVector by lazy {
+        lineIcon("Star") {
+            strokePath {
+                moveTo(12f, 2.5f)
+                lineTo(14.9f, 8.4f)
+                lineTo(21.4f, 9.3f)
+                lineTo(16.7f, 13.9f)
+                lineTo(17.8f, 20.4f)
+                lineTo(12f, 17.3f)
+                lineTo(6.2f, 20.4f)
+                lineTo(7.3f, 13.9f)
+                lineTo(2.6f, 9.3f)
+                lineTo(9.1f, 8.4f)
+                close()
+            }
+        }
+    }
+
+    val Copy: ImageVector by lazy {
+        lineIcon("Copy") {
+            strokePath {
+                moveTo(9f, 9f)
+                horizontalLineTo(19f)
+                arcTo(2f, 2f, 0f, false, true, 21f, 11f)
+                verticalLineTo(19f)
+                arcTo(2f, 2f, 0f, false, true, 19f, 21f)
+                horizontalLineTo(11f)
+                arcTo(2f, 2f, 0f, false, true, 9f, 19f)
+                close()
+            }
+            strokePath {
+                moveTo(5f, 15f)
+                horizontalLineTo(4f)
+                arcTo(2f, 2f, 0f, false, true, 2f, 13f)
+                verticalLineTo(5f)
+                arcTo(2f, 2f, 0f, false, true, 4f, 3f)
+                horizontalLineTo(12f)
+                arcTo(2f, 2f, 0f, false, true, 14f, 5f)
+                verticalLineTo(6f)
+            }
+        }
+    }
+
+    val Share: ImageVector by lazy {
+        lineIcon("Share") {
+            strokePath {
+                moveTo(18f, 5f)
+                arcTo(2.5f, 2.5f, 0f, true, true, 17.99f, 5f)
+                close()
+                moveTo(6f, 12f)
+                arcTo(2.5f, 2.5f, 0f, true, true, 5.99f, 12f)
+                close()
+                moveTo(18f, 19f)
+                arcTo(2.5f, 2.5f, 0f, true, true, 17.99f, 19f)
+                close()
+            }
+            strokePath {
+                moveTo(8.3f, 10.9f)
+                lineTo(15.7f, 6.6f)
+                moveTo(8.3f, 13.1f)
+                lineTo(15.7f, 17.4f)
+            }
+        }
+    }
+
     private fun lineIcon(
         name: String,
         content: ImageVector.Builder.() -> Unit,

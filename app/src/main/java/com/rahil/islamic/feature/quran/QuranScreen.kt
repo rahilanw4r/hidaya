@@ -1,45 +1,750 @@
 package com.rahil.islamic.feature.quran
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rahil.islamic.core.designsystem.components.IslamicGeometricMotif
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
-import com.rahil.islamic.core.designsystem.components.MilestonePreviewCard
+import com.rahil.islamic.core.designsystem.components.RubElHizbBadge
+import com.rahil.islamic.core.designsystem.icons.IslamicIcons
+import com.rahil.islamic.core.theme.ArabicTypography
+import com.rahil.islamic.core.theme.IslamicThemeTokens
+import com.rahil.islamic.domain.model.BookmarkItem
+import com.rahil.islamic.domain.model.JuzSummary
+import com.rahil.islamic.domain.model.KhatamGoal
+import com.rahil.islamic.domain.model.ReadingProgress
+import com.rahil.islamic.domain.model.SurahInfo
+import com.rahil.islamic.domain.model.TranslationPack
 
 /**
- * Quran tab screen.
- * Surah/Juz lists, search, bookmarks, and ayah-mode reader arrive in Milestone 4.
+ * Quran tab screen featuring search entry, continue-reading hero card,
+ * daily Khatam goal ring, translations summary, and Surahs/Juz/Favourites/Bookmarks tabs.
  */
 @Composable
-fun QuranScreen(modifier: Modifier = Modifier) {
+fun QuranScreen(
+    onOpenSearch: () -> Unit,
+    onOpenSurah: (surahId: Int, ayahNumber: Int?) -> Unit,
+    onOpenJuz: (juzNumber: Int) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: QuranViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val colors = IslamicThemeTokens.colors
+
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
             title = "Quran",
-            subtitle = "Surahs, juz, bookmarks, and reader",
+            subtitle = "114 Surahs  •  30 Juz  •  Offline Uthmani",
+            actionIcon = IslamicIcons.Search,
+            actionContentDescription = "Search Quran",
+            onActionClick = onOpenSearch,
         )
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+
+        if (uiState.isImporting && uiState.surahs.isEmpty()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    CircularProgressIndicator(color = colors.primaryGreen)
+                    Text(
+                        text = "Preparing offline Quran library",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textMuted,
+                    )
+                }
+            }
+            return
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MilestonePreviewCard(
-                badge = "4",
-                title = "Offline Quran reader",
-                subtitle = "Room-backed dataset in Milestones 4 & 5",
-                capabilities = listOf(
-                    "114 Surahs and 30 Juz index with 8-point star badges",
-                    "Verified Uthmani script rendered with Amiri Quran",
-                    "Full-text search across Arabic and downloadable translations",
-                    "Ayah-by-ayah and 604-page Mushaf reading modes with bookmarks",
-                ),
+            item(key = "search_bar") {
+                QuranSearchTrigger(onClick = onOpenSearch)
+            }
+
+            item(key = "continue_reading") {
+                ContinueReadingCard(
+                    progress = uiState.readingProgress,
+                    onResume = {
+                        val prog = uiState.readingProgress
+                        if (prog != null) {
+                            onOpenSurah(prog.surahId, prog.ayahNumber)
+                        } else {
+                            onOpenSurah(1, 1)
+                        }
+                    },
+                )
+            }
+
+            item(key = "khatam_and_packs") {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    KhatamGoalCard(
+                        goal = uiState.khatamGoal,
+                        onSelectTarget = viewModel::setDailyKhatamTarget,
+                        modifier = Modifier.weight(1f),
+                    )
+                    TranslationsOverviewCard(
+                        packs = uiState.translationPacks,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+
+            item(key = "tabs") {
+                QuranTabSelector(
+                    selectedTab = uiState.selectedTab,
+                    onSelectTab = viewModel::selectTab,
+                )
+            }
+
+            when (uiState.selectedTab) {
+                QuranTab.SURAHS -> {
+                    items(uiState.surahs, key = { "surah_${it.id}" }) { surah ->
+                        SurahListItemCard(
+                            surah = surah,
+                            onClick = { onOpenSurah(surah.id, null) },
+                            onToggleFavourite = { viewModel.toggleSurahFavourite(surah.id) },
+                        )
+                    }
+                }
+
+                QuranTab.JUZ -> {
+                    items(uiState.juzList, key = { "juz_${it.juzNumber}" }) { juz ->
+                        JuzListItemCard(
+                            juz = juz,
+                            onClick = { onOpenJuz(juz.juzNumber) },
+                        )
+                    }
+                }
+
+                QuranTab.FAVOURITES -> {
+                    if (uiState.favouriteSurahs.isEmpty()) {
+                        item(key = "empty_favs") {
+                            EmptyTabCard(
+                                title = "No favourite surahs yet",
+                                message = "Tap the star on any Surah to keep it close for quick reading.",
+                            )
+                        }
+                    } else {
+                        items(uiState.favouriteSurahs, key = { "fav_${it.id}" }) { surah ->
+                            SurahListItemCard(
+                                surah = surah,
+                                onClick = { onOpenSurah(surah.id, null) },
+                                onToggleFavourite = { viewModel.toggleSurahFavourite(surah.id) },
+                            )
+                        }
+                    }
+                }
+
+                QuranTab.BOOKMARKS -> {
+                    if (uiState.bookmarks.isEmpty()) {
+                        item(key = "empty_bookmarks") {
+                            EmptyTabCard(
+                                title = "No saved bookmarks",
+                                message = "Bookmark any Ayah inside the reader to return directly to it later.",
+                            )
+                        }
+                    } else {
+                        items(uiState.bookmarks, key = { "bm_${it.ayahKey}" }) { bookmark ->
+                            BookmarkListItemCard(
+                                bookmark = bookmark,
+                                onClick = { onOpenSurah(bookmark.surahId, bookmark.ayahNumber) },
+                                onRemove = {
+                                    viewModel.removeBookmark(
+                                        ayahKey = bookmark.ayahKey,
+                                        surahId = bookmark.surahId,
+                                        ayahNumber = bookmark.ayahNumber,
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "bottom_spacer") {
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuranSearchTrigger(onClick: () -> Unit) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier
+                .defaultMinSize(minHeight = 48.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = IslamicIcons.Search,
+                contentDescription = null,
+                tint = colors.goldAccent,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = "Search surah, 2:255, juz, page, or words",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ContinueReadingCard(
+    progress: ReadingProgress?,
+    onResume: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    val cardBg = if (colors.isDark) colors.deepGreen else Color(0xFF14513A)
+    val onCardPrimary = Color(0xFFF2F5F3)
+    val onCardMuted = Color(0xFFC5D4CC)
+    val gold = Color(0xFFE0B861)
+
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.extraLarge)
+            .clickable(role = Role.Button, onClick = onResume),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = cardBg,
+        border = BorderStroke(1.dp, colors.primaryGreen.copy(alpha = 0.55f)),
+    ) {
+        Box(modifier = Modifier.fillMaxWidth()) {
+            IslamicGeometricMotif(
+                modifier = Modifier.matchParentSize(),
+                accentColor = gold,
+            )
+            Column(
+                modifier = Modifier.padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = if (progress == null) "START READING" else "CONTINUE READING",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = gold,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = progress?.let { "Page ${it.pageNumber} / 604" } ?: "Page 1 / 604",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = onCardMuted,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = progress?.surahNameEnglish ?: "Al-Fatihah",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = onCardPrimary,
+                        )
+                        Text(
+                            text = progress?.let {
+                                "Ayah ${it.ayahNumber} of ${it.totalAyahsInSurah}"
+                            } ?: "The Opener  •  7 ayahs",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = onCardMuted,
+                        )
+                    }
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Text(
+                            text = progress?.surahNameArabic ?: "الفاتحة",
+                            style = ArabicTypography.title,
+                            color = gold,
+                        )
+                    }
+                }
+
+                val ratio = progress?.let {
+                    (it.ayahNumber.toFloat() / it.totalAyahsInSurah.coerceAtLeast(1).toFloat())
+                        .coerceIn(0.03f, 1f)
+                } ?: 0f
+                LinearProgressIndicator(
+                    progress = { ratio },
+                    color = gold,
+                    trackColor = Color(0xFF0F1411).copy(alpha = 0.45f),
+                    strokeCap = StrokeCap.Round,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun KhatamGoalCard(
+    goal: KhatamGoal,
+    onSelectTarget: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = IslamicThemeTokens.colors
+    var expanded by remember { mutableStateOf(false) }
+    val progress = (goal.pagesReadToday.toFloat() / goal.dailyPagesTarget.coerceAtLeast(1))
+        .coerceIn(0f, 1f)
+
+    Box(modifier = modifier) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.large)
+                .clickable(role = Role.Button, onClick = { expanded = true }),
+            shape = MaterialTheme.shapes.large,
+            color = colors.surface,
+            border = BorderStroke(1.dp, colors.outline),
+        ) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier.size(44.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val stroke = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
+                        drawCircle(color = colors.outline, style = stroke)
+                        if (progress > 0f) {
+                            drawArc(
+                                color = colors.primaryGreen,
+                                startAngle = -90f,
+                                sweepAngle = 360f * progress,
+                                useCenter = false,
+                                style = stroke,
+                            )
+                        }
+                    }
+                    Text(
+                        text = "${goal.pagesReadToday}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.textPrimary,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "Khatam goal",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.textPrimary,
+                    )
+                    Text(
+                        text = "${goal.pagesReadToday}/${goal.dailyPagesTarget} pages today",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.textMuted,
+                    )
+                }
+            }
+        }
+
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            containerColor = colors.surface,
+        ) {
+            listOf(2, 4, 8, 10, 20).forEach { target ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = "$target pages / day",
+                            color = if (target == goal.dailyPagesTarget) colors.goldAccent else colors.textPrimary,
+                        )
+                    },
+                    onClick = {
+                        onSelectTarget(target)
+                        expanded = false
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun TranslationsOverviewCard(
+    packs: List<TranslationPack>,
+    modifier: Modifier = Modifier,
+) {
+    val colors = IslamicThemeTokens.colors
+    val activePack = packs.firstOrNull { it.isEnabled }
+    val pendingCount = packs.count { !it.isDownloaded }
+
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.large,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(
+                text = "Translation",
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.textPrimary,
+            )
+            Text(
+                text = activePack?.language ?: "English",
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.goldAccent,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = if (pendingCount > 0) {
+                    "$pendingCount packs in Milestone 5"
+                } else {
+                    "Offline ready"
+                },
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.textMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun QuranTabSelector(
+    selectedTab: QuranTab,
+    onSelectTab: (QuranTab) -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            QuranTab.entries.forEach { tab ->
+                val selected = tab == selectedTab
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = if (selected) colors.deepGreen else Color.Transparent,
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 42.dp)
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(role = Role.Tab, onClick = { onSelectTab(tab) }),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = tab.label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (selected) colors.goldAccent else colors.textMuted,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SurahListItemCard(
+    surah: SurahInfo,
+    onClick: () -> Unit,
+    onToggleFavourite: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                RubElHizbBadge(label = surah.id.toString())
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = surah.nameEnglish,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                    )
+                    Text(
+                        text = "${surah.meaning}  •  ${surah.revelationPlace}  •  ${surah.ayahCount} ayahs",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Text(
+                        text = surah.nameArabic,
+                        style = ArabicTypography.title,
+                        color = colors.goldAccent,
+                    )
+                }
+                IconButton(
+                    onClick = onToggleFavourite,
+                    modifier = Modifier.size(44.dp),
+                ) {
+                    Icon(
+                        imageVector = IslamicIcons.Star,
+                        contentDescription = if (surah.isFavourite) "Remove favourite" else "Favourite surah",
+                        tint = if (surah.isFavourite) colors.goldAccent else colors.textMuted.copy(alpha = 0.5f),
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun JuzListItemCard(
+    juz: JuzSummary,
+    onClick: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                RubElHizbBadge(label = juz.juzNumber.toString())
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "Juz ${juz.juzNumber}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                    )
+                    Text(
+                        text = "Starts at ${juz.startSurahName} ${juz.startSurahId}:${juz.startAyahNumber}  •  ${juz.ayahCount} ayahs",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.textMuted,
+                    )
+                }
+            }
+            Icon(
+                imageVector = IslamicIcons.ChevronRight,
+                contentDescription = null,
+                tint = colors.textMuted,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun BookmarkListItemCard(
+    bookmark: BookmarkItem,
+    onClick: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "${bookmark.surahNameEnglish} ${bookmark.ayahKey}  •  Page ${bookmark.pageNumber}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.goldAccent,
+                )
+                IconButton(
+                    onClick = onRemove,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .semantics { contentDescription = "Remove bookmark" },
+                ) {
+                    Icon(
+                        imageVector = IslamicIcons.Bookmark,
+                        contentDescription = null,
+                        tint = colors.goldAccent,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Text(
+                    text = bookmark.textUthmani,
+                    style = ArabicTypography.title,
+                    color = colors.textPrimary,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Text(
+                text = bookmark.translationText,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textMuted,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun EmptyTabCard(
+    title: String,
+    message: String,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+    ) {
+        Column(
+            modifier = Modifier.padding(22.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary,
+            )
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textMuted,
             )
         }
     }
