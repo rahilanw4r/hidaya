@@ -5,10 +5,13 @@ import androidx.room.Room
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.rahil.islamic.data.audio.RoomRecitersRepository
+import com.rahil.islamic.data.hadith.RoomHadithRepository
 import com.rahil.islamic.data.quran.RoomQuranRepository
 import com.rahil.islamic.data.room.AudioDao
+import com.rahil.islamic.data.room.HadithDao
 import com.rahil.islamic.data.room.IslamicDatabase
 import com.rahil.islamic.data.room.QuranDao
+import com.rahil.islamic.domain.repository.HadithRepository
 import com.rahil.islamic.domain.repository.QuranRepository
 import com.rahil.islamic.domain.repository.RecitersRepository
 import dagger.Binds
@@ -31,6 +34,10 @@ abstract class DatabaseModule {
     @Binds
     @Singleton
     abstract fun bindRecitersRepository(impl: RoomRecitersRepository): RecitersRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindHadithRepository(impl: RoomHadithRepository): HadithRepository
 
     companion object {
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -126,6 +133,72 @@ abstract class DatabaseModule {
             }
         }
 
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS hadith_collections (
+                        id TEXT NOT NULL PRIMARY KEY,
+                        name TEXT NOT NULL,
+                        name_arabic TEXT NOT NULL,
+                        author TEXT NOT NULL,
+                        default_grade TEXT NOT NULL,
+                        accent_hex TEXT NOT NULL,
+                        hadith_count INTEGER NOT NULL,
+                        chapter_count INTEGER NOT NULL,
+                        is_bundled INTEGER NOT NULL,
+                        is_downloaded INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS hadith_chapters (
+                        chapter_key TEXT NOT NULL PRIMARY KEY,
+                        collection_id TEXT NOT NULL,
+                        chapter_number INTEGER NOT NULL,
+                        title TEXT NOT NULL,
+                        first_hadith INTEGER NOT NULL,
+                        last_hadith INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE UNIQUE INDEX IF NOT EXISTS index_hadith_chapters_collection_id_chapter_number ON hadith_chapters(collection_id, chapter_number)",
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS hadiths (
+                        hadith_key TEXT NOT NULL PRIMARY KEY,
+                        collection_id TEXT NOT NULL,
+                        chapter_number INTEGER NOT NULL,
+                        hadith_number TEXT NOT NULL,
+                        hadith_sort REAL NOT NULL,
+                        text_arabic TEXT NOT NULL,
+                        text_english TEXT NOT NULL,
+                        grading TEXT NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_hadiths_collection_id_chapter_number ON hadiths(collection_id, chapter_number)",
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_hadiths_collection_id_hadith_number ON hadiths(collection_id, hadith_number)",
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS hadith_bookmarks (
+                        hadith_key TEXT NOT NULL PRIMARY KEY,
+                        collection_id TEXT NOT NULL,
+                        hadith_number TEXT NOT NULL,
+                        added_at INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
         @Provides
         @Singleton
         fun provideIslamicDatabase(
@@ -136,7 +209,7 @@ abstract class DatabaseModule {
                 IslamicDatabase::class.java,
                 "islamic.db",
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                 .build()
         }
 
@@ -145,5 +218,8 @@ abstract class DatabaseModule {
 
         @Provides
         fun provideAudioDao(database: IslamicDatabase): AudioDao = database.audioDao()
+
+        @Provides
+        fun provideHadithDao(database: IslamicDatabase): HadithDao = database.hadithDao()
     }
 }
