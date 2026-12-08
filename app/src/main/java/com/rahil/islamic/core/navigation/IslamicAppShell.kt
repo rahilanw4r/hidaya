@@ -24,6 +24,7 @@ import com.rahil.islamic.feature.qibla.QiblaScreen
 import com.rahil.islamic.feature.quran.QuranScreen
 import com.rahil.islamic.feature.reciters.RecitersScreen
 import com.rahil.islamic.feature.settings.SettingsScreen
+import com.rahil.islamic.feature.tools.TasbihScreen
 
 /**
  * Root navigation shell hosting the 5 primary bottom tabs and secondary routes.
@@ -37,6 +38,16 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
     val showBottomBar = destinations.any { it.route == currentRoute }
     val reduceMotion = IslamicThemeTokens.reduceMotion
 
+    val navigateToTab: (BottomNavDestination) -> Unit = { destination ->
+        navController.navigate(destination.route) {
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = IslamicThemeTokens.colors.background,
@@ -45,15 +56,7 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
                 FloatingNavPill(
                     destinations = destinations,
                     currentRoute = currentRoute,
-                    onSelect = { destination ->
-                        navController.navigate(destination.route) {
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
+                    onSelect = navigateToTab,
                 )
             }
         },
@@ -74,6 +77,8 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
             composable(BottomNavDestination.HOME.route) {
                 HomeScreen(
                     onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
+                    onNavigateToQibla = { navigateToTab(BottomNavDestination.QIBLA) },
+                    onOpenTasbih = { navController.navigate(AppRoutes.TASBIH) },
                 )
             }
             composable(BottomNavDestination.QURAN.route) {
@@ -90,6 +95,11 @@ fun IslamicAppShell(modifier: Modifier = Modifier) {
             }
             composable(AppRoutes.SETTINGS) {
                 SettingsScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(AppRoutes.TASBIH) {
+                TasbihScreen(
                     onBack = { navController.popBackStack() },
                 )
             }

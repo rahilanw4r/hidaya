@@ -21,4 +21,5 @@ enum class BottomNavDestination(
 /** Secondary navigation routes outside the 5-tab bottom bar. */
 object AppRoutes {
     const val SETTINGS = "settings"
+    const val TASBIH = "tasbih"
 }
