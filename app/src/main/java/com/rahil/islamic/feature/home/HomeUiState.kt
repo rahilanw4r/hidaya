@@ -4,6 +4,7 @@ import com.rahil.islamic.domain.model.AsrMadhab
 import com.rahil.islamic.domain.model.DailyPrayerSchedule
 import com.rahil.islamic.domain.model.PrayerCalculationMethod
 import com.rahil.islamic.domain.model.PresetCities
+import com.rahil.islamic.domain.model.ReadingProgress
 import java.time.ZoneId
 
 /**
@@ -22,4 +23,5 @@ data class HomeUiState(
     val notificationsEnabled: Boolean = false,
     val schedule: DailyPrayerSchedule? = null,
     val countdownText: String = "00:00:00",
+    val readingProgress: ReadingProgress? = null,
 )

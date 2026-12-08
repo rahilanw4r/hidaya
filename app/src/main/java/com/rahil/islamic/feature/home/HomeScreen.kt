@@ -79,6 +79,7 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onNavigateToQibla: () -> Unit,
     onOpenTasbih: () -> Unit,
+    onOpenQuranReader: (surahId: Int, ayahNumber: Int?) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -203,6 +204,19 @@ fun HomeScreen(
                     zoneId = uiState.zoneId,
                 )
             }
+
+            SectionHeader(title = "Quran")
+            HomeContinueReadingCard(
+                progress = uiState.readingProgress,
+                onClick = {
+                    val prog = uiState.readingProgress
+                    if (prog != null) {
+                        onOpenQuranReader(prog.surahId, prog.ayahNumber)
+                    } else {
+                        onOpenQuranReader(1, 1)
+                    }
+                },
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
         }
@@ -764,6 +778,73 @@ private fun PrayerTimeRow(
                 ),
                 color = if (entry.isNext) colors.goldAccent else colors.textPrimary,
                 fontWeight = if (entry.isNext) FontWeight.SemiBold else FontWeight.Medium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeContinueReadingCard(
+    progress: com.rahil.islamic.domain.model.ReadingProgress?,
+    onClick: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = MaterialTheme.shapes.large,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                modifier = Modifier.weight(1f),
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = colors.surfaceHigh,
+                ) {
+                    Icon(
+                        imageVector = IslamicIcons.Quran,
+                        contentDescription = null,
+                        tint = colors.goldAccent,
+                        modifier = Modifier
+                            .padding(10.dp)
+                            .size(20.dp),
+                    )
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = if (progress != null) "Continue reading" else "Read the Quran",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.textMuted,
+                    )
+                    Text(
+                        text = progress?.let {
+                            "${it.surahNameEnglish}  •  Ayah ${it.ayahNumber}"
+                        } ?: "Al-Fatihah  •  Begin offline reading",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            Icon(
+                imageVector = IslamicIcons.ChevronRight,
+                contentDescription = null,
+                tint = colors.textMuted,
+                modifier = Modifier.size(18.dp),
             )
         }
     }

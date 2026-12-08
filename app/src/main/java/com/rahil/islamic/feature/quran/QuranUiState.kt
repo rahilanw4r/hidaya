@@ -1,0 +1,41 @@
+package com.rahil.islamic.feature.quran
+
+import com.rahil.islamic.domain.model.AyahSearchHit
+import com.rahil.islamic.domain.model.BookmarkItem
+import com.rahil.islamic.domain.model.JuzSummary
+import com.rahil.islamic.domain.model.KhatamGoal
+import com.rahil.islamic.domain.model.ReadingProgress
+import com.rahil.islamic.domain.model.SurahInfo
+import com.rahil.islamic.domain.model.TranslationPack
+
+/** Tabs displayed on the main Quran screen. */
+enum class QuranTab(val label: String) {
+    SURAHS("Surahs"),
+    JUZ("Juz"),
+    FAVOURITES("Favourites"),
+    BOOKMARKS("Bookmarks"),
+}
+
+/** Immutable UI state for [QuranScreen]. */
+data class QuranUiState(
+    val isImporting: Boolean = true,
+    val selectedTab: QuranTab = QuranTab.SURAHS,
+    val surahs: List<SurahInfo> = emptyList(),
+    val juzList: List<JuzSummary> = emptyList(),
+    val favouriteSurahs: List<SurahInfo> = emptyList(),
+    val bookmarks: List<BookmarkItem> = emptyList(),
+    val readingProgress: ReadingProgress? = null,
+    val khatamGoal: KhatamGoal = KhatamGoal(dailyPagesTarget = 4, pagesReadToday = 0),
+    val translationPacks: List<TranslationPack> = emptyList(),
+)
+
+/** Immutable UI state for [QuranSearchScreen]. */
+data class QuranSearchUiState(
+    val query: String = "",
+    val isSearching: Boolean = false,
+    val directAyahJump: AyahSearchHit? = null,
+    val directJuzJump: Int? = null,
+    val directPageJump: AyahSearchHit? = null,
+    val matchingSurahs: List<SurahInfo> = emptyList(),
+    val matchingAyahs: List<AyahSearchHit> = emptyList(),
+)
