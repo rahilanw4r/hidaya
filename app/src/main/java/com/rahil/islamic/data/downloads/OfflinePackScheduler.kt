@@ -8,6 +8,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import com.rahil.islamic.data.audio.RoomRecitersRepository
 import com.rahil.islamic.data.quran.QuranAssetImporter
 import com.rahil.islamic.domain.model.PackDownloadProgress
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -73,6 +74,29 @@ class OfflinePackScheduler @Inject constructor(
 
         workManager.enqueueUniqueWork(
             uniqueWorkName(packId),
+            ExistingWorkPolicy.KEEP,
+            request,
+        )
+    }
+
+    /** Enqueues a background MP3 download for a reciter's surah recitation. */
+    fun enqueueSurahAudioDownload(reciterId: Int, surahId: Int, audioUrl: String) {
+        val trackKey = RoomRecitersRepository.trackKey(reciterId, surahId)
+        val request = OneTimeWorkRequestBuilder<SurahAudioDownloadWorker>()
+            .setConstraints(networkConstraints())
+            .setInputData(
+                workDataOf(
+                    SurahAudioDownloadWorker.KEY_RECITER_ID to reciterId,
+                    SurahAudioDownloadWorker.KEY_SURAH_ID to surahId,
+                    SurahAudioDownloadWorker.KEY_AUDIO_URL to audioUrl,
+                ),
+            )
+            .addTag(TAG_OFFLINE_PACK)
+            .addTag(packTag(trackKey))
+            .build()
+
+        workManager.enqueueUniqueWork(
+            uniqueWorkName(trackKey),
             ExistingWorkPolicy.KEEP,
             request,
         )
