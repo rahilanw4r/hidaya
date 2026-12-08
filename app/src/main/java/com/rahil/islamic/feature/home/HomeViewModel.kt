@@ -1,0 +1,170 @@
+package com.rahil.islamic.feature.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.rahil.islamic.domain.PrayerTimeProvider
+import com.rahil.islamic.domain.model.PresetCities
+import com.rahil.islamic.domain.model.UserLocation
+import com.rahil.islamic.domain.repository.AppPreferences
+import com.rahil.islamic.domain.repository.AppPreferencesRepository
+import com.rahil.islamic.domain.repository.LocationRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.ZoneId
+import javax.inject.Inject
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/**
+ * ViewModel driving the Home screen prayer timetable, live countdown, and city fallback.
+ */
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    private val locationRepository: LocationRepository,
+    private val preferencesRepository: AppPreferencesRepository,
+    private val prayerAlarmScheduler: PrayerAlarmScheduler,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(
+        HomeUiState(hasLocationPermission = locationRepository.hasLocationPermission()),
+    )
+
+    /** Observable UI state for [HomeScreen]. */
+    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+
+    private var cachedGpsLocation: UserLocation? = null
+    private var latestPrefs: AppPreferences = AppPreferences()
+
+    init {
+        observePreferences()
+        startCountdownTicker()
+    }
+
+    /** Called when location permission is granted from the Home screen banner. */
+    fun onLocationPermissionResult(granted: Boolean) {
+        val hasPerm = granted || locationRepository.hasLocationPermission()
+        _uiState.update { it.copy(hasLocationPermission = hasPerm) }
+        if (hasPerm) {
+            viewModelScope.launch {
+                preferencesRepository.setUseDeviceLocation(true)
+                fetchDeviceLocation()
+            }
+        }
+    }
+
+    /** Selects a preset city from the Home city sheet. */
+    fun selectPresetCity(cityId: String) {
+        viewModelScope.launch {
+            preferencesRepository.setManualCityId(cityId)
+            preferencesRepository.setUseDeviceLocation(false)
+        }
+    }
+
+    /** Enables GPS location mode and fetches coordinates if permission is granted. */
+    fun useDeviceLocation() {
+        viewModelScope.launch {
+            preferencesRepository.setUseDeviceLocation(true)
+            if (locationRepository.hasLocationPermission()) {
+                fetchDeviceLocation()
+            }
+        }
+    }
+
+    /** Toggles prayer notification reminders and reschedules upcoming alarms. */
+    fun setNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPrayerNotificationsEnabled(enabled)
+            val current = _uiState.value
+            if (enabled) {
+                current.schedule?.let { prayerAlarmScheduler.scheduleDailyAlarms(it) }
+            } else {
+                prayerAlarmScheduler.cancelAll()
+            }
+        }
+    }
+
+    private fun observePreferences() {
+        viewModelScope.launch {
+            preferencesRepository.preferences.collect { prefs ->
+                val shouldFetchGps = prefs.useDeviceLocation &&
+                    locationRepository.hasLocationPermission() &&
+                    cachedGpsLocation == null
+                latestPrefs = prefs
+                recomputeSchedule()
+                if (shouldFetchGps) {
+                    fetchDeviceLocation()
+                }
+            }
+        }
+    }
+
+    private suspend fun fetchDeviceLocation() {
+        _uiState.update { it.copy(isResolvingLocation = true) }
+        locationRepository.getCurrentLocation()
+            .onSuccess { location ->
+                cachedGpsLocation = location
+                _uiState.update { it.copy(isResolvingLocation = false) }
+                recomputeSchedule()
+            }
+            .onFailure {
+                _uiState.update { it.copy(isResolvingLocation = false) }
+            }
+    }
+
+    private fun startCountdownTicker() {
+        viewModelScope.launch {
+            while (isActive) {
+                recomputeSchedule()
+                delay(1_000L)
+            }
+        }
+    }
+
+    private fun recomputeSchedule() {
+        val prefs = latestPrefs
+        val hasPerm = locationRepository.hasLocationPermission()
+        val gps = if (prefs.useDeviceLocation && hasPerm) cachedGpsLocation else null
+        val manualCity = PresetCities.ALL.firstOrNull { it.id == prefs.manualCityId } ?: PresetCities.DEFAULT
+
+        val lat = gps?.latitude ?: manualCity.latitude
+        val lon = gps?.longitude ?: manualCity.longitude
+        val zoneId = if (gps != null) ZoneId.systemDefault() else ZoneId.of(manualCity.timeZoneId)
+        val label = gps?.cityName ?: manualCity.displayLabel
+        val now = System.currentTimeMillis()
+
+        val schedule = PrayerTimeProvider.computeSchedule(
+            latitude = lat,
+            longitude = lon,
+            zoneId = zoneId,
+            nowEpochMillis = now,
+            method = prefs.prayerMethod,
+            madhab = prefs.asrMadhab,
+            highLatitudeRule = prefs.highLatitudePreference,
+        )
+
+        val remaining = (schedule.nextPrayerTimeEpochMillis - now).coerceAtLeast(0L)
+        _uiState.update {
+            it.copy(
+                locationLabel = label,
+                isUsingDeviceLocation = gps != null,
+                hasLocationPermission = hasPerm,
+                latitude = lat,
+                longitude = lon,
+                zoneId = zoneId,
+                calculationMethod = prefs.prayerMethod,
+                asrMadhab = prefs.asrMadhab,
+                notificationsEnabled = prefs.prayerNotificationsEnabled,
+                schedule = schedule,
+                countdownText = PrayerTimeProvider.formatCountdown(remaining),
+            )
+        }
+
+        if (prefs.prayerNotificationsEnabled) {
+            prayerAlarmScheduler.scheduleDailyAlarms(schedule)
+        }
+    }
+}

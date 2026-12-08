@@ -11,6 +11,7 @@ navigationCompose = "2.8.9"
 composeBom = "2025.02.00"
 datastore = "1.1.4"
 playServicesLocation = "21.3.0"
+adhan2 = "0.0.5"
 junit = "4.13.2"
 coroutinesTest = "1.10.2"
 
@@ -35,6 +36,7 @@ androidx-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navig
 
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
 play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
+adhan2 = { group = "com.batoulapps.adhan", name = "adhan2", version.ref = "adhan2" }
 
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutinesTest" }
