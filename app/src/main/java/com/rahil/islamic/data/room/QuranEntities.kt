@@ -86,10 +86,48 @@ data class ReadPageLogEntity(
 @Entity(tableName = "translation_packs")
 data class TranslationPackEntity(
     @PrimaryKey val id: String,
+    @ColumnInfo(name = "resource_id") val resourceId: Int = 0,
     val name: String,
     val language: String,
     val author: String,
     @ColumnInfo(name = "is_bundled") val isBundled: Boolean,
+    @ColumnInfo(name = "is_downloaded") val isDownloaded: Boolean,
+    @ColumnInfo(name = "is_enabled") val isEnabled: Boolean,
+)
+
+@Entity(
+    tableName = "ayah_translations",
+    primaryKeys = ["pack_id", "ayah_key"],
+    indices = [Index(value = ["ayah_key"])],
+)
+data class AyahTranslationEntity(
+    @ColumnInfo(name = "pack_id") val packId: String,
+    @ColumnInfo(name = "ayah_key") val ayahKey: String,
+    val text: String,
+)
+
+@Entity(tableName = "ayah_tajweed")
+data class AyahTajweedEntity(
+    @PrimaryKey @ColumnInfo(name = "ayah_key") val ayahKey: String,
+    @ColumnInfo(name = "text_uthmani_tajweed") val textUthmaniTajweed: String,
+)
+
+@Entity(
+    tableName = "mushaf_lines",
+    primaryKeys = ["page_number", "line_number"],
+)
+data class MushafLineEntity(
+    @ColumnInfo(name = "page_number") val pageNumber: Int,
+    @ColumnInfo(name = "line_number") val lineNumber: Int,
+    @ColumnInfo(name = "text_uthmani") val textUthmani: String,
+)
+
+@Entity(tableName = "offline_content_packs")
+data class OfflineContentPackEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val subtitle: String,
+    @ColumnInfo(name = "size_label") val sizeLabel: String,
     @ColumnInfo(name = "is_downloaded") val isDownloaded: Boolean,
     @ColumnInfo(name = "is_enabled") val isEnabled: Boolean,
 )

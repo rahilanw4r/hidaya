@@ -28,7 +28,8 @@ data class AyahWithBookmarkRow(
     @ColumnInfo(name = "juz_number") val juzNumber: Int,
     @ColumnInfo(name = "page_number") val pageNumber: Int,
     @ColumnInfo(name = "text_uthmani") val textUthmani: String,
-    @ColumnInfo(name = "translation_en") val translationEn: String,
+    @ColumnInfo(name = "text_tajweed") val textTajweed: String?,
+    @ColumnInfo(name = "translation_text") val translationText: String,
     val isBookmarked: Boolean,
 )
 
@@ -80,6 +81,12 @@ interface QuranDao {
     @Query("SELECT COUNT(*) FROM ayahs")
     suspend fun getAyahCount(): Int
 
+    @Query("SELECT COUNT(*) FROM offline_content_packs")
+    suspend fun getOfflinePackCount(): Int
+
+    @Query("SELECT COUNT(*) FROM translation_packs WHERE resource_id > 0")
+    suspend fun getPopulatedTranslationCatalogCount(): Int
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSurahs(surahs: List<SurahEntity>)
 
@@ -89,6 +96,18 @@ interface QuranDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertTranslationPacks(packs: List<TranslationPackEntity>)
 
+    @Query("UPDATE translation_packs SET resource_id = :resourceId, name = :name, language = :language, author = :author WHERE id = :id")
+    suspend fun updateTranslationPackMetadata(
+        id: String,
+        resourceId: Int,
+        name: String,
+        language: String,
+        author: String,
+    )
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertOfflineContentPacks(packs: List<OfflineContentPackEntity>)
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertKhatamGoalIfMissing(goal: KhatamGoalEntity)
 
@@ -97,13 +116,72 @@ interface QuranDao {
         surahs: List<SurahEntity>,
         ayahs: List<AyahEntity>,
         packs: List<TranslationPackEntity>,
+        offlinePacks: List<OfflineContentPackEntity>,
         defaultGoal: KhatamGoalEntity,
     ) {
         insertSurahs(surahs)
         insertAyahs(ayahs)
         insertTranslationPacks(packs)
+        insertOfflineContentPacks(offlinePacks)
         insertKhatamGoalIfMissing(defaultGoal)
     }
+
+    @Transaction
+    suspend fun syncPackCatalogs(
+        packs: List<TranslationPackEntity>,
+        offlinePacks: List<OfflineContentPackEntity>,
+    ) {
+        insertTranslationPacks(packs)
+        packs.forEach { pack ->
+            updateTranslationPackMetadata(
+                id = pack.id,
+                resourceId = pack.resourceId,
+                name = pack.name,
+                language = pack.language,
+                author = pack.author,
+            )
+        }
+        insertOfflineContentPacks(offlinePacks)
+    }
+
+    @Query("SELECT ayah_key FROM ayahs ORDER BY surah_id ASC, ayah_number ASC")
+    suspend fun getAllAyahKeysOrdered(): List<String>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertAyahTranslations(rows: List<AyahTranslationEntity>)
+
+    @Query("DELETE FROM ayah_translations WHERE pack_id = :packId")
+    suspend fun deleteTranslationsForPack(packId: String)
+
+    @Query("UPDATE translation_packs SET is_downloaded = :downloaded, is_enabled = :enabled WHERE id = :packId")
+    suspend fun updateTranslationPackStatus(packId: String, downloaded: Boolean, enabled: Boolean)
+
+    @Query("UPDATE translation_packs SET is_enabled = (id = :packId)")
+    suspend fun setActiveTranslationPack(packId: String)
+
+    @Query("SELECT * FROM translation_packs WHERE id = :packId LIMIT 1")
+    suspend fun getTranslationPack(packId: String): TranslationPackEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertTajweedAyahs(rows: List<AyahTajweedEntity>)
+
+    @Query("DELETE FROM ayah_tajweed")
+    suspend fun deleteAllTajweedAyahs()
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertMushafLines(rows: List<MushafLineEntity>)
+
+    @Query("DELETE FROM mushaf_lines")
+    suspend fun deleteAllMushafLines()
+
+    @Query("UPDATE offline_content_packs SET is_downloaded = :downloaded, is_enabled = :enabled WHERE id = :packId")
+    suspend fun updateOfflinePackStatus(packId: String, downloaded: Boolean, enabled: Boolean)
+
+    @Query("UPDATE offline_content_packs SET is_enabled = :enabled WHERE id = :packId")
+    suspend fun setOfflinePackEnabled(packId: String, enabled: Boolean)
+
+    @Query("SELECT * FROM offline_content_packs ORDER BY id ASC")
+    fun observeOfflineContentPacks(): Flow<List<OfflineContentPackEntity>>
 
     @Query(
         """
@@ -186,10 +264,14 @@ interface QuranDao {
                a.juz_number,
                a.page_number,
                a.text_uthmani,
-               a.translation_en,
+               t.text_uthmani_tajweed AS text_tajweed,
+               COALESCE(tr.text, a.translation_en) AS translation_text,
                CASE WHEN b.ayah_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked
         FROM ayahs a
         LEFT JOIN bookmarks b ON a.ayah_key = b.ayah_key
+        LEFT JOIN ayah_tajweed t ON a.ayah_key = t.ayah_key
+        LEFT JOIN translation_packs tp ON tp.is_enabled = 1 AND tp.is_downloaded = 1 AND tp.is_bundled = 0
+        LEFT JOIN ayah_translations tr ON tr.pack_id = tp.id AND tr.ayah_key = a.ayah_key
         WHERE a.surah_id = :surahId
         ORDER BY a.ayah_number ASC
         """,
@@ -204,15 +286,50 @@ interface QuranDao {
                a.juz_number,
                a.page_number,
                a.text_uthmani,
-               a.translation_en,
+               t.text_uthmani_tajweed AS text_tajweed,
+               COALESCE(tr.text, a.translation_en) AS translation_text,
                CASE WHEN b.ayah_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked
         FROM ayahs a
         LEFT JOIN bookmarks b ON a.ayah_key = b.ayah_key
+        LEFT JOIN ayah_tajweed t ON a.ayah_key = t.ayah_key
+        LEFT JOIN translation_packs tp ON tp.is_enabled = 1 AND tp.is_downloaded = 1 AND tp.is_bundled = 0
+        LEFT JOIN ayah_translations tr ON tr.pack_id = tp.id AND tr.ayah_key = a.ayah_key
         WHERE a.juz_number = :juzNumber
         ORDER BY a.surah_id ASC, a.ayah_number ASC
         """,
     )
     fun observeAyahsForJuz(juzNumber: Int): Flow<List<AyahWithBookmarkRow>>
+
+    @Query(
+        """
+        SELECT a.ayah_key,
+               a.surah_id,
+               a.ayah_number,
+               a.juz_number,
+               a.page_number,
+               a.text_uthmani,
+               t.text_uthmani_tajweed AS text_tajweed,
+               COALESCE(tr.text, a.translation_en) AS translation_text,
+               CASE WHEN b.ayah_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked
+        FROM ayahs a
+        LEFT JOIN bookmarks b ON a.ayah_key = b.ayah_key
+        LEFT JOIN ayah_tajweed t ON a.ayah_key = t.ayah_key
+        LEFT JOIN translation_packs tp ON tp.is_enabled = 1 AND tp.is_downloaded = 1 AND tp.is_bundled = 0
+        LEFT JOIN ayah_translations tr ON tr.pack_id = tp.id AND tr.ayah_key = a.ayah_key
+        WHERE a.page_number = :pageNumber
+        ORDER BY a.surah_id ASC, a.ayah_number ASC
+        """,
+    )
+    fun observeAyahsForPage(pageNumber: Int): Flow<List<AyahWithBookmarkRow>>
+
+    @Query(
+        """
+        SELECT * FROM mushaf_lines
+        WHERE page_number = :pageNumber
+        ORDER BY line_number ASC
+        """,
+    )
+    fun observeMushafLinesForPage(pageNumber: Int): Flow<List<MushafLineEntity>>
 
     @Query(
         """
@@ -233,7 +350,7 @@ interface QuranDao {
     @Query("SELECT * FROM khatam_goal WHERE id = 1 LIMIT 1")
     fun observeKhatamGoal(): Flow<KhatamGoalEntity?>
 
-    @Query("SELECT * FROM translation_packs ORDER BY is_bundled DESC, id ASC")
+    @Query("SELECT * FROM translation_packs ORDER BY is_bundled DESC, language ASC, id ASC")
     fun observeTranslationPacks(): Flow<List<TranslationPackEntity>>
 
     @Query("SELECT EXISTS(SELECT 1 FROM favourite_surahs WHERE surah_id = :surahId)")
@@ -331,10 +448,13 @@ interface QuranDao {
                a.page_number,
                a.juz_number,
                a.text_uthmani,
-               a.translation_en
+               COALESCE(tr.text, a.translation_en) AS translation_en
         FROM ayahs a
         INNER JOIN surahs s ON a.surah_id = s.id
+        LEFT JOIN translation_packs tp ON tp.is_enabled = 1 AND tp.is_downloaded = 1 AND tp.is_bundled = 0
+        LEFT JOIN ayah_translations tr ON tr.pack_id = tp.id AND tr.ayah_key = a.ayah_key
         WHERE a.translation_en LIKE '%' || :rawQuery || '%'
+           OR tr.text LIKE '%' || :rawQuery || '%'
            OR a.text_uthmani LIKE '%' || :rawQuery || '%'
            OR (:normalizedArabic != '' AND a.text_arabic_plain LIKE '%' || :normalizedArabic || '%')
         ORDER BY a.surah_id ASC, a.ayah_number ASC
