@@ -23,6 +23,7 @@ object AppRoutes {
     const val SETTINGS = "settings"
     const val TASBIH = "tasbih"
     const val QURAN_SEARCH = "quran/search"
+    const val QURAN_DOWNLOADS = "quran/downloads"
     const val QURAN_READER_SURAH = "quran/reader/surah/{surahId}?ayah={ayahNumber}"
     const val QURAN_READER_JUZ = "quran/reader/juz/{juzNumber}"
 
