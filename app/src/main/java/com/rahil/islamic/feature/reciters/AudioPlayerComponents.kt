@@ -86,7 +86,7 @@ fun MiniPlayerBar(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    ReciterInitialsAvatar(initials = reciter.initials, size = 38.dp)
+                    ReciterAvatar(reciter = reciter, size = 40.dp)
                     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         Text(
                             text = "${playbackState.currentSurahId}. ${playbackState.surahNameEnglish}",
@@ -178,7 +178,7 @@ fun FullAudioPlayerSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ReciterInitialsAvatar(initials = reciter.initials, size = 72.dp)
+            ReciterAvatar(reciter = reciter, size = 80.dp)
 
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

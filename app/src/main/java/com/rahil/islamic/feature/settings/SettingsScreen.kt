@@ -619,6 +619,7 @@ fun SettingsScreen(
                         "Prayer times are computed on-device using the open-source Adhan library (batoulapps/adhan-kotlin).",
                         "Quran Uthmani text, Juz/page indexing, Tajweed markup, and translations are loaded from quran-json and Quran.com API v4.",
                         "Hadith collections and scholar gradings are loaded from the open hadith-api datasets (fawazahmed0).",
+                        "Reciter portraits are bundled from Public Domain, GODL-India, and permissive Wikimedia Commons sources.",
                         "Adhkar and Asma-ul-Husna datasets are bundled from fitrahive/dua-dhikr and AlAdhan.",
                         "Typography uses Inter and Amiri Quran under the SIL Open Font License.",
                     ),
