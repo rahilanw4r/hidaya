@@ -1,5 +1,7 @@
 package com.rahil.islamic.domain
 
+import java.util.Locale
+
 /** Tajweed color categories mapped to calm, readable accent tones in the UI. */
 enum class TajweedRule {
     NONE,
@@ -58,7 +60,7 @@ object QuranTextParser {
                     segments.add(TajweedSegment(text = plain, rule = TajweedRule.NONE))
                 }
             }
-            val className = match.groupValues[1].lowercase()
+            val className = match.groupValues[1].lowercase(Locale.ROOT)
             val innerText = ANY_TAG_REGEX.replace(match.groupValues[2], "")
             if (innerText.isNotEmpty()) {
                 segments.add(TajweedSegment(text = innerText, rule = mapClassToRule(className)))

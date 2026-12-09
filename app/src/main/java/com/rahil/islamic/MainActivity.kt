@@ -3,8 +3,11 @@ package com.rahil.islamic
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
+import android.view.ContextThemeWrapper
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.LocalActivityResultRegistryOwner
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -66,19 +69,24 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = barStyle, navigationBarStyle = barStyle)
             }
 
-            val baseContext = LocalContext.current
+            val activity = this@MainActivity
             val baseConfig = LocalConfiguration.current
-            val localizedContext = remember(prefs.appLanguage, baseConfig) {
+            val (localizedContext, localizedConfig) = remember(prefs.appLanguage, baseConfig) {
                 val tag = prefs.appLanguage.languageTag
                 if (tag == null) {
-                    baseContext
+                    activity to baseConfig
                 } else {
                     val locale = Locale.forLanguageTag(tag)
                     val config = Configuration(baseConfig).apply {
                         setLocale(locale)
                         setLayoutDirection(locale)
                     }
-                    baseContext.createConfigurationContext(config)
+                    // ContextThemeWrapper keeps Activity as its baseContext so hiltViewModel,
+                    // rememberLauncherForActivityResult, OnBackPressedDispatcher, and WindowManager stay intact.
+                    val wrapped = ContextThemeWrapper(activity, R.style.Theme_Hidaya).apply {
+                        applyOverrideConfiguration(config)
+                    }
+                    wrapped to wrapped.resources.configuration
                 }
             }
             val layoutDirection = when (prefs.appLanguage) {
@@ -91,8 +99,10 @@ class MainActivity : ComponentActivity() {
 
             CompositionLocalProvider(
                 LocalContext provides localizedContext,
-                LocalConfiguration provides localizedContext.resources.configuration,
+                LocalConfiguration provides localizedConfig,
                 LocalLayoutDirection provides layoutDirection,
+                LocalActivityResultRegistryOwner provides activity,
+                LocalOnBackPressedDispatcherOwner provides activity,
             ) {
                 IslamicTheme(darkTheme = useDarkTheme) {
                     Box(modifier = Modifier.fillMaxSize()) {
