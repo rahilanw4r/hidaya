@@ -1,6 +1,8 @@
 package com.rahil.islamic.feature.reciters
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.rahil.islamic.R
 import androidx.compose.ui.semantics.Role
@@ -306,8 +310,8 @@ private fun ReciterOfTheDayCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                ReciterInitialsAvatar(
-                    initials = reciter.initials,
+                ReciterAvatar(
+                    reciter = reciter,
                     size = 56.dp,
                     containerColor = Color(0xFF0F1411).copy(alpha = 0.48f),
                     textColor = gold,
@@ -373,7 +377,7 @@ private fun ReciterHorizontalRow(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ReciterInitialsAvatar(initials = reciter.initials, size = 44.dp)
+                        ReciterAvatar(reciter = reciter, size = 48.dp)
                         IconButton(
                             onClick = { onToggleFavourite(reciter.id) },
                             modifier = Modifier.size(36.dp),
@@ -434,7 +438,7 @@ private fun ReciterListRowCard(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 modifier = Modifier.weight(1f),
             ) {
-                ReciterInitialsAvatar(initials = reciter.initials, size = 46.dp)
+                ReciterAvatar(reciter = reciter, size = 48.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = reciter.name,
@@ -466,7 +470,54 @@ private fun ReciterListRowCard(
     }
 }
 
-/** Initials placeholder avatar used cleanly until licensed reciter photos are available. */
+/** Circular reciter portrait with automatic gold-ringed initials fallback. */
+@Composable
+fun ReciterAvatar(
+    reciter: ReciterInfo,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    containerColor: Color = IslamicThemeTokens.colors.surfaceHigh,
+    textColor: Color = IslamicThemeTokens.colors.goldAccent,
+) {
+    val portraitRes = reciterPortraitDrawableRes(reciter.id)
+    if (portraitRes != null) {
+        val colors = IslamicThemeTokens.colors
+        Surface(
+            modifier = modifier.size(size),
+            shape = CircleShape,
+            color = containerColor,
+            border = BorderStroke(1.5.dp, colors.goldAccent.copy(alpha = 0.65f)),
+        ) {
+            Image(
+                painter = painterResource(id = portraitRes),
+                contentDescription = reciter.name,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+    } else {
+        ReciterInitialsAvatar(
+            initials = reciter.initials,
+            size = size,
+            modifier = modifier,
+            containerColor = containerColor,
+            textColor = textColor,
+        )
+    }
+}
+
+@DrawableRes
+fun reciterPortraitDrawableRes(reciterId: Int): Int? = when (reciterId) {
+    7 -> R.drawable.reciter_afasy
+    3 -> R.drawable.reciter_sudais
+    10 -> R.drawable.reciter_shuraim
+    1, 2 -> R.drawable.reciter_abdulbaset
+    6, 12 -> R.drawable.reciter_husary
+    8, 9 -> R.drawable.reciter_minshawi
+    else -> null
+}
+
+/** Initials placeholder avatar used cleanly when no verified portrait photo is available. */
 @Composable
 fun ReciterInitialsAvatar(
     initials: String,
