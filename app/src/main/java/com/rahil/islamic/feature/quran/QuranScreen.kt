@@ -40,6 +40,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import com.rahil.islamic.R
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -80,8 +82,8 @@ fun QuranScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
-            title = "Quran",
-            subtitle = "114 Surahs  •  30 Juz  •  Offline Uthmani",
+            title = stringResource(R.string.nav_quran),
+            subtitle = stringResource(R.string.quran_subtitle),
             actionIcon = IslamicIcons.Search,
             actionContentDescription = "Search Quran",
             onActionClick = onOpenSearch,

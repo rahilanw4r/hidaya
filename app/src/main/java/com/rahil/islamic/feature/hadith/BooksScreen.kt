@@ -35,6 +35,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import com.rahil.islamic.R
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,8 +70,8 @@ fun BooksScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
-            title = "Books",
-            subtitle = "Kutub al-Sittah and 40 Hadith Nawawi",
+            title = stringResource(R.string.nav_books),
+            subtitle = stringResource(R.string.books_subtitle),
         )
 
         LazyColumn(

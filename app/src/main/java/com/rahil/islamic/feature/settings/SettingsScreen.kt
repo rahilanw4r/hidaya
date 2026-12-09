@@ -28,6 +28,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -63,6 +66,7 @@ import com.rahil.islamic.domain.model.AdhanAlertMode
 import com.rahil.islamic.domain.model.AppLanguage
 import com.rahil.islamic.domain.model.AsrMadhab
 import com.rahil.islamic.domain.model.AudioQuality
+import com.rahil.islamic.domain.model.DistanceUnit
 import com.rahil.islamic.domain.model.HighLatitudePreference
 import com.rahil.islamic.domain.model.PrayerCalculationMethod
 import com.rahil.islamic.domain.model.PrayerManualAdjustments
@@ -86,16 +90,19 @@ private enum class SettingsSheet {
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
-    onBack: () -> Unit,
     onOpenDownloads: () -> Unit,
+    onOpenTools: () -> Unit = {},
+    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
+    val distanceUnit by viewModel.distanceUnit.collectAsStateWithLifecycle()
     val colors = IslamicThemeTokens.colors
     val context = LocalContext.current
     var activeSheet by remember { mutableStateOf<SettingsSheet?>(null) }
     var pendingNotificationAction by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var showResetConfirm by remember { mutableStateOf(false) }
 
     val notificationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -133,12 +140,23 @@ fun SettingsScreen(
         }
     }
 
+    val shareHidaya: () -> Unit = {
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(
+                Intent.EXTRA_TEXT,
+                "Hidaya — Calm, offline-first Quran, Qibla, Prayer Times, Hadith, and Adhkar app: https://github.com/rahilanw4r/islamic",
+            )
+        }
+        context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.settings_share_app)))
+    }
+
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
             title = stringResource(R.string.nav_settings),
-            subtitle = "Appearance, prayer, audio, and privacy",
-            navigationIcon = IslamicIcons.ArrowLeft,
-            navigationContentDescription = "Navigate back",
+            subtitle = stringResource(R.string.settings_subtitle),
+            navigationIcon = if (onBack != null) IslamicIcons.ArrowLeft else null,
+            navigationContentDescription = if (onBack != null) "Navigate back" else null,
             onNavigationClick = onBack,
         )
 
@@ -150,7 +168,7 @@ fun SettingsScreen(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            SectionHeader(title = "Appearance")
+            SectionHeader(title = stringResource(R.string.settings_section_appearance))
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = colors.surface,
@@ -162,7 +180,7 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Text(
-                        text = "Theme mode",
+                        text = stringResource(R.string.settings_theme_mode),
                         style = MaterialTheme.typography.labelLarge,
                         color = colors.textMuted,
                     )
@@ -182,7 +200,7 @@ fun SettingsScreen(
                     HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
 
                     Text(
-                        text = "App language",
+                        text = stringResource(R.string.settings_app_language),
                         style = MaterialTheme.typography.labelLarge,
                         color = colors.textMuted,
                     )
@@ -201,7 +219,7 @@ fun SettingsScreen(
                 }
             }
 
-            SectionHeader(title = "Prayer times & alerts")
+            SectionHeader(title = stringResource(R.string.settings_section_prayer))
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = colors.surface,
@@ -210,22 +228,22 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     SettingsRowItem(
-                        title = "Calculation method",
+                        title = stringResource(R.string.settings_calc_method),
                         value = prefs.prayerMethod.label,
                         onClick = { activeSheet = SettingsSheet.PRAYER_METHOD },
                     )
                     SettingsRowItem(
-                        title = "Asr juristic school",
+                        title = stringResource(R.string.settings_asr_school),
                         value = prefs.asrMadhab.label,
                         onClick = { activeSheet = SettingsSheet.ASR_MADHAB },
                     )
                     SettingsRowItem(
-                        title = "High-latitude rule",
+                        title = stringResource(R.string.settings_high_lat),
                         value = prefs.highLatitudePreference.label,
                         onClick = { activeSheet = SettingsSheet.HIGH_LATITUDE },
                     )
                     SettingsRowItem(
-                        title = "Manual adjustments",
+                        title = stringResource(R.string.settings_manual_adj),
                         value = if (prefs.prayerAdjustments.hasAnyOffset) {
                             "Custom minute offsets active"
                         } else {
@@ -234,8 +252,14 @@ fun SettingsScreen(
                         onClick = { activeSheet = SettingsSheet.MANUAL_ADJUSTMENTS },
                     )
                     SettingsSwitchRow(
-                        title = "Prayer notifications",
-                        subtitle = "Alert when each daily prayer begins",
+                        title = stringResource(R.string.settings_clock_24h),
+                        subtitle = stringResource(R.string.settings_clock_24h_sub),
+                        checked = prefs.use24HourClock,
+                        onCheckedChange = viewModel::setUse24HourClock,
+                    )
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.settings_prayer_notif),
+                        subtitle = stringResource(R.string.settings_prayer_notif_sub),
                         checked = prefs.prayerNotificationsEnabled,
                         onCheckedChange = { enabled ->
                             if (enabled) {
@@ -254,7 +278,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "Adhan alert mode",
+                            text = stringResource(R.string.settings_adhan_mode),
                             style = MaterialTheme.typography.labelLarge,
                             color = colors.textMuted,
                         )
@@ -274,7 +298,124 @@ fun SettingsScreen(
                 }
             }
 
-            SectionHeader(title = "Audio, reminders & storage")
+            SectionHeader(title = stringResource(R.string.settings_section_reading))
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = colors.surface,
+                border = BorderStroke(1.dp, colors.outline),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .defaultMinSize(minHeight = 56.dp)
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_quran_font),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = colors.textPrimary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Surface(
+                                shape = CircleShape,
+                                color = colors.surfaceHigh,
+                                border = BorderStroke(1.dp, colors.outline),
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .clickable {
+                                        viewModel.setQuranArabicFontSizeSp(
+                                            (prefs.quranArabicFontSizeSp - 2).coerceIn(20, 42),
+                                        )
+                                    },
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center,
+                                ) {
+                                    Text("-", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
+                                }
+                            }
+                            Text(
+                                text = "${prefs.quranArabicFontSizeSp} sp",
+                                style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
+                                color = colors.goldAccent,
+                            )
+                            Surface(
+                                shape = CircleShape,
+                                color = colors.surfaceHigh,
+                                border = BorderStroke(1.dp, colors.outline),
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .clickable {
+                                        viewModel.setQuranArabicFontSizeSp(
+                                            (prefs.quranArabicFontSizeSp + 2).coerceIn(20, 42),
+                                        )
+                                    },
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center,
+                                ) {
+                                    Text("+", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
+                                }
+                            }
+                        }
+                    }
+
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.settings_show_translation),
+                        subtitle = stringResource(R.string.settings_show_translation_sub),
+                        checked = prefs.showQuranTranslationByDefault,
+                        onCheckedChange = viewModel::setShowQuranTranslationByDefault,
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 18.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_qibla_unit),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.textMuted,
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            SelectablePill(
+                                label = "Kilometres (km)",
+                                selected = distanceUnit == DistanceUnit.KM,
+                                onClick = { viewModel.setDistanceUnit(DistanceUnit.KM) },
+                            )
+                            SelectablePill(
+                                label = "Miles (mi)",
+                                selected = distanceUnit == DistanceUnit.MILES,
+                                onClick = { viewModel.setDistanceUnit(DistanceUnit.MILES) },
+                            )
+                        }
+                    }
+
+                    SettingsRowItem(
+                        title = stringResource(R.string.settings_open_tools),
+                        value = stringResource(R.string.settings_open_tools_sub),
+                        onClick = onOpenTools,
+                    )
+                }
+            }
+
+            SectionHeader(title = stringResource(R.string.settings_section_audio))
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = colors.surface,
@@ -289,7 +430,7 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "Recitation audio quality",
+                            text = stringResource(R.string.settings_audio_quality),
                             style = MaterialTheme.typography.labelLarge,
                             color = colors.textMuted,
                         )
@@ -307,8 +448,8 @@ fun SettingsScreen(
                         }
                     }
                     SettingsSwitchRow(
-                        title = "Friday Surah Al-Kahf reminder",
-                        subtitle = "Weekly Friday 9:00 AM reminder",
+                        title = stringResource(R.string.settings_kahf_reminder),
+                        subtitle = stringResource(R.string.settings_kahf_reminder_sub),
                         checked = prefs.surahKahfReminderEnabled,
                         onCheckedChange = { enabled ->
                             if (enabled) {
@@ -321,14 +462,14 @@ fun SettingsScreen(
                         },
                     )
                     SettingsRowItem(
-                        title = "My downloads",
-                        value = "Quran translations, Tajweed, and 15-line Mushaf",
+                        title = stringResource(R.string.settings_my_downloads),
+                        value = stringResource(R.string.settings_my_downloads_sub),
                         onClick = onOpenDownloads,
                     )
                 }
             }
 
-            SectionHeader(title = "Location")
+            SectionHeader(title = stringResource(R.string.settings_section_location))
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = colors.surface,
@@ -337,20 +478,20 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     SettingsSwitchRow(
-                        title = "Use device location",
-                        subtitle = "Approximate city coordinates via GPS",
+                        title = stringResource(R.string.settings_use_gps),
+                        subtitle = stringResource(R.string.settings_use_gps_sub),
                         checked = prefs.useDeviceLocation,
                         onCheckedChange = viewModel::setUseDeviceLocation,
                     )
                     SettingsRowItem(
-                        title = "Manual city",
+                        title = stringResource(R.string.settings_manual_city),
                         value = selectedCity.displayLabel,
                         onClick = { activeSheet = SettingsSheet.CITY },
                     )
                 }
             }
 
-            SectionHeader(title = "Feedback & about")
+            SectionHeader(title = stringResource(R.string.settings_section_about))
             Surface(
                 shape = MaterialTheme.shapes.large,
                 color = colors.surface,
@@ -359,24 +500,34 @@ fun SettingsScreen(
             ) {
                 Column(modifier = Modifier.padding(vertical = 4.dp)) {
                     SettingsRowItem(
-                        title = "Report a bug",
+                        title = stringResource(R.string.settings_share_app),
+                        value = stringResource(R.string.settings_share_app_sub),
+                        onClick = shareHidaya,
+                    )
+                    SettingsRowItem(
+                        title = stringResource(R.string.settings_report_bug),
                         value = "Open issue tracker on GitHub",
                         onClick = { openUrl("https://github.com/rahilanw4r/islamic/issues/new?labels=bug") },
                     )
                     SettingsRowItem(
-                        title = "Request a feature",
+                        title = stringResource(R.string.settings_request_feature),
                         value = "Share an idea on GitHub",
                         onClick = { openUrl("https://github.com/rahilanw4r/islamic/issues/new?labels=enhancement") },
                     )
                     SettingsRowItem(
-                        title = "Privacy policy",
+                        title = stringResource(R.string.settings_privacy_policy),
                         value = "Zero tracking, on-device calculation",
                         onClick = { activeSheet = SettingsSheet.PRIVACY_POLICY },
                     )
                     SettingsRowItem(
-                        title = "Terms & data attributions",
+                        title = stringResource(R.string.settings_terms),
                         value = "Verified Quran, Hadith, and Adhan sources",
                         onClick = { activeSheet = SettingsSheet.TERMS },
+                    )
+                    SettingsRowItem(
+                        title = stringResource(R.string.settings_reset_defaults),
+                        value = stringResource(R.string.settings_reset_defaults_sub),
+                        onClick = { showResetConfirm = true },
                     )
                     Row(
                         modifier = Modifier
@@ -387,7 +538,7 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "Version",
+                            text = stringResource(R.string.settings_version),
                             style = MaterialTheme.typography.titleMedium,
                             color = colors.textPrimary,
                         )
@@ -455,9 +606,9 @@ fun SettingsScreen(
                     onUpdate = viewModel::setPrayerAdjustments,
                 )
                 SettingsSheet.PRIVACY_POLICY -> InfoSheetContent(
-                    title = "Privacy policy",
+                    title = stringResource(R.string.settings_privacy_policy),
                     paragraphs = listOf(
-                        "Rahil Islamic collects no analytics, telemetry, crash beacons, or advertising identifiers.",
+                        "Hidaya collects no analytics, telemetry, crash beacons, or advertising identifiers.",
                         "Your approximate city coordinates are processed strictly on-device to calculate prayer times, Qibla bearing, and magnetic declination.",
                         "Quran text, translations, bookmarks, reading progress, downloaded audio, and Hadith collections are stored locally on your device.",
                     ),
@@ -468,11 +619,42 @@ fun SettingsScreen(
                         "Prayer times are computed on-device using the open-source Adhan library (batoulapps/adhan-kotlin).",
                         "Quran Uthmani text, Juz/page indexing, Tajweed markup, and translations are loaded from quran-json and Quran.com API v4.",
                         "Hadith collections and scholar gradings are loaded from the open hadith-api datasets (fawazahmed0).",
+                        "Adhkar and Asma-ul-Husna datasets are bundled from fitrahive/dua-dhikr and AlAdhan.",
                         "Typography uses Inter and Amiri Quran under the SIL Open Font License.",
                     ),
                 )
             }
         }
+    }
+
+    if (showResetConfirm) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirm = false },
+            containerColor = colors.surface,
+            titleContentColor = colors.textPrimary,
+            textContentColor = colors.textMuted,
+            title = { Text(stringResource(R.string.settings_reset_defaults)) },
+            text = { Text(stringResource(R.string.settings_reset_defaults_sub)) },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        viewModel.resetAllSettings()
+                        showResetConfirm = false
+                    },
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = colors.primaryGreen,
+                        contentColor = colors.background,
+                    ),
+                ) {
+                    Text("Reset")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirm = false }) {
+                    Text("Cancel", color = colors.textMuted)
+                }
+            },
+        )
     }
 }
 

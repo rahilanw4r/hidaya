@@ -35,6 +35,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
+import com.rahil.islamic.R
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,8 +66,8 @@ fun RecitersScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
-            title = "Reciters",
-            subtitle = "Tilawah and offline surah audio",
+            title = stringResource(R.string.nav_reciters),
+            subtitle = stringResource(R.string.reciters_subtitle),
         )
 
         LazyColumn(

@@ -18,11 +18,11 @@ enum class BottomNavDestination(
     RECITERS(route = "reciters", labelRes = R.string.nav_reciters, icon = IslamicIcons.Reciters),
     BOOKS(route = "books", labelRes = R.string.nav_books, icon = IslamicIcons.Books),
     QIBLA(route = "qibla", labelRes = R.string.nav_qibla, icon = IslamicIcons.Compass),
+    SETTINGS(route = "settings", labelRes = R.string.nav_settings, icon = IslamicIcons.Settings),
 }
 
-/** Secondary navigation routes outside the 5-tab bottom bar. */
+/** Secondary navigation routes outside the primary bottom navigation bar. */
 object AppRoutes {
-    const val SETTINGS = "settings"
     const val TASBIH = "tasbih"
     const val TOOLS_HUB = "tools"
     const val ADHKAR = "tools/adhkar"

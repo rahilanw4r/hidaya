@@ -1,18 +1,18 @@
-# Privacy Policy — Rahil Islamic
+# Privacy Policy — Hidaya
 
 **Effective date:** December 9, 2026  
 **Package ID:** `com.rahil.islamic`  
 **Contact / Source repository:** https://github.com/rahilanw4r/islamic
 
 ## 1. Zero Tracking & Zero Accounts
-Rahil Islamic does not require user accounts and collects **no** analytics, telemetry, behavioral profiling, advertising identifiers, or third-party crash SDK beacons.
+Hidaya does not require user accounts and collects **no** analytics, telemetry, behavioral profiling, advertising identifiers, or third-party crash SDK beacons.
 
 ## 2. Location Data (On-Device Only)
 - If you grant `ACCESS_COARSE_LOCATION` (or optional `ACCESS_FINE_LOCATION`), your coordinates are used **strictly on-device** to compute:
   - Daily prayer times and Ramadan Sehri/Iftar schedules via the on-device Adhan library.
   - Qibla compass bearing, Kaaba distance, and geomagnetic declination.
   - Optional map search queries when you explicitly tap **Nearby Mosques** (handled by your chosen maps or browser app).
-- Your location is never transmitted to any Rahil Islamic server. You may disable GPS access at any time and choose a preset city offline.
+- Your location is never transmitted to any Hidaya server. You may disable GPS access at any time and choose a preset city offline.
 
 ## 3. Local Storage & Optional Network Downloads
 - Bookmarks, reading progress, Khatam goals, downloaded audio surahs, Quran translation/Mushaf/Tajweed packs, and Hadith collections are stored locally on your device using Android Room and Jetpack DataStore.

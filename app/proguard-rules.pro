@@ -1,4 +1,4 @@
-# ProGuard / R8 rules for Rahil Islamic
+# ProGuard / R8 rules for Hidaya
 
 # Preserve readable line numbers and source filenames in release stack traces
 -keepattributes SourceFile,LineNumberTable

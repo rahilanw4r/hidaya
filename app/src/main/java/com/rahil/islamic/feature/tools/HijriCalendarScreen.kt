@@ -57,7 +57,8 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private val TIME_FORMATTER = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH)
+private val TIME_FORMATTER_12H = DateTimeFormatter.ofPattern("hh:mm a", Locale.ENGLISH)
+private val TIME_FORMATTER_24H = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
 private val SHORT_DATE_FORMATTER = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
 private val WEEKDAYS = listOf("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")
 
@@ -432,7 +433,11 @@ private fun RamadanTimetableContent(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             items(uiState.ramadanEntries, key = { it.ramadanDay }) { entry ->
-                RamadanDayRow(entry = entry, zoneId = uiState.zoneId)
+                RamadanDayRow(
+                    entry = entry,
+                    zoneId = uiState.zoneId,
+                    use24HourClock = uiState.use24HourClock,
+                )
             }
         }
     }
@@ -442,6 +447,7 @@ private fun RamadanTimetableContent(
 private fun RamadanDayRow(
     entry: RamadanDayEntry,
     zoneId: ZoneId,
+    use24HourClock: Boolean,
 ) {
     val colors = IslamicThemeTokens.colors
     Surface(
@@ -469,14 +475,14 @@ private fun RamadanDayRow(
                 modifier = Modifier.weight(1.1f),
             )
             Text(
-                text = formatTime(entry.sehriEpochMillis, zoneId),
+                text = formatTime(entry.sehriEpochMillis, zoneId, use24HourClock),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
                 color = colors.textPrimary,
                 textAlign = TextAlign.End,
                 modifier = Modifier.weight(1.1f),
             )
             Text(
-                text = formatTime(entry.iftarEpochMillis, zoneId),
+                text = formatTime(entry.iftarEpochMillis, zoneId, use24HourClock),
                 style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
                 color = colors.goldAccent,
                 textAlign = TextAlign.End,
@@ -486,5 +492,6 @@ private fun RamadanDayRow(
     }
 }
 
-private fun formatTime(epochMillis: Long, zoneId: ZoneId): String =
-    TIME_FORMATTER.format(Instant.ofEpochMilli(epochMillis).atZone(zoneId))
+private fun formatTime(epochMillis: Long, zoneId: ZoneId, use24HourClock: Boolean): String =
+    (if (use24HourClock) TIME_FORMATTER_24H else TIME_FORMATTER_12H)
+        .format(Instant.ofEpochMilli(epochMillis).atZone(zoneId))

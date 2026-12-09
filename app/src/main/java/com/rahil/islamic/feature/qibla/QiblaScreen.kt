@@ -46,6 +46,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
+import com.rahil.islamic.R
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -110,12 +112,12 @@ fun QiblaScreen(
             val loc = uiState.userLocation!!
             String.format(Locale.US, "%.2f, %.2f", loc.latitude, loc.longitude)
         }
-        else -> "Direction and distance to the Kaaba"
+        else -> stringResource(R.string.qibla_subtitle)
     }
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
-            title = "Qibla",
+            title = stringResource(R.string.nav_qibla),
             subtitle = subtitle,
             actionIcon = if (uiState.permissionStatus == LocationPermissionStatus.GRANTED) {
                 IslamicIcons.Refresh
@@ -554,9 +556,9 @@ private fun LocationPermissionCard(
             }
             Text(
                 text = if (deniedPreviously) {
-                    "Location access was denied. Rahil Islamic only uses your approximate city coordinates on-device to calculate the Qibla bearing, magnetic declination, and distance to the Kaaba."
+                    "Location access was denied. Hidaya only uses your approximate city coordinates on-device to calculate the Qibla bearing, magnetic declination, and distance to the Kaaba."
                 } else {
-                    "Rahil Islamic needs approximate location access to compute your direction and distance to the Kaaba on-device. Your coordinates are never tracked or shared."
+                    "Hidaya needs approximate location access to compute your direction and distance to the Kaaba on-device. Your coordinates are never tracked or shared."
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textMuted,

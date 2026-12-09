@@ -58,7 +58,7 @@ private val LightColorScheme = lightColorScheme(
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
 /**
- * Root theme for Rahil Islamic.
+ * Root theme for Hidaya.
  *
  * Defaults to the calm dark green and gold palette while supporting a matching light palette
  * and respecting the device animator duration scale for reduced motion.

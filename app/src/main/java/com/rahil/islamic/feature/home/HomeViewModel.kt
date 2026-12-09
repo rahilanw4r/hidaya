@@ -173,6 +173,7 @@ class HomeViewModel @Inject constructor(
                 calculationMethod = prefs.prayerMethod,
                 asrMadhab = prefs.asrMadhab,
                 notificationsEnabled = prefs.prayerNotificationsEnabled,
+                use24HourClock = prefs.use24HourClock,
                 schedule = schedule,
                 countdownText = PrayerTimeProvider.formatCountdown(remaining),
             )

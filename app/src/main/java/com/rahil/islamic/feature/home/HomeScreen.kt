@@ -130,8 +130,9 @@ fun HomeScreen(
     }
 
     val schedule = uiState.schedule
-    val timeFormatter = remember(uiState.zoneId) {
-        DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH).withZone(uiState.zoneId)
+    val timeFormatter = remember(uiState.zoneId, uiState.use24HourClock) {
+        val pattern = if (uiState.use24HourClock) "HH:mm" else "h:mm a"
+        DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH).withZone(uiState.zoneId)
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -191,8 +192,8 @@ fun HomeScreen(
                 )
                 QuickActionCard(
                     icon = IslamicIcons.Sun,
-                    label = "Adhkar",
-                    subtitle = "Morning & Duas",
+                    label = stringResource(R.string.adhkar_title),
+                    subtitle = stringResource(R.string.adhkar_full_title),
                     onClick = onOpenAdhkar,
                     modifier = Modifier.weight(1f),
                 )
@@ -203,14 +204,14 @@ fun HomeScreen(
             ) {
                 QuickActionCard(
                     icon = IslamicIcons.Grid,
-                    label = "Islamic Tools",
-                    subtitle = "99 Names, Hijri, Zakat",
+                    label = stringResource(R.string.tools_title),
+                    subtitle = stringResource(R.string.tools_subtitle),
                     onClick = onOpenTools,
                     modifier = Modifier.weight(1.3f),
                 )
                 QuickActionCard(
                     icon = IslamicIcons.Settings,
-                    label = "Method",
+                    label = stringResource(R.string.nav_settings),
                     subtitle = if (uiState.asrMadhab == AsrMadhab.HANAFI) "Hanafi" else "Shafi'i",
                     onClick = onOpenSettings,
                     modifier = Modifier.weight(1f),
@@ -225,6 +226,7 @@ fun HomeScreen(
                 PrayerTimetableCard(
                     entries = schedule.entries,
                     zoneId = uiState.zoneId,
+                    use24HourClock = uiState.use24HourClock,
                 )
             }
 
@@ -380,7 +382,7 @@ fun HomeScreen(
             title = { Text("Location for prayer times") },
             text = {
                 Text(
-                    "Rahil Islamic uses your approximate city coordinates on-device to calculate accurate prayer times. Nothing is sent or stored remotely.",
+                    "Hidaya uses your approximate city coordinates on-device to calculate accurate prayer times. Nothing is sent or stored remotely.",
                 )
             },
             confirmButton = {
@@ -419,7 +421,7 @@ fun HomeScreen(
             title = { Text("Prayer time reminders") },
             text = {
                 Text(
-                    "Allow notifications so Rahil Islamic can alert you quietly when each daily prayer begins.",
+                    "Allow notifications so Hidaya can alert you quietly when each daily prayer begins.",
                 )
             },
             confirmButton = {
@@ -683,10 +685,12 @@ private fun QuickActionCard(
 private fun PrayerTimetableCard(
     entries: List<PrayerTimeEntry>,
     zoneId: ZoneId,
+    use24HourClock: Boolean,
 ) {
     val colors = IslamicThemeTokens.colors
-    val formatter = remember(zoneId) {
-        DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH).withZone(zoneId)
+    val formatter = remember(zoneId, use24HourClock) {
+        val pattern = if (use24HourClock) "HH:mm" else "h:mm a"
+        DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH).withZone(zoneId)
     }
 
     Surface(

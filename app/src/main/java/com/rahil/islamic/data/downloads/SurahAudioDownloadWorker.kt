@@ -45,7 +45,7 @@ class SurahAudioDownloadWorker @AssistedInject constructor(
                 connectTimeout = 20_000
                 readTimeout = 30_000
                 requestMethod = "GET"
-                setRequestProperty("User-Agent", "RahilIslamicApp/1.0")
+                setRequestProperty("User-Agent", "HidayaApp/1.0")
             }
             try {
                 val code = connection.responseCode

@@ -68,6 +68,9 @@ class DataStoreAppPreferencesRepository @Inject constructor(
             adhanAlertMode = prefs[KEY_ADHAN_ALERT_MODE]?.let { name ->
                 AdhanAlertMode.entries.firstOrNull { it.name == name }
             } ?: AdhanAlertMode.SOUND,
+            use24HourClock = prefs[KEY_USE_24H_CLOCK] ?: false,
+            quranArabicFontSizeSp = (prefs[KEY_QURAN_FONT_SIZE] ?: 28).coerceIn(20, 42),
+            showQuranTranslationByDefault = prefs[KEY_QURAN_SHOW_TRANSLATION] ?: true,
             useDeviceLocation = prefs[KEY_USE_DEVICE_LOCATION] ?: true,
             manualCityId = prefs[KEY_MANUAL_CITY_ID] ?: PresetCities.DEFAULT.id,
             prayerNotificationsEnabled = prefs[KEY_PRAYER_NOTIFICATIONS] ?: false,
@@ -114,6 +117,18 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         context.appPreferencesStore.edit { it[KEY_ADHAN_ALERT_MODE] = mode.name }
     }
 
+    override suspend fun setUse24HourClock(enabled: Boolean) {
+        context.appPreferencesStore.edit { it[KEY_USE_24H_CLOCK] = enabled }
+    }
+
+    override suspend fun setQuranArabicFontSizeSp(sizeSp: Int) {
+        context.appPreferencesStore.edit { it[KEY_QURAN_FONT_SIZE] = sizeSp.coerceIn(20, 42) }
+    }
+
+    override suspend fun setShowQuranTranslationByDefault(enabled: Boolean) {
+        context.appPreferencesStore.edit { it[KEY_QURAN_SHOW_TRANSLATION] = enabled }
+    }
+
     override suspend fun setUseDeviceLocation(enabled: Boolean) {
         context.appPreferencesStore.edit { it[KEY_USE_DEVICE_LOCATION] = enabled }
     }
@@ -130,6 +145,10 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         context.appPreferencesStore.edit { it[KEY_KAHF_REMINDER] = enabled }
     }
 
+    override suspend fun resetAllToDefaults() {
+        context.appPreferencesStore.edit { it.clear() }
+    }
+
     private companion object {
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         val KEY_APP_LANGUAGE = stringPreferencesKey("app_language")
@@ -144,6 +163,9 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         val KEY_ADJ_MAGHRIB = intPreferencesKey("adj_maghrib")
         val KEY_ADJ_ISHA = intPreferencesKey("adj_isha")
         val KEY_ADHAN_ALERT_MODE = stringPreferencesKey("adhan_alert_mode")
+        val KEY_USE_24H_CLOCK = booleanPreferencesKey("use_24h_clock")
+        val KEY_QURAN_FONT_SIZE = intPreferencesKey("quran_arabic_font_size")
+        val KEY_QURAN_SHOW_TRANSLATION = booleanPreferencesKey("quran_show_translation_default")
         val KEY_USE_DEVICE_LOCATION = booleanPreferencesKey("use_device_location")
         val KEY_MANUAL_CITY_ID = stringPreferencesKey("manual_city_id")
         val KEY_PRAYER_NOTIFICATIONS = booleanPreferencesKey("prayer_notifications_enabled")

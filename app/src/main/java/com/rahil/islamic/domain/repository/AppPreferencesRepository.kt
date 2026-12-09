@@ -23,6 +23,9 @@ data class AppPreferences(
     val highLatitudePreference: HighLatitudePreference = HighLatitudePreference.MIDDLE_OF_THE_NIGHT,
     val prayerAdjustments: PrayerManualAdjustments = PrayerManualAdjustments(),
     val adhanAlertMode: AdhanAlertMode = AdhanAlertMode.SOUND,
+    val use24HourClock: Boolean = false,
+    val quranArabicFontSizeSp: Int = 28,
+    val showQuranTranslationByDefault: Boolean = true,
     val useDeviceLocation: Boolean = true,
     val manualCityId: String = PresetCities.DEFAULT.id,
     val prayerNotificationsEnabled: Boolean = false,
@@ -44,8 +47,12 @@ interface AppPreferencesRepository {
     suspend fun setHighLatitudePreference(rule: HighLatitudePreference)
     suspend fun setPrayerAdjustments(adjustments: PrayerManualAdjustments)
     suspend fun setAdhanAlertMode(mode: AdhanAlertMode)
+    suspend fun setUse24HourClock(enabled: Boolean)
+    suspend fun setQuranArabicFontSizeSp(sizeSp: Int)
+    suspend fun setShowQuranTranslationByDefault(enabled: Boolean)
     suspend fun setUseDeviceLocation(enabled: Boolean)
     suspend fun setManualCityId(cityId: String)
     suspend fun setPrayerNotificationsEnabled(enabled: Boolean)
     suspend fun setSurahKahfReminderEnabled(enabled: Boolean)
+    suspend fun resetAllToDefaults()
 }

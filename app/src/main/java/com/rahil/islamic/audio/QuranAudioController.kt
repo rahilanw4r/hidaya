@@ -80,7 +80,7 @@ class QuranAudioController @Inject constructor(
                                 .setTitle(track.surahNameEnglish)
                                 .setSubtitle(track.surahNameArabic)
                                 .setArtist(reciter.name)
-                                .setAlbumTitle("Rahil Islamic")
+                                .setAlbumTitle("Hidaya")
                                 .build(),
                         )
                         .build()
