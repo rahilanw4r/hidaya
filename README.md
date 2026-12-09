@@ -1,11 +1,10 @@
-# Hidaya Daily
+# Hidaya
 
-**Hidaya Daily** is a minimal, beautiful, offline-first Islamic app for Android (Kotlin + Jetpack Compose). It covers what a Muslim needs daily: Quran, reciters, Hadith, prayer times, Qibla compass with distance to the Kaaba, and more.
+**Hidaya** is a minimal, beautiful, offline-first Islamic app for Android (Kotlin + Jetpack Compose). It covers what a Muslim needs daily: Quran, reciters, Hadith, prayer times, Qibla compass with distance to the Kaaba, and more.
 
 > **Note to AI agents:** Read this whole file first. It is the source of truth for scope, architecture, design and build order. Build step by step, commit after each milestone, and keep the app compiling at all times.
 
-**App name:** Hidaya Daily ("Hidaya" means guidance; "Daily" reflects the daily-habit focus: prayer times, Quran progress, adhkar).
-**Play Store title:** Hidaya Daily: Quran, Prayer & Qibla
+**App name:** Hidaya ("Hidaya" means guidance).
 **Note:** the code package and applicationId are currently `com.rahil.islamic`. Changing it is optional and should be done once, before the first Play Store release, because the applicationId cannot change after publishing.
 
 ---

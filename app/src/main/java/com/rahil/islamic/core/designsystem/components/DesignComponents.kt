@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.rahil.islamic.core.navigation.BottomNavDestination
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 
@@ -149,7 +150,7 @@ fun IslamicScreenHeader(
 }
 
 /**
- * Floating pill bottom navigation bar with 5 destinations and generous touch targets.
+ * Floating pill bottom navigation bar with primary destinations including Settings at the end.
  */
 @Composable
 fun FloatingNavPill(
@@ -163,7 +164,7 @@ fun FloatingNavPill(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
         Surface(
@@ -177,7 +178,7 @@ fun FloatingNavPill(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = 4.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -214,7 +215,7 @@ private fun NavPillItem(
     Column(
         modifier = modifier
             .defaultMinSize(minHeight = 48.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(22.dp))
             .background(containerColor)
             .clickable(
                 role = Role.Tab,
@@ -224,7 +225,7 @@ private fun NavPillItem(
                 this.selected = selected
                 contentDescription = label
             }
-            .padding(vertical = 8.dp, horizontal = 4.dp),
+            .padding(vertical = 8.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
@@ -232,14 +233,15 @@ private fun NavPillItem(
             imageVector = destination.icon,
             contentDescription = null,
             tint = contentColor,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(19.dp),
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             color = if (selected) colors.textPrimary else colors.textMuted,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis,
         )
     }

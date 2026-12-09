@@ -1,13 +1,13 @@
-# Google Play Store Listing — Rahil Islamic
+# Google Play Store Listing — Hidaya
 
 ## App Name
-Rahil Islamic
+Hidaya
 
 ## Short Description (80 chars max)
 Minimal, offline-first Quran, Qibla, Prayer Times, Hadith, and Adhkar app.
 
 ## Full Description
-Rahil Islamic is a calm, minimal, offline-first Islamic companion built around clarity and zero distraction — with no ads, no trackers, and no account required.
+Hidaya is a calm, minimal, offline-first Islamic companion built around clarity and zero distraction — with no ads, no trackers, and no account required.
 
 ### Core Features
 - **Prayer Times & Adhan Reminders:** On-device prayer time calculation powered by Adhan2 supporting global calculation methods (Muslim World League, Umm al-Qura, ISNA, Karachi, Egyptian, Kuwait, Qatar, Singapore, Turkey, Dubai, and Moon Sighting), Shafi'i and Hanafi Asr madhabs, high-latitude rules, manual minute adjustments, and configurable Sound, Vibrate, or Silent reminders.
