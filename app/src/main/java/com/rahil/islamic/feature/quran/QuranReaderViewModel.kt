@@ -7,6 +7,7 @@ import com.rahil.islamic.data.quran.QuranAssetImporter
 import com.rahil.islamic.domain.model.AyahInfo
 import com.rahil.islamic.domain.model.MushafLine
 import com.rahil.islamic.domain.model.SurahInfo
+import com.rahil.islamic.domain.repository.AppPreferencesRepository
 import com.rahil.islamic.domain.repository.QuranRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
@@ -55,6 +57,7 @@ data class QuranReaderUiState(
 class QuranReaderViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val quranRepository: QuranRepository,
+    private val appPreferencesRepository: AppPreferencesRepository,
 ) : ViewModel() {
 
     private val surahId: Int? = savedStateHandle.get<Int>("surahId")?.takeIf { it > 0 }
@@ -68,6 +71,14 @@ class QuranReaderViewModel @Inject constructor(
     private val currentMushafPage = MutableStateFlow(initialPageArg ?: 1)
     private val showTranslation = MutableStateFlow(true)
     private val arabicFontSizeSp = MutableStateFlow(28)
+
+    init {
+        viewModelScope.launch {
+            val prefs = appPreferencesRepository.preferences.first()
+            showTranslation.value = prefs.showQuranTranslationByDefault
+            arabicFontSizeSp.value = prefs.quranArabicFontSizeSp
+        }
+    }
 
     private val surahFlow = if (surahId != null) {
         quranRepository.observeSurah(surahId)

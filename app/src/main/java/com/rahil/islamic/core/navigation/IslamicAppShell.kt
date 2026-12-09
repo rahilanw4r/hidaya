@@ -126,7 +126,7 @@ fun IslamicAppShell(
         ) {
             composable(BottomNavDestination.HOME.route) {
                 HomeScreen(
-                    onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
+                    onOpenSettings = { navigateToTab(BottomNavDestination.SETTINGS) },
                     onNavigateToQibla = { navigateToTab(BottomNavDestination.QIBLA) },
                     onOpenTasbih = { navController.navigate(AppRoutes.TASBIH) },
                     onOpenAdhkar = { navController.navigate(AppRoutes.ADHKAR) },
@@ -206,10 +206,11 @@ fun IslamicAppShell(
             composable(BottomNavDestination.QIBLA.route) {
                 QiblaScreen()
             }
-            composable(AppRoutes.SETTINGS) {
+            composable(BottomNavDestination.SETTINGS.route) {
                 SettingsScreen(
-                    onBack = { navController.popBackStack() },
+                    onBack = null,
                     onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
+                    onOpenTools = { navController.navigate(AppRoutes.TOOLS_HUB) },
                 )
             }
             composable(AppRoutes.TASBIH) {

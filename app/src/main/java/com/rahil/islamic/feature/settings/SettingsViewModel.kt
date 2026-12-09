@@ -7,12 +7,14 @@ import com.rahil.islamic.domain.model.AdhanAlertMode
 import com.rahil.islamic.domain.model.AppLanguage
 import com.rahil.islamic.domain.model.AsrMadhab
 import com.rahil.islamic.domain.model.AudioQuality
+import com.rahil.islamic.domain.model.DistanceUnit
 import com.rahil.islamic.domain.model.HighLatitudePreference
 import com.rahil.islamic.domain.model.PrayerCalculationMethod
 import com.rahil.islamic.domain.model.PrayerManualAdjustments
 import com.rahil.islamic.domain.model.ThemeMode
 import com.rahil.islamic.domain.repository.AppPreferences
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
+import com.rahil.islamic.domain.repository.QiblaPreferencesRepository
 import com.rahil.islamic.feature.home.KahfReminderWorker
 import com.rahil.islamic.feature.home.PrayerAlarmScheduler
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,12 +26,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * ViewModel exposing and updating all application settings.
+ * ViewModel exposing and updating all application, prayer, reading, and Qibla settings.
  */
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val preferencesRepository: AppPreferencesRepository,
+    private val qiblaPreferencesRepository: QiblaPreferencesRepository,
     private val prayerAlarmScheduler: PrayerAlarmScheduler,
 ) : ViewModel() {
 
@@ -39,6 +42,14 @@ class SettingsViewModel @Inject constructor(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = AppPreferences(),
+        )
+
+    /** Observable stream of persisted Qibla [DistanceUnit]. */
+    val distanceUnit: StateFlow<DistanceUnit> = qiblaPreferencesRepository.distanceUnit
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = DistanceUnit.KM,
         )
 
     fun setThemeMode(mode: ThemeMode) {
@@ -73,6 +84,22 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setAdhanAlertMode(mode) }
     }
 
+    fun setUse24HourClock(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setUse24HourClock(enabled) }
+    }
+
+    fun setQuranArabicFontSizeSp(sizeSp: Int) {
+        viewModelScope.launch { preferencesRepository.setQuranArabicFontSizeSp(sizeSp) }
+    }
+
+    fun setShowQuranTranslationByDefault(enabled: Boolean) {
+        viewModelScope.launch { preferencesRepository.setShowQuranTranslationByDefault(enabled) }
+    }
+
+    fun setDistanceUnit(unit: DistanceUnit) {
+        viewModelScope.launch { qiblaPreferencesRepository.setDistanceUnit(unit) }
+    }
+
     fun setUseDeviceLocation(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setUseDeviceLocation(enabled) }
     }
@@ -97,6 +124,15 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.setSurahKahfReminderEnabled(enabled)
             KahfReminderWorker.setEnabled(context, enabled)
+        }
+    }
+
+    fun resetAllSettings() {
+        viewModelScope.launch {
+            preferencesRepository.resetAllToDefaults()
+            qiblaPreferencesRepository.setDistanceUnit(DistanceUnit.KM)
+            prayerAlarmScheduler.cancelAll()
+            KahfReminderWorker.setEnabled(context, false)
         }
     }
 }

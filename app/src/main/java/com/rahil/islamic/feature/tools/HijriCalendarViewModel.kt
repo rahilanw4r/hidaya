@@ -37,6 +37,7 @@ data class HijriCalendarUiState(
     val locationLabel: String = PresetCities.DEFAULT.displayLabel,
     val methodLabel: String = "",
     val zoneId: ZoneId = ZoneId.systemDefault(),
+    val use24HourClock: Boolean = false,
 ) {
     val displayedDay: HijriCalendarDay?
         get() = selectedDay ?: grid.days.firstOrNull { it.isToday } ?: grid.days.firstOrNull()
@@ -135,6 +136,7 @@ class HijriCalendarViewModel @Inject constructor(
                     locationLabel = cityLabel,
                     methodLabel = prefs.prayerMethod.label,
                     zoneId = zoneId,
+                    use24HourClock = prefs.use24HourClock,
                 )
             }
         }

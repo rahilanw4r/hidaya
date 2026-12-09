@@ -8,15 +8,22 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rahil.islamic.core.designsystem.components.HidayaSplashOverlay
 import com.rahil.islamic.core.navigation.IslamicAppShell
 import com.rahil.islamic.core.theme.IslamicTheme
 import com.rahil.islamic.domain.model.AppLanguage
@@ -74,13 +81,13 @@ class MainActivity : ComponentActivity() {
                     baseContext.createConfigurationContext(config)
                 }
             }
-            val layoutDirection = if (
-                prefs.appLanguage == AppLanguage.ARABIC || prefs.appLanguage == AppLanguage.URDU
-            ) {
-                LayoutDirection.Rtl
-            } else {
-                LocalLayoutDirection.current
+            val layoutDirection = when (prefs.appLanguage) {
+                AppLanguage.ARABIC, AppLanguage.URDU -> LayoutDirection.Rtl
+                AppLanguage.ENGLISH, AppLanguage.TURKISH -> LayoutDirection.Ltr
+                AppLanguage.SYSTEM -> LocalLayoutDirection.current
             }
+
+            var showSplash by rememberSaveable { mutableStateOf(true) }
 
             CompositionLocalProvider(
                 LocalContext provides localizedContext,
@@ -88,7 +95,13 @@ class MainActivity : ComponentActivity() {
                 LocalLayoutDirection provides layoutDirection,
             ) {
                 IslamicTheme(darkTheme = useDarkTheme) {
-                    IslamicAppShell()
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        IslamicAppShell()
+                        HidayaSplashOverlay(
+                            visible = showSplash,
+                            onDismiss = { showSplash = false },
+                        )
+                    }
                 }
             }
         }
