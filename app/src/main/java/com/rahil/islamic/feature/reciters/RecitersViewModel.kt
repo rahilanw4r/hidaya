@@ -244,6 +244,10 @@ class AudioPlayerViewModel @Inject constructor(
         } else {
             flow<List<AyahTimingWindow>?> {
                 val (reciterId, surahId) = key
+                if (reciterId >= 1000) {
+                    emit(null)
+                    return@flow
+                }
                 val cacheKey = "${reciterId}_$surahId"
                 val cached = qdcTimingsCache[cacheKey]
                 if (cached != null) {

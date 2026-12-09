@@ -100,6 +100,7 @@ class RoomRecitersRepository @Inject constructor(
     override suspend fun refreshTracksFromNetwork(reciterId: Int) {
         withContext(Dispatchers.IO) {
             importer.ensureImported()
+            if (reciterId >= 1000) return@withContext
             runCatching {
                 val body = TranslationDownloadWorker.fetchUrl(
                     "https://api.quran.com/api/v4/chapter_recitations/$reciterId",

@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
             }
             val layoutDirection = when (prefs.appLanguage) {
                 AppLanguage.ARABIC, AppLanguage.URDU -> LayoutDirection.Rtl
-                AppLanguage.ENGLISH, AppLanguage.TURKISH -> LayoutDirection.Ltr
+                AppLanguage.ENGLISH, AppLanguage.TURKISH, AppLanguage.INDONESIAN -> LayoutDirection.Ltr
                 AppLanguage.SYSTEM -> LocalLayoutDirection.current
             }
 

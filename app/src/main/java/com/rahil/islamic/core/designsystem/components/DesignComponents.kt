@@ -1,5 +1,8 @@
 package com.rahil.islamic.core.designsystem.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -24,9 +27,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -204,13 +209,28 @@ private fun NavPillItem(
     modifier: Modifier = Modifier,
 ) {
     val colors = IslamicThemeTokens.colors
+    val reduceMotion = IslamicThemeTokens.reduceMotion
     val label = stringResource(destination.labelRes)
-    val containerColor = if (selected) {
+    val targetBg = if (selected) {
         colors.deepGreen.copy(alpha = if (colors.isDark) 0.72f else 0.14f)
     } else {
         Color.Transparent
     }
-    val contentColor = if (selected) colors.goldAccent else colors.textMuted
+    val containerColor by animateColorAsState(
+        targetValue = targetBg,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 200),
+        label = "nav_pill_bg",
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) colors.goldAccent else colors.textMuted,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 200),
+        label = "nav_pill_tint",
+    )
+    val iconScale by animateFloatAsState(
+        targetValue = if (selected && !reduceMotion) 1.08f else 1f,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 180),
+        label = "nav_pill_scale",
+    )
 
     Column(
         modifier = modifier
@@ -233,7 +253,9 @@ private fun NavPillItem(
             imageVector = destination.icon,
             contentDescription = null,
             tint = contentColor,
-            modifier = Modifier.size(19.dp),
+            modifier = Modifier
+                .size(19.dp)
+                .scale(iconScale),
         )
         Text(
             text = label,
