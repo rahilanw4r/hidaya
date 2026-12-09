@@ -546,7 +546,7 @@ private fun NextPrayerHeroCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = "NEXT PRAYER",
+                        text = stringResource(R.string.next_prayer_label).uppercase(Locale.getDefault()),
                         style = MaterialTheme.typography.labelMedium,
                         color = gold,
                         fontWeight = FontWeight.SemiBold,

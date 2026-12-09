@@ -17,7 +17,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -51,6 +51,7 @@ class HijriCalendarViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val initialRamadan = savedStateHandle.get<String>("tab") == "ramadan"
+    private val selectedRamadanYear = MutableStateFlow(IslamicCalendarProvider.targetRamadanHijriYear())
 
     private val _uiState = MutableStateFlow(
         HijriCalendarUiState(
@@ -60,7 +61,49 @@ class HijriCalendarViewModel @Inject constructor(
     val uiState: StateFlow<HijriCalendarUiState> = _uiState.asStateFlow()
 
     init {
-        loadRamadanSchedule(ramadanYear = _uiState.value.ramadanYear)
+        viewModelScope.launch {
+            combine(preferencesRepository.preferences, selectedRamadanYear) { prefs, targetYear ->
+                prefs to targetYear
+            }.collect { (prefs, targetYear) ->
+                val presetCity = PresetCities.ALL.firstOrNull { it.id == prefs.manualCityId }
+                    ?: PresetCities.DEFAULT
+                var lat = presetCity.latitude
+                var lon = presetCity.longitude
+                var cityLabel = presetCity.displayLabel
+                var zoneId = ZoneId.of(presetCity.timeZoneId)
+
+                if (prefs.useDeviceLocation && locationRepository.hasLocationPermission()) {
+                    val gps = locationRepository.getCurrentLocation().getOrNull()
+                    if (gps != null) {
+                        lat = gps.latitude
+                        lon = gps.longitude
+                        cityLabel = gps.cityName ?: "Current Location"
+                        zoneId = ZoneId.systemDefault()
+                    }
+                }
+
+                val entries = IslamicCalendarProvider.buildRamadanTimetable(
+                    hijriYear = targetYear,
+                    latitude = lat,
+                    longitude = lon,
+                    zoneId = zoneId,
+                    method = prefs.prayerMethod,
+                    madhab = prefs.asrMadhab,
+                    highLatitudeRule = prefs.highLatitudePreference,
+                    adjustments = prefs.prayerAdjustments,
+                )
+                _uiState.update {
+                    it.copy(
+                        ramadanYear = targetYear,
+                        ramadanEntries = entries,
+                        locationLabel = cityLabel,
+                        methodLabel = prefs.prayerMethod.label,
+                        zoneId = zoneId,
+                        use24HourClock = prefs.use24HourClock,
+                    )
+                }
+            }
+        }
     }
 
     fun selectTab(tab: CalendarToolTab) {
@@ -96,49 +139,6 @@ class HijriCalendarViewModel @Inject constructor(
     }
 
     fun stepRamadanYear(deltaYears: Int) {
-        val target = (_uiState.value.ramadanYear + deltaYears).coerceIn(1400, 1550)
-        loadRamadanSchedule(target)
-    }
-
-    private fun loadRamadanSchedule(ramadanYear: Int) {
-        viewModelScope.launch {
-            val prefs = preferencesRepository.preferences.first()
-            val presetCity = PresetCities.ALL.firstOrNull { it.id == prefs.manualCityId } ?: PresetCities.DEFAULT
-            var lat = presetCity.latitude
-            var lon = presetCity.longitude
-            var cityLabel = presetCity.displayLabel
-            var zoneId = ZoneId.of(presetCity.timeZoneId)
-
-            if (prefs.useDeviceLocation && locationRepository.hasLocationPermission()) {
-                val gps = locationRepository.getCurrentLocation().getOrNull()
-                if (gps != null) {
-                    lat = gps.latitude
-                    lon = gps.longitude
-                    cityLabel = gps.cityName ?: "Current Location"
-                    zoneId = ZoneId.systemDefault()
-                }
-            }
-
-            val entries = IslamicCalendarProvider.buildRamadanTimetable(
-                hijriYear = ramadanYear,
-                latitude = lat,
-                longitude = lon,
-                zoneId = zoneId,
-                method = prefs.prayerMethod,
-                madhab = prefs.asrMadhab,
-                highLatitudeRule = prefs.highLatitudePreference,
-                adjustments = prefs.prayerAdjustments,
-            )
-            _uiState.update {
-                it.copy(
-                    ramadanYear = ramadanYear,
-                    ramadanEntries = entries,
-                    locationLabel = cityLabel,
-                    methodLabel = prefs.prayerMethod.label,
-                    zoneId = zoneId,
-                    use24HourClock = prefs.use24HourClock,
-                )
-            }
-        }
+        selectedRamadanYear.value = (selectedRamadanYear.value + deltaYears).coerceIn(1400, 1550)
     }
 }
