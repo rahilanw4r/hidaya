@@ -5,20 +5,33 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rahil.islamic.audio.QuranAudioController
 import com.rahil.islamic.data.downloads.OfflinePackScheduler
+import com.rahil.islamic.data.downloads.TranslationDownloadWorker
+import com.rahil.islamic.domain.AudioLyricsSync
 import com.rahil.islamic.domain.model.AudioPlaybackState
+import com.rahil.islamic.domain.model.AyahTimingWindow
 import com.rahil.islamic.domain.model.PackDownloadProgress
+import com.rahil.islamic.domain.model.RecitationLyricsState
 import com.rahil.islamic.domain.model.ReciterInfo
 import com.rahil.islamic.domain.model.ReciterTrack
 import com.rahil.islamic.domain.repository.QuranRepository
 import com.rahil.islamic.domain.repository.RecitersRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** Immutable UI state for [RecitersScreen]. */
 data class RecitersUiState(
@@ -207,12 +220,90 @@ class ReciterDetailViewModel @Inject constructor(
 /**
  * Shared ViewModel exposing Media3 playback controls to the persistent mini player and full player.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AudioPlayerViewModel @Inject constructor(
     private val audioController: QuranAudioController,
+    private val quranRepository: QuranRepository,
 ) : ViewModel() {
 
     val playbackState: StateFlow<AudioPlaybackState> = audioController.playbackState
+    private val qdcTimingsCache = ConcurrentHashMap<String, List<AyahTimingWindow>>()
+
+    private val activeSurahKey = playbackState
+        .map { state ->
+            val reciterId = state.reciter?.id
+            val surahId = state.currentSurahId
+            if (reciterId != null && surahId != null) reciterId to surahId else null
+        }
+        .distinctUntilChanged()
+
+    private val exactTimingsFlow = activeSurahKey.flatMapLatest { key ->
+        if (key == null) {
+            flowOf<List<AyahTimingWindow>?>(null)
+        } else {
+            flow<List<AyahTimingWindow>?> {
+                val (reciterId, surahId) = key
+                val cacheKey = "${reciterId}_$surahId"
+                val cached = qdcTimingsCache[cacheKey]
+                if (cached != null) {
+                    emit(cached)
+                    return@flow
+                }
+                emit(null)
+                val fetched = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val body = TranslationDownloadWorker.fetchUrl(
+                            "https://api.quran.com/api/qdc/audio/reciters/$reciterId/audio_files?chapter=$surahId&segments=true",
+                        )
+                        AudioLyricsSync.parseQdcTimingsJson(body)
+                    }.getOrNull()
+                }
+                if (!fetched.isNullOrEmpty()) {
+                    qdcTimingsCache[cacheKey] = fetched
+                    emit(fetched)
+                }
+            }
+        }
+    }
+
+    private val ayahsForActiveSurah = activeSurahKey.flatMapLatest { key ->
+        if (key == null) {
+            flowOf(emptyList())
+        } else {
+            quranRepository.observeAyahsForSurah(key.second)
+        }
+    }
+
+    /** Synced ayahs + timestamps (exact QDC timings when online, estimated fallback offline). */
+    val lyricsState: StateFlow<RecitationLyricsState> = combine(
+        activeSurahKey,
+        ayahsForActiveSurah,
+        exactTimingsFlow,
+        playbackState.map { it.durationMs }.distinctUntilChanged(),
+    ) { key, ayahs, exactTimings, durationMs ->
+        if (key == null) {
+            RecitationLyricsState()
+        } else if (!exactTimings.isNullOrEmpty()) {
+            RecitationLyricsState(
+                surahId = key.second,
+                ayahs = ayahs,
+                timings = exactTimings,
+                isExactSynced = true,
+            )
+        } else {
+            RecitationLyricsState(
+                surahId = key.second,
+                ayahs = ayahs,
+                timings = AudioLyricsSync.estimateTimings(ayahs, durationMs),
+                isExactSynced = false,
+            )
+        }
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = RecitationLyricsState(),
+    )
 
     fun togglePlayPause() = audioController.togglePlayPause()
     fun seekTo(positionMs: Long) = audioController.seekTo(positionMs)
@@ -221,4 +312,5 @@ class AudioPlayerViewModel @Inject constructor(
     fun cycleSpeed() = audioController.cyclePlaybackSpeed()
     fun cycleRepeat() = audioController.cycleRepeatMode()
     fun setSleepTimerMinutes(minutes: Int?) = audioController.setSleepTimerMinutes(minutes)
+    fun closePlayer() = audioController.stopPlayback()
 }
