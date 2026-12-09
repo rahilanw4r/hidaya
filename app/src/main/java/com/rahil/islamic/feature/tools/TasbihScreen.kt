@@ -1,6 +1,10 @@
 package com.rahil.islamic.feature.tools
 
 import android.view.HapticFeedbackConstants
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
@@ -27,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -89,6 +95,25 @@ fun TasbihScreen(
         (count.toFloat() / targetCount.toFloat()).coerceIn(0f, 1f)
     } else {
         0f
+    }
+    val reduceMotion = IslamicThemeTokens.reduceMotion
+    val animatedProgress by animateFloatAsState(
+        targetValue = progress,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "tasbih_progress",
+    )
+    val tapScale = remember { Animatable(1f) }
+    LaunchedEffect(count) {
+        if (!reduceMotion && count > 0) {
+            tapScale.snapTo(0.95f)
+            tapScale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMedium,
+                ),
+            )
+        }
     }
 
     val onTapCounter: () -> Unit = {
@@ -173,6 +198,7 @@ fun TasbihScreen(
             Box(
                 modifier = Modifier
                     .size(232.dp)
+                    .scale(tapScale.value)
                     .clip(CircleShape)
                     .clickable(role = Role.Button, onClick = onTapCounter)
                     .semantics {
@@ -191,11 +217,12 @@ fun TasbihScreen(
                         color = colors.outline,
                         style = Stroke(width = strokeWidth),
                     )
-                    if (targetCount > 0 && progress > 0f) {
+                    val sweepProgress = if (reduceMotion) progress else animatedProgress
+                    if (targetCount > 0 && sweepProgress > 0f) {
                         drawArc(
                             color = if (count >= targetCount) colors.goldAccent else colors.primaryGreen,
                             startAngle = -90f,
-                            sweepAngle = 360f * progress,
+                            sweepAngle = 360f * sweepProgress,
                             useCenter = false,
                             style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
                         )

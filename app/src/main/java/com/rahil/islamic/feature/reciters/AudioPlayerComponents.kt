@@ -1,5 +1,15 @@
 package com.rahil.islamic.feature.reciters
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -277,99 +288,141 @@ fun FullAudioPlayerSheet(
                 }
             }
 
-            if (activeTab == FullPlayerTab.PLAYER) {
-                ReciterAvatar(reciter = reciter, size = 76.dp)
-
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                        Text(
-                            text = playbackState.surahNameArabic,
-                            style = ArabicTypography.display,
-                            color = colors.goldAccent,
-                        )
-                    }
-                    Text(
-                        text = "${playbackState.currentSurahId}. ${playbackState.surahNameEnglish}",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = colors.textPrimary,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        text = "${reciter.name}  •  ${reciter.style}",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textMuted,
-                    )
-                }
-
-                // Compact Spotify-style live Lyrics preview card (tap to open full synced view)
-                if (activeAyah != null) {
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = Color(0xFF132D21),
-                        border = BorderStroke(1.dp, colors.primaryGreen.copy(alpha = 0.55f)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp))
-                            .clickable { activeTab = FullPlayerTab.LYRICS },
+            AnimatedContent(
+                targetState = activeTab,
+                transitionSpec = {
+                    fadeIn(tween(200)) togetherWith fadeOut(tween(150))
+                },
+                label = "full_player_tab",
+            ) { tab ->
+                if (tab == FullPlayerTab.PLAYER) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        Column(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = "LYRICS  •  AYAH ${activeAyah.ayahNumber}",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = Color(0xFFE0B861),
-                                )
-                                Text(
-                                    text = "Expand",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFC5D4CC),
+                        val reduceMotion = IslamicThemeTokens.reduceMotion
+                        val pulseScale = if (playbackState.isPlaying && !reduceMotion) {
+                            val inf = rememberInfiniteTransition(label = "avatar_aura")
+                            inf.animateFloat(
+                                initialValue = 1.0f,
+                                targetValue = 1.16f,
+                                animationSpec = infiniteRepeatable(
+                                    animation = tween(1400),
+                                    repeatMode = RepeatMode.Reverse,
+                                ),
+                                label = "aura_scale",
+                            ).value
+                        } else {
+                            1.0f
+                        }
+                        Box(contentAlignment = Alignment.Center) {
+                            if (playbackState.isPlaying) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(84.dp)
+                                        .scale(pulseScale)
+                                        .background(
+                                            color = colors.primaryGreen.copy(alpha = 0.20f),
+                                            shape = CircleShape,
+                                        ),
                                 )
                             }
+                            ReciterAvatar(reciter = reciter, size = 76.dp)
+                        }
+
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                                 Text(
-                                    text = activeAyah.textUthmani,
-                                    style = ArabicTypography.title.copy(fontSize = 19.sp, lineHeight = 32.sp),
-                                    color = Color(0xFFF2F5F3),
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.fillMaxWidth(),
+                                    text = playbackState.surahNameArabic,
+                                    style = ArabicTypography.display,
+                                    color = colors.goldAccent,
                                 )
                             }
-                            if (activeAyah.translationText.isNotBlank()) {
-                                Text(
-                                    text = activeAyah.translationText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFFC5D4CC),
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
+                            Text(
+                                text = "${playbackState.currentSurahId}. ${playbackState.surahNameEnglish}",
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = colors.textPrimary,
+                                textAlign = TextAlign.Center,
+                            )
+                            Text(
+                                text = "${reciter.name}  •  ${reciter.style}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textMuted,
+                            )
+                        }
+
+                        // Compact Spotify-style live Lyrics preview card (tap to open full synced view)
+                        if (activeAyah != null) {
+                            Surface(
+                                shape = RoundedCornerShape(18.dp),
+                                color = Color(0xFF132D21),
+                                border = BorderStroke(1.dp, colors.primaryGreen.copy(alpha = 0.55f)),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(18.dp))
+                                    .clickable { activeTab = FullPlayerTab.LYRICS },
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            text = "LYRICS  •  AYAH ${activeAyah.ayahNumber}",
+                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                            color = Color(0xFFE0B861),
+                                        )
+                                        Text(
+                                            text = "Expand",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = Color(0xFFC5D4CC),
+                                        )
+                                    }
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                        Text(
+                                            text = activeAyah.textUthmani,
+                                            style = ArabicTypography.title.copy(fontSize = 19.sp, lineHeight = 32.sp),
+                                            color = Color(0xFFF2F5F3),
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
+                                    if (activeAyah.translationText.isNotBlank()) {
+                                        Text(
+                                            text = activeAyah.translationText,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = Color(0xFFC5D4CC),
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
+                } else {
+                    // Full Spotify-style scrollable, tap-to-seek Lyrics pane
+                    SpotifyLyricsPanel(
+                        surahTitle = "${playbackState.currentSurahId}. ${playbackState.surahNameEnglish}",
+                        lyricsState = lyricsState,
+                        activeAyahNumber = activeAyahNumber,
+                        onTapAyahSeek = { ayahNum ->
+                            val target = lyricsState.timings.firstOrNull { it.ayahNumber == ayahNum }
+                            if (target != null) {
+                                onSeekTo(target.startMs)
+                            }
+                        },
+                    )
                 }
-            } else {
-                // Full Spotify-style scrollable, tap-to-seek Lyrics pane
-                SpotifyLyricsPanel(
-                    surahTitle = "${playbackState.currentSurahId}. ${playbackState.surahNameEnglish}",
-                    lyricsState = lyricsState,
-                    activeAyahNumber = activeAyahNumber,
-                    onTapAyahSeek = { ayahNum ->
-                        val target = lyricsState.timings.firstOrNull { it.ayahNumber == ayahNum }
-                        if (target != null) {
-                            onSeekTo(target.startMs)
-                        }
-                    },
-                )
             }
 
             if (!playbackState.errorMessage.isNullOrBlank()) {
@@ -602,13 +655,18 @@ private fun SpotifyLyricsPanel(
                                 isPast -> 0.48f
                                 else -> 0.70f
                             }
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = if (isActive) {
+                            val cardBg by animateColorAsState(
+                                targetValue = if (isActive) {
                                     Color(0xFF1F6B4E).copy(alpha = 0.55f)
                                 } else {
                                     Color.Transparent
                                 },
+                                animationSpec = tween(durationMillis = 220),
+                                label = "lyric_bg",
+                            )
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = cardBg,
                                 border = if (isActive) {
                                     BorderStroke(1.dp, Color(0xFFE0B861).copy(alpha = 0.55f))
                                 } else {

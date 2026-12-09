@@ -1,10 +1,14 @@
 package com.rahil.islamic.core.navigation
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -86,7 +90,19 @@ fun IslamicAppShell(
         bottomBar = {
             if (showBottomBar || playbackState.hasActiveTrack) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (playbackState.hasActiveTrack) {
+                    AnimatedVisibility(
+                        visible = playbackState.hasActiveTrack,
+                        enter = if (reduceMotion) {
+                            EnterTransition.None
+                        } else {
+                            slideInVertically(tween(240)) { it / 2 } + fadeIn(tween(220))
+                        },
+                        exit = if (reduceMotion) {
+                            ExitTransition.None
+                        } else {
+                            slideOutVertically(tween(180)) { it / 2 } + fadeOut(tween(160))
+                        },
+                    ) {
                         MiniPlayerBar(
                             playbackState = playbackState,
                             onOpenFullPlayer = { showFullPlayer = true },
@@ -123,10 +139,17 @@ fun IslamicAppShell(
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding()),
             enterTransition = {
-                if (reduceMotion) EnterTransition.None else fadeIn(animationSpec = tween(180))
+                if (reduceMotion) {
+                    EnterTransition.None
+                } else {
+                    fadeIn(animationSpec = tween(220)) + scaleIn(
+                        initialScale = 0.985f,
+                        animationSpec = tween(220),
+                    )
+                }
             },
             exitTransition = {
-                if (reduceMotion) ExitTransition.None else fadeOut(animationSpec = tween(140))
+                if (reduceMotion) ExitTransition.None else fadeOut(animationSpec = tween(150))
             },
         ) {
             composable(BottomNavDestination.HOME.route) {

@@ -511,9 +511,14 @@ fun reciterPortraitDrawableRes(reciterId: Int): Int? = when (reciterId) {
     7 -> R.drawable.reciter_afasy
     3 -> R.drawable.reciter_sudais
     10 -> R.drawable.reciter_shuraim
+    97 -> R.drawable.reciter_dosari
+    1001 -> R.drawable.reciter_muaiqly
+    1002 -> R.drawable.reciter_ghamdi
+    1003 -> R.drawable.reciter_hudhaify
     1, 2 -> R.drawable.reciter_abdulbaset
     6, 12 -> R.drawable.reciter_husary
     8, 9 -> R.drawable.reciter_minshawi
+    1005 -> R.drawable.reciter_mustafa
     else -> null
 }
 
