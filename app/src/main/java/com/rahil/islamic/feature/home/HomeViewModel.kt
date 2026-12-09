@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rahil.islamic.domain.PrayerTimeProvider
 import com.rahil.islamic.domain.model.PresetCities
+import com.rahil.islamic.domain.model.ThemeMode
 import com.rahil.islamic.domain.model.UserLocation
 import com.rahil.islamic.domain.repository.AppPreferences
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
@@ -64,6 +65,15 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.setManualCityId(cityId)
             preferencesRepository.setUseDeviceLocation(false)
+        }
+    }
+
+    /** Toggles between dark and light themes directly from the Home header action. */
+    fun toggleDarkTheme(currentlyDark: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setThemeMode(
+                if (currentlyDark) ThemeMode.LIGHT else ThemeMode.DARK,
+            )
         }
     }
 
