@@ -2,7 +2,6 @@ package com.rahil.islamic.domain.model
 
 /**
  * Reciter metadata for the audio directory.
- * Uses initials placeholders until licensed reciter photography is available.
  */
 data class ReciterInfo(
     val id: Int,

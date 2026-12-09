@@ -86,6 +86,9 @@ fun ReciterDetailScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                reciter?.let {
+                    ReciterAvatar(reciter = it, size = 44.dp)
+                }
                 Surface(
                     shape = RoundedCornerShape(50),
                     color = colors.surface,
