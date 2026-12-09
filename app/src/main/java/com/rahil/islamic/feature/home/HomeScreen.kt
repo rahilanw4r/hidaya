@@ -140,9 +140,13 @@ fun HomeScreen(
             title = stringResource(R.string.greeting_salam),
             subtitle = schedule?.let { "${it.hijriDateLabel}  •  ${it.gregorianDateLabel}" }
                 ?: "Daily prayer timetable",
-            actionIcon = IslamicIcons.Settings,
-            actionContentDescription = stringResource(R.string.nav_settings),
-            onActionClick = onOpenSettings,
+            actionIcon = if (colors.isDark) IslamicIcons.Sun else IslamicIcons.Moon,
+            actionContentDescription = if (colors.isDark) {
+                "Switch to light theme"
+            } else {
+                "Switch to dark theme"
+            },
+            onActionClick = { viewModel.toggleDarkTheme(colors.isDark) },
         )
 
         Column(
