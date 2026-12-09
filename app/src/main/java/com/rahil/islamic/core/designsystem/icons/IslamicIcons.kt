@@ -368,19 +368,6 @@ object IslamicIcons {
         }
     }
 
-    val Clock: ImageVector by lazy {
-        lineIcon("Clock") {
-            strokePath {
-                moveTo(12f, 2f)
-                arcTo(10f, 10f, 0f, true, true, 11.99f, 2f)
-                close()
-                moveTo(12f, 6f)
-                verticalLineTo(12f)
-                lineTo(16f, 14f)
-            }
-        }
-    }
-
     val Beads: ImageVector by lazy {
         lineIcon("Beads") {
             strokePath {
