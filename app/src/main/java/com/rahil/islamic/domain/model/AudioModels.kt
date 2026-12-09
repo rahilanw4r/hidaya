@@ -52,3 +52,18 @@ data class AudioPlaybackState(
 ) {
     val hasActiveTrack: Boolean get() = reciter != null && currentSurahId != null
 }
+
+/** Timestamp window (in milliseconds) for one recited ayah within a surah MP3. */
+data class AyahTimingWindow(
+    val ayahNumber: Int,
+    val startMs: Long,
+    val endMs: Long,
+)
+
+/** Lyrics/ayah display state paired with active recitation playback. */
+data class RecitationLyricsState(
+    val surahId: Int? = null,
+    val ayahs: List<AyahInfo> = emptyList(),
+    val timings: List<AyahTimingWindow> = emptyList(),
+    val isExactSynced: Boolean = false,
+)

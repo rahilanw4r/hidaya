@@ -67,6 +67,7 @@ fun IslamicAppShell(
     val showBottomBar = destinations.any { it.route == currentRoute }
     val reduceMotion = IslamicThemeTokens.reduceMotion
     val playbackState by audioPlayerViewModel.playbackState.collectAsStateWithLifecycle()
+    val lyricsState by audioPlayerViewModel.lyricsState.collectAsStateWithLifecycle()
     var showFullPlayer by remember { mutableStateOf(false) }
 
     val navigateToTab: (BottomNavDestination) -> Unit = { destination ->
@@ -91,6 +92,10 @@ fun IslamicAppShell(
                             onOpenFullPlayer = { showFullPlayer = true },
                             onTogglePlayPause = audioPlayerViewModel::togglePlayPause,
                             onSkipNext = audioPlayerViewModel::skipNext,
+                            onClose = {
+                                showFullPlayer = false
+                                audioPlayerViewModel.closePlayer()
+                            },
                             modifier = if (showBottomBar) {
                                 Modifier
                             } else {
@@ -306,7 +311,12 @@ fun IslamicAppShell(
     if (showFullPlayer && playbackState.hasActiveTrack) {
         FullAudioPlayerSheet(
             playbackState = playbackState,
+            lyricsState = lyricsState,
             onDismiss = { showFullPlayer = false },
+            onClosePlayback = {
+                audioPlayerViewModel.closePlayer()
+                showFullPlayer = false
+            },
             onTogglePlayPause = audioPlayerViewModel::togglePlayPause,
             onSeekTo = audioPlayerViewModel::seekTo,
             onSkipPrevious = audioPlayerViewModel::skipPrevious,
