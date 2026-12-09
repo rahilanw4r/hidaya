@@ -129,6 +129,21 @@ class QuranAudioController @Inject constructor(
         syncControllerState(controller)
     }
 
+    fun stopPlayback() {
+        sleepTimerJob?.cancel()
+        stopPositionTicker()
+        runCatching {
+            mediaController?.stop()
+            mediaController?.clearMediaItems()
+        }
+        activeTracks = emptyList()
+        val current = _playbackState.value
+        _playbackState.value = AudioPlaybackState(
+            playbackSpeed = current.playbackSpeed,
+            repeatMode = current.repeatMode,
+        )
+    }
+
     fun skipNext() {
         val controller = mediaController ?: return
         if (controller.hasNextMediaItem()) {
@@ -265,6 +280,7 @@ class QuranAudioController @Inject constructor(
     }
 
     private fun syncControllerState(controller: MediaController) {
+        if (activeTracks.isEmpty()) return
         val currentTrack = activeTracks.getOrNull(controller.currentMediaItemIndex)
         _playbackState.update { current ->
             current.copy(

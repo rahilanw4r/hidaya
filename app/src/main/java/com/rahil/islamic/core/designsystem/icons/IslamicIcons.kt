@@ -636,6 +636,17 @@ object IslamicIcons {
         }
     }
 
+    val Close: ImageVector by lazy {
+        lineIcon("Close") {
+            strokePath {
+                moveTo(6f, 6f)
+                lineTo(18f, 18f)
+                moveTo(18f, 6f)
+                lineTo(6f, 18f)
+            }
+        }
+    }
+
     val Grid: ImageVector by lazy {
         lineIcon("Grid") {
             strokePath {

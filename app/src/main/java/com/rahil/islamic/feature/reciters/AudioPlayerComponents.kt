@@ -1,18 +1,25 @@
 package com.rahil.islamic.feature.reciters
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -26,25 +33,45 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.ArabicTypography
 import com.rahil.islamic.core.theme.IslamicThemeTokens
+import com.rahil.islamic.domain.AudioLyricsSync
 import com.rahil.islamic.domain.model.AudioPlaybackState
+import com.rahil.islamic.domain.model.RecitationLyricsState
 import java.util.Locale
 
+private enum class FullPlayerTab {
+    PLAYER,
+    LYRICS,
+}
+
 /**
- * Compact persistent mini player shown above the navigation pill whenever audio is active.
+ * Compact persistent mini player shown above the navigation pill whenever audio is active,
+ * including a close button to stop playback and dismiss the mini bar.
  */
 @Composable
 fun MiniPlayerBar(
@@ -52,6 +79,7 @@ fun MiniPlayerBar(
     onOpenFullPlayer: () -> Unit,
     onTogglePlayPause: () -> Unit,
     onSkipNext: () -> Unit,
+    onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = IslamicThemeTokens.colors
@@ -77,13 +105,13 @@ fun MiniPlayerBar(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     modifier = Modifier.weight(1f),
                 ) {
                     ReciterAvatar(reciter = reciter, size = 40.dp)
@@ -106,7 +134,7 @@ fun MiniPlayerBar(
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onTogglePlayPause, modifier = Modifier.size(44.dp)) {
+                    IconButton(onClick = onTogglePlayPause, modifier = Modifier.size(40.dp)) {
                         if (playbackState.isBuffering) {
                             CircularProgressIndicator(
                                 color = colors.goldAccent,
@@ -130,6 +158,14 @@ fun MiniPlayerBar(
                             modifier = Modifier.size(18.dp),
                         )
                     }
+                    IconButton(onClick = onClose, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            imageVector = IslamicIcons.Close,
+                            contentDescription = "Stop and close player",
+                            tint = colors.textMuted,
+                            modifier = Modifier.size(17.dp),
+                        )
+                    }
                 }
             }
 
@@ -146,13 +182,16 @@ fun MiniPlayerBar(
 }
 
 /**
- * Full-screen bottom sheet audio player with seek bar, next/prev, speed, repeat, and sleep timer.
+ * Full-screen bottom sheet audio player with seek bar, next/prev, speed, repeat, sleep timer,
+ * stop/close action, and Spotify-style synced Ayah Lyrics mode.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun FullAudioPlayerSheet(
     playbackState: AudioPlaybackState,
+    lyricsState: RecitationLyricsState,
     onDismiss: () -> Unit,
+    onClosePlayback: () -> Unit,
     onTogglePlayPause: () -> Unit,
     onSeekTo: (Long) -> Unit,
     onSkipPrevious: () -> Unit,
@@ -163,9 +202,20 @@ fun FullAudioPlayerSheet(
 ) {
     val colors = IslamicThemeTokens.colors
     val reciter = playbackState.reciter ?: return
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var activeTab by rememberSaveable { mutableStateOf(FullPlayerTab.PLAYER) }
+
+    val activeAyahNumber = remember(lyricsState.timings, playbackState.positionMs) {
+        AudioLyricsSync.activeAyahNumber(lyricsState.timings, playbackState.positionMs)
+    }
+    val activeAyah = remember(lyricsState.ayahs, activeAyahNumber) {
+        lyricsState.ayahs.firstOrNull { it.ayahNumber == activeAyahNumber }
+            ?: lyricsState.ayahs.firstOrNull()
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        sheetState = sheetState,
         containerColor = colors.surface,
         contentColor = colors.textPrimary,
     ) {
@@ -173,33 +223,152 @@ fun FullAudioPlayerSheet(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .padding(horizontal = 24.dp)
-                .padding(bottom = 28.dp),
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            ReciterAvatar(reciter = reciter, size = 80.dp)
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+            // Top bar: [ Player | Lyrics ] mode switch + Stop & Close action
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    Text(
-                        text = playbackState.surahNameArabic,
-                        style = ArabicTypography.display,
-                        color = colors.goldAccent,
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PlayerChip(
+                        label = "Player",
+                        selected = activeTab == FullPlayerTab.PLAYER,
+                        onClick = { activeTab = FullPlayerTab.PLAYER },
+                    )
+                    PlayerChip(
+                        label = "Lyrics",
+                        selected = activeTab == FullPlayerTab.LYRICS,
+                        onClick = { activeTab = FullPlayerTab.LYRICS },
                     )
                 }
-                Text(
-                    text = "${playbackState.currentSurahId}. ${playbackState.surahNameEnglish}",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = "${reciter.name}  •  ${reciter.style}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textMuted,
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = colors.surfaceHigh,
+                    border = BorderStroke(1.dp, colors.outline),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable {
+                            onClosePlayback()
+                            onDismiss()
+                        },
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            imageVector = IslamicIcons.Close,
+                            contentDescription = "Stop playback",
+                            tint = colors.error,
+                            modifier = Modifier.size(14.dp),
+                        )
+                        Text(
+                            text = "Stop",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = colors.textPrimary,
+                        )
+                    }
+                }
+            }
+
+            if (activeTab == FullPlayerTab.PLAYER) {
+                ReciterAvatar(reciter = reciter, size = 76.dp)
+
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        Text(
+                            text = playbackState.surahNameArabic,
+                            style = ArabicTypography.display,
+                            color = colors.goldAccent,
+                        )
+                    }
+                    Text(
+                        text = "${playbackState.currentSurahId}. ${playbackState.surahNameEnglish}",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = colors.textPrimary,
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        text = "${reciter.name}  •  ${reciter.style}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textMuted,
+                    )
+                }
+
+                // Compact Spotify-style live Lyrics preview card (tap to open full synced view)
+                if (activeAyah != null) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = Color(0xFF132D21),
+                        border = BorderStroke(1.dp, colors.primaryGreen.copy(alpha = 0.55f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable { activeTab = FullPlayerTab.LYRICS },
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "LYRICS  •  AYAH ${activeAyah.ayahNumber}",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = Color(0xFFE0B861),
+                                )
+                                Text(
+                                    text = "Expand",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = Color(0xFFC5D4CC),
+                                )
+                            }
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                Text(
+                                    text = activeAyah.textUthmani,
+                                    style = ArabicTypography.title.copy(fontSize = 19.sp, lineHeight = 32.sp),
+                                    color = Color(0xFFF2F5F3),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                            if (activeAyah.translationText.isNotBlank()) {
+                                Text(
+                                    text = activeAyah.translationText,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFFC5D4CC),
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                // Full Spotify-style scrollable, tap-to-seek Lyrics pane
+                SpotifyLyricsPanel(
+                    surahTitle = "${playbackState.currentSurahId}. ${playbackState.surahNameEnglish}",
+                    lyricsState = lyricsState,
+                    activeAyahNumber = activeAyahNumber,
+                    onTapAyahSeek = { ayahNum ->
+                        val target = lyricsState.timings.firstOrNull { it.ayahNumber == ayahNum }
+                        if (target != null) {
+                            onSeekTo(target.startMs)
+                        }
+                    },
                 )
             }
 
@@ -211,6 +380,7 @@ fun FullAudioPlayerSheet(
                 )
             }
 
+            // Seek slider + duration
             Column(modifier = Modifier.fillMaxWidth()) {
                 val maxMs = playbackState.durationMs.coerceAtLeast(1L)
                 Slider(
@@ -240,6 +410,7 @@ fun FullAudioPlayerSheet(
                 }
             }
 
+            // Transport controls
             Row(
                 horizontalArrangement = Arrangement.spacedBy(24.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -249,7 +420,7 @@ fun FullAudioPlayerSheet(
                     color = colors.surfaceHigh,
                     border = BorderStroke(1.dp, colors.outline),
                 ) {
-                    IconButton(onClick = onSkipPrevious, modifier = Modifier.size(52.dp)) {
+                    IconButton(onClick = onSkipPrevious, modifier = Modifier.size(50.dp)) {
                         Icon(
                             imageVector = IslamicIcons.SkipPrevious,
                             contentDescription = "Previous surah",
@@ -263,7 +434,7 @@ fun FullAudioPlayerSheet(
                     shape = CircleShape,
                     color = colors.primaryGreen,
                 ) {
-                    IconButton(onClick = onTogglePlayPause, modifier = Modifier.size(68.dp)) {
+                    IconButton(onClick = onTogglePlayPause, modifier = Modifier.size(64.dp)) {
                         if (playbackState.isBuffering) {
                             CircularProgressIndicator(
                                 color = colors.background,
@@ -286,7 +457,7 @@ fun FullAudioPlayerSheet(
                     color = colors.surfaceHigh,
                     border = BorderStroke(1.dp, colors.outline),
                 ) {
-                    IconButton(onClick = onSkipNext, modifier = Modifier.size(52.dp)) {
+                    IconButton(onClick = onSkipNext, modifier = Modifier.size(50.dp)) {
                         Icon(
                             imageVector = IslamicIcons.SkipNext,
                             contentDescription = "Next surah",
@@ -297,42 +468,194 @@ fun FullAudioPlayerSheet(
                 }
             }
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PlayerChip(
-                    label = "${playbackState.playbackSpeed}x",
-                    selected = playbackState.playbackSpeed != 1.0f,
-                    onClick = onCycleSpeed,
-                )
-                PlayerChip(
-                    label = playbackState.repeatMode.label,
-                    selected = playbackState.repeatMode.name != "OFF",
-                    onClick = onCycleRepeat,
-                )
-                val sleepMinutes = playbackState.sleepTimerRemainingSeconds
-                PlayerChip(
-                    label = if (sleepMinutes != null) {
-                        "Sleep ${sleepMinutes / 60}m ${sleepMinutes % 60}s"
-                    } else {
-                        "Sleep off"
-                    },
-                    selected = sleepMinutes != null,
-                    onClick = {
-                        val next = when {
-                            sleepMinutes == null -> 15
-                            sleepMinutes > 45 * 60 -> null
-                            sleepMinutes > 30 * 60 -> 60
-                            sleepMinutes > 15 * 60 -> 45
-                            else -> 30
-                        }
-                        onSelectSleepTimer(next)
-                    },
-                )
+            if (activeTab == FullPlayerTab.PLAYER) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PlayerChip(
+                        label = "${playbackState.playbackSpeed}x",
+                        selected = playbackState.playbackSpeed != 1.0f,
+                        onClick = onCycleSpeed,
+                    )
+                    PlayerChip(
+                        label = playbackState.repeatMode.label,
+                        selected = playbackState.repeatMode.name != "OFF",
+                        onClick = onCycleRepeat,
+                    )
+                    val sleepMinutes = playbackState.sleepTimerRemainingSeconds
+                    PlayerChip(
+                        label = if (sleepMinutes != null) {
+                            "Sleep ${sleepMinutes / 60}m ${sleepMinutes % 60}s"
+                        } else {
+                            "Sleep off"
+                        },
+                        selected = sleepMinutes != null,
+                        onClick = {
+                            val next = when {
+                                sleepMinutes == null -> 15
+                                sleepMinutes > 45 * 60 -> null
+                                sleepMinutes > 30 * 60 -> 60
+                                sleepMinutes > 15 * 60 -> 45
+                                else -> 30
+                            }
+                            onSelectSleepTimer(next)
+                        },
+                    )
+                }
             }
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.height(4.dp))
+@Composable
+private fun SpotifyLyricsPanel(
+    surahTitle: String,
+    lyricsState: RecitationLyricsState,
+    activeAyahNumber: Int?,
+    onTapAyahSeek: (Int) -> Unit,
+) {
+    val listState = rememberLazyListState()
+    val activeIndex = remember(lyricsState.ayahs, activeAyahNumber) {
+        lyricsState.ayahs.indexOfFirst { it.ayahNumber == activeAyahNumber }.takeIf { it >= 0 } ?: 0
+    }
+
+    LaunchedEffect(activeIndex, lyricsState.ayahs.size) {
+        if (lyricsState.ayahs.isNotEmpty()) {
+            listState.animateScrollToItem((activeIndex - 1).coerceAtLeast(0))
+        }
+    }
+
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = Color(0xFF0F241A),
+        border = BorderStroke(1.dp, Color(0xFF2E9E6B).copy(alpha = 0.45f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(340.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0xFF14513A),
+                            Color(0xFF0F241A),
+                            Color(0xFF0C1A13),
+                        ),
+                    ),
+                ),
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 18.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = surahTitle,
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = Color(0xFFF2F5F3),
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = Color(0xFF0F1411).copy(alpha = 0.45f),
+                    ) {
+                        Text(
+                            text = if (lyricsState.isExactSynced) "Synced Ayahs" else "Estimated Sync",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color(0xFFE0B861),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
+                }
+
+                if (lyricsState.ayahs.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator(color = Color(0xFFE0B861))
+                    }
+                } else {
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                    ) {
+                        itemsIndexed(
+                            items = lyricsState.ayahs,
+                            key = { _, ayah -> ayah.ayahKey },
+                        ) { idx, ayah ->
+                            val isActive = ayah.ayahNumber == activeAyahNumber
+                            val isPast = idx < activeIndex
+                            val rowAlpha = when {
+                                isActive -> 1f
+                                isPast -> 0.48f
+                                else -> 0.70f
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (isActive) {
+                                    Color(0xFF1F6B4E).copy(alpha = 0.55f)
+                                } else {
+                                    Color.Transparent
+                                },
+                                border = if (isActive) {
+                                    BorderStroke(1.dp, Color(0xFFE0B861).copy(alpha = 0.55f))
+                                } else {
+                                    null
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .clickable { onTapAyahSeek(ayah.ayahNumber) }
+                                    .alpha(rowAlpha),
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Text(
+                                        text = "Ayah ${ayah.ayahNumber}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (isActive) Color(0xFFE0B861) else Color(0xFF9AA6A0),
+                                    )
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                        Text(
+                                            text = ayah.textUthmani,
+                                            style = ArabicTypography.title.copy(
+                                                fontSize = if (isActive) 22.sp else 19.sp,
+                                                lineHeight = if (isActive) 38.sp else 32.sp,
+                                            ),
+                                            color = if (isActive) Color(0xFFFFFFFF) else Color(0xFFD6DFD9),
+                                            textAlign = TextAlign.Right,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        )
+                                    }
+                                    if (ayah.translationText.isNotBlank()) {
+                                        Text(
+                                            text = ayah.translationText,
+                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                fontWeight = if (isActive) FontWeight.Medium else FontWeight.Normal,
+                                            ),
+                                            color = if (isActive) Color(0xFFEAEFE9) else Color(0xFFB5C2BB),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -349,6 +672,7 @@ private fun PlayerChip(
         color = if (selected) colors.deepGreen else colors.surfaceHigh,
         border = BorderStroke(1.dp, if (selected) colors.primaryGreen else colors.outline),
         modifier = Modifier
+            .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(50))
             .clickable(onClick = onClick),
     ) {
