@@ -661,6 +661,176 @@ object IslamicIcons {
         }
     }
 
+    val Globe: ImageVector by lazy {
+        lineIcon("Globe") {
+            strokePath {
+                moveTo(12f, 2f)
+                arcTo(10f, 10f, 0f, true, true, 11.99f, 2f)
+                close()
+                moveTo(2f, 12f)
+                horizontalLineTo(22f)
+                moveTo(12f, 2f)
+                curveTo(14.7f, 5f, 15.8f, 8.4f, 15.8f, 12f)
+                curveTo(15.8f, 15.6f, 14.7f, 19f, 12f, 22f)
+                curveTo(9.3f, 19f, 8.2f, 15.6f, 8.2f, 12f)
+                curveTo(8.2f, 8.4f, 9.3f, 5f, 12f, 2f)
+            }
+        }
+    }
+
+    val ShieldCheck: ImageVector by lazy {
+        lineIcon("ShieldCheck") {
+            strokePath {
+                moveTo(12f, 3f)
+                lineTo(19f, 6f)
+                verticalLineTo(11.5f)
+                curveTo(19f, 16.2f, 15.9f, 19.7f, 12f, 21f)
+                curveTo(8.1f, 19.7f, 5f, 16.2f, 5f, 11.5f)
+                verticalLineTo(6f)
+                close()
+                moveTo(9f, 12f)
+                lineTo(11f, 14f)
+                lineTo(15.5f, 9.5f)
+            }
+        }
+    }
+
+    val FileText: ImageVector by lazy {
+        lineIcon("FileText") {
+            strokePath {
+                moveTo(14f, 2f)
+                horizontalLineTo(6f)
+                arcTo(2f, 2f, 0f, false, false, 4f, 4f)
+                verticalLineTo(20f)
+                arcTo(2f, 2f, 0f, false, false, 6f, 22f)
+                horizontalLineTo(18f)
+                arcTo(2f, 2f, 0f, false, false, 20f, 20f)
+                verticalLineTo(8f)
+                close()
+                moveTo(14f, 2f)
+                verticalLineTo(8f)
+                horizontalLineTo(20f)
+                moveTo(8f, 13f)
+                horizontalLineTo(16f)
+                moveTo(8f, 17f)
+                horizontalLineTo(14f)
+            }
+        }
+    }
+
+    val Info: ImageVector by lazy {
+        lineIcon("Info") {
+            strokePath {
+                moveTo(12f, 2f)
+                arcTo(10f, 10f, 0f, true, true, 11.99f, 2f)
+                close()
+                moveTo(12f, 16f)
+                verticalLineTo(12f)
+                moveTo(12f, 8f)
+                horizontalLineTo(12.01f)
+            }
+        }
+    }
+
+    val Mail: ImageVector by lazy {
+        lineIcon("Mail") {
+            strokePath {
+                moveTo(4f, 4f)
+                horizontalLineTo(20f)
+                arcTo(2f, 2f, 0f, false, true, 22f, 6f)
+                verticalLineTo(18f)
+                arcTo(2f, 2f, 0f, false, true, 20f, 20f)
+                horizontalLineTo(4f)
+                arcTo(2f, 2f, 0f, false, true, 2f, 18f)
+                verticalLineTo(6f)
+                arcTo(2f, 2f, 0f, false, true, 4f, 4f)
+                close()
+                moveTo(22f, 6f)
+                lineTo(12f, 13f)
+                lineTo(2f, 6f)
+            }
+        }
+    }
+
+    val Lightbulb: ImageVector by lazy {
+        lineIcon("Lightbulb") {
+            strokePath {
+                moveTo(9f, 18f)
+                horizontalLineTo(15f)
+                moveTo(10f, 21f)
+                horizontalLineTo(14f)
+                moveTo(15f, 14.5f)
+                curveTo(16.8f, 13.3f, 18f, 11.3f, 18f, 9f)
+                arcTo(6f, 6f, 0f, true, false, 6f, 9f)
+                curveTo(6f, 11.3f, 7.2f, 13.3f, 9f, 14.5f)
+                verticalLineTo(16f)
+                horizontalLineTo(15f)
+                close()
+            }
+        }
+    }
+
+    val Sliders: ImageVector by lazy {
+        lineIcon("Sliders") {
+            strokePath {
+                moveTo(4f, 6f)
+                horizontalLineTo(20f)
+                moveTo(4f, 12f)
+                horizontalLineTo(20f)
+                moveTo(4f, 18f)
+                horizontalLineTo(20f)
+                moveTo(9f, 4f)
+                verticalLineTo(8f)
+                moveTo(15f, 10f)
+                verticalLineTo(14f)
+                moveTo(10f, 16f)
+                verticalLineTo(20f)
+            }
+        }
+    }
+
+    val Bug: ImageVector by lazy {
+        lineIcon("Bug") {
+            strokePath {
+                moveTo(9f, 7f)
+                lineTo(15f, 7f)
+                arcTo(4f, 4f, 0f, false, true, 16f, 11f)
+                verticalLineTo(15f)
+                arcTo(4f, 4f, 0f, false, true, 8f, 15f)
+                verticalLineTo(11f)
+                arcTo(4f, 4f, 0f, false, true, 9f, 7f)
+                close()
+                moveTo(10f, 4f)
+                lineTo(11f, 7f)
+                moveTo(14f, 4f)
+                lineTo(13f, 7f)
+                moveTo(4f, 11f)
+                horizontalLineTo(8f)
+                moveTo(16f, 11f)
+                horizontalLineTo(20f)
+                moveTo(5f, 16f)
+                lineTo(8f, 14f)
+                moveTo(19f, 16f)
+                lineTo(16f, 14f)
+                moveTo(12f, 11f)
+                verticalLineTo(19f)
+            }
+        }
+    }
+
+    val UnfoldMore: ImageVector by lazy {
+        lineIcon("UnfoldMore") {
+            strokePath {
+                moveTo(8f, 9f)
+                lineTo(12f, 5f)
+                lineTo(16f, 9f)
+                moveTo(8f, 15f)
+                lineTo(12f, 19f)
+                lineTo(16f, 15f)
+            }
+        }
+    }
+
     private fun lineIcon(
         name: String,
         content: ImageVector.Builder.() -> Unit,

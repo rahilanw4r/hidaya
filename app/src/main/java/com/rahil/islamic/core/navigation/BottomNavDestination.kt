@@ -23,6 +23,7 @@ enum class BottomNavDestination(
 
 /** Secondary navigation routes outside the primary bottom navigation bar. */
 object AppRoutes {
+    const val PRIVACY_POLICY = "settings/privacy"
     const val TASBIH = "tasbih"
     const val TOOLS_HUB = "tools"
     const val ADHKAR = "tools/adhkar"

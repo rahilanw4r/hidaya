@@ -2,7 +2,8 @@
 
 **Effective date:** December 9, 2026  
 **Package ID:** `com.rahil.islamic`  
-**Contact / Source repository:** https://github.com/rahilanw4r/islamic
+**Contact / Support email:** `bootsreencircle@gmail.com`  
+**Source repository:** https://github.com/rahilanw4r/islamic
 
 ## 1. Zero Tracking & Zero Accounts
 Hidaya does not require user accounts and collects **no** analytics, telemetry, behavioral profiling, advertising identifiers, or third-party crash SDK beacons.
