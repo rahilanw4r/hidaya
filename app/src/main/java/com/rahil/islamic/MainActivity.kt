@@ -23,7 +23,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rahil.islamic.core.designsystem.components.HidayaSplashOverlay
@@ -96,11 +98,23 @@ class MainActivity : ComponentActivity() {
             }
 
             var showSplash by rememberSaveable { mutableStateOf(true) }
+            val currentDensity = LocalDensity.current
+            val effectiveDensity = remember(currentDensity, prefs.elderFriendlyMode) {
+                if (prefs.elderFriendlyMode) {
+                    Density(
+                        density = currentDensity.density,
+                        fontScale = maxOf(currentDensity.fontScale, 1.18f),
+                    )
+                } else {
+                    currentDensity
+                }
+            }
 
             CompositionLocalProvider(
                 LocalContext provides localizedContext,
                 LocalConfiguration provides localizedConfig,
                 LocalLayoutDirection provides layoutDirection,
+                LocalDensity provides effectiveDensity,
                 LocalActivityResultRegistryOwner provides activity,
                 LocalOnBackPressedDispatcherOwner provides activity,
             ) {

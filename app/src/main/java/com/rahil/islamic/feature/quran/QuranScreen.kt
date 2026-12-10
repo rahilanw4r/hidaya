@@ -635,7 +635,10 @@ private fun JuzListItemCard(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 RubElHizbBadge(label = juz.juzNumber.toString())
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(
+                    modifier = Modifier.weight(1f, fill = false),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
                     Text(
                         text = "Juz ${juz.juzNumber}",
                         style = MaterialTheme.typography.titleMedium,
@@ -645,6 +648,8 @@ private fun JuzListItemCard(
                         text = "Starts at ${juz.startSurahName} ${juz.startSurahId}:${juz.startAyahNumber}  •  ${juz.ayahCount} ayahs",
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.textMuted,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }

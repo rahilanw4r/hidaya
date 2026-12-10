@@ -47,7 +47,23 @@ interface HadithDao {
         insertHadiths(nawawiHadiths)
     }
 
-    @Query("SELECT * FROM hadith_collections ORDER BY is_bundled ASC, name ASC")
+    @Query(
+        """
+        SELECT * FROM hadith_collections
+        ORDER BY is_bundled DESC,
+                 CASE id
+                     WHEN 'nawawi' THEN 1
+                     WHEN 'bukhari' THEN 2
+                     WHEN 'muslim' THEN 3
+                     WHEN 'abudawud' THEN 4
+                     WHEN 'tirmidhi' THEN 5
+                     WHEN 'nasai' THEN 6
+                     WHEN 'ibnmajah' THEN 7
+                     ELSE 99
+                 END ASC,
+                 name ASC
+        """,
+    )
     fun observeCollections(): Flow<List<HadithCollectionEntity>>
 
     @Query("SELECT * FROM hadith_collections WHERE id = :collectionId LIMIT 1")

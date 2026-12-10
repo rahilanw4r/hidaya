@@ -272,6 +272,27 @@ interface QuranDao {
         LEFT JOIN ayah_tajweed t ON a.ayah_key = t.ayah_key
         LEFT JOIN translation_packs tp ON tp.is_enabled = 1 AND tp.is_downloaded = 1 AND tp.is_bundled = 0
         LEFT JOIN ayah_translations tr ON tr.pack_id = tp.id AND tr.ayah_key = a.ayah_key
+        ORDER BY a.surah_id ASC, a.ayah_number ASC
+        """,
+    )
+    fun observeAllAyahs(): Flow<List<AyahWithBookmarkRow>>
+
+    @Query(
+        """
+        SELECT a.ayah_key,
+               a.surah_id,
+               a.ayah_number,
+               a.juz_number,
+               a.page_number,
+               a.text_uthmani,
+               t.text_uthmani_tajweed AS text_tajweed,
+               COALESCE(tr.text, a.translation_en) AS translation_text,
+               CASE WHEN b.ayah_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked
+        FROM ayahs a
+        LEFT JOIN bookmarks b ON a.ayah_key = b.ayah_key
+        LEFT JOIN ayah_tajweed t ON a.ayah_key = t.ayah_key
+        LEFT JOIN translation_packs tp ON tp.is_enabled = 1 AND tp.is_downloaded = 1 AND tp.is_bundled = 0
+        LEFT JOIN ayah_translations tr ON tr.pack_id = tp.id AND tr.ayah_key = a.ayah_key
         WHERE a.surah_id = :surahId
         ORDER BY a.ayah_number ASC
         """,
