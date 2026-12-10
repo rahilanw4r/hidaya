@@ -69,6 +69,7 @@ class DataStoreAppPreferencesRepository @Inject constructor(
                 AdhanAlertMode.entries.firstOrNull { it.name == name }
             } ?: AdhanAlertMode.SOUND,
             use24HourClock = prefs[KEY_USE_24H_CLOCK] ?: false,
+            elderFriendlyMode = prefs[KEY_ELDER_FRIENDLY_MODE] ?: false,
             quranArabicFontSizeSp = (prefs[KEY_QURAN_FONT_SIZE] ?: 28).coerceIn(20, 42),
             showQuranTranslationByDefault = prefs[KEY_QURAN_SHOW_TRANSLATION] ?: true,
             useDeviceLocation = prefs[KEY_USE_DEVICE_LOCATION] ?: true,
@@ -122,6 +123,10 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         context.appPreferencesStore.edit { it[KEY_USE_24H_CLOCK] = enabled }
     }
 
+    override suspend fun setElderFriendlyMode(enabled: Boolean) {
+        context.appPreferencesStore.edit { it[KEY_ELDER_FRIENDLY_MODE] = enabled }
+    }
+
     override suspend fun setQuranArabicFontSizeSp(sizeSp: Int) {
         context.appPreferencesStore.edit { it[KEY_QURAN_FONT_SIZE] = sizeSp.coerceIn(20, 42) }
     }
@@ -169,6 +174,7 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         val KEY_ADJ_ISHA = intPreferencesKey("adj_isha")
         val KEY_ADHAN_ALERT_MODE = stringPreferencesKey("adhan_alert_mode")
         val KEY_USE_24H_CLOCK = booleanPreferencesKey("use_24h_clock")
+        val KEY_ELDER_FRIENDLY_MODE = booleanPreferencesKey("elder_friendly_mode")
         val KEY_QURAN_FONT_SIZE = intPreferencesKey("quran_arabic_font_size")
         val KEY_QURAN_SHOW_TRANSLATION = booleanPreferencesKey("quran_show_translation_default")
         val KEY_USE_DEVICE_LOCATION = booleanPreferencesKey("use_device_location")

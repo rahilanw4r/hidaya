@@ -9,10 +9,13 @@ import com.rahil.islamic.data.quran.QiraatRepository
 import com.rahil.islamic.data.quran.QuranAssetImporter
 import com.rahil.islamic.data.quran.QuranRiwayah
 import com.rahil.islamic.domain.AudioLyricsSync
+import com.rahil.islamic.domain.model.AudioPlaybackState
 import com.rahil.islamic.domain.model.AyahInfo
 import com.rahil.islamic.domain.model.MushafLine
+import com.rahil.islamic.domain.model.OfflineContentPack
 import com.rahil.islamic.domain.model.ReciterInfo
 import com.rahil.islamic.domain.model.SurahInfo
+import com.rahil.islamic.domain.model.TranslationPack
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
 import com.rahil.islamic.domain.repository.QuranRepository
 import com.rahil.islamic.domain.repository.RecitersRepository
@@ -28,7 +31,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -47,8 +49,11 @@ data class QuranReaderUiState(
     val subtitle: String = "",
     val mode: QuranReaderMode = QuranReaderMode.AYAH,
     val surah: SurahInfo? = null,
+    val surahMap: Map<Int, SurahInfo> = emptyMap(),
+    val activeSurahId: Int = 1,
     val juzNumber: Int? = null,
-    val initialAyahNumber: Int? = null,
+    val initialTargetSurahId: Int = 1,
+    val initialTargetAyahNumber: Int = 1,
     val currentMushafPage: Int = 1,
     val ayahs: List<AyahInfo> = emptyList(),
     val mushafPageAyahs: List<AyahInfo> = emptyList(),
@@ -58,12 +63,14 @@ data class QuranReaderUiState(
     val showTajweedColors: Boolean = false,
     val activeTranslationLanguage: String = "English",
     val arabicFontSizeSp: Int = 28,
+    val elderFriendlyMode: Boolean = false,
     val selectedRiwayah: QuranRiwayah = QuranRiwayah.HAFS,
     val isLoadingRiwayah: Boolean = false,
     val riwayahError: String? = null,
     val selectedReciter: ReciterInfo = ReciterCatalog.ENTRIES.first().info,
     val allReciters: List<ReciterInfo> = emptyList(),
     val isRecitingCurrentSurah: Boolean = false,
+    val activePlaybackSurahId: Int? = null,
     val isAudioPlaying: Boolean = false,
     val activeRecitedAyahNumber: Int? = null,
 )
@@ -75,7 +82,7 @@ private data class RiwayahAudioOverlay(
     val riwayahError: String?,
     val selectedReciterId: Int,
     val reciters: List<ReciterInfo>,
-    val activeSurahId: Int?,
+    val activePlaybackSurahId: Int?,
     val playbackReciterId: Int?,
     val isAudioPlaying: Boolean,
     val positionMs: Long,
@@ -83,7 +90,8 @@ private data class RiwayahAudioOverlay(
 )
 
 /**
- * ViewModel backing both Ayah-mode and 604-page Mushaf-mode reading.
+ * Continuous 114-Surah Quran reader ViewModel supporting Ayah-by-Ayah, Book, and 604-page Mushaf modes,
+ * Qira'at editions, and live recitation playback.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -96,17 +104,19 @@ class QuranReaderViewModel @Inject constructor(
     private val audioController: QuranAudioController,
 ) : ViewModel() {
 
-    private val surahId: Int? = savedStateHandle.get<Int>("surahId")?.takeIf { it > 0 }
-    private val initialAyah: Int? = savedStateHandle.get<Int>("ayahNumber")?.takeIf { it > 0 }
-    private val juzNumber: Int? = savedStateHandle.get<Int>("juzNumber")?.takeIf { it > 0 }
+    private val initialSurahArg: Int? = savedStateHandle.get<Int>("surahId")?.takeIf { it > 0 }
+    private val initialAyahArg: Int? = savedStateHandle.get<Int>("ayahNumber")?.takeIf { it > 0 }
+    private val juzNumberArg: Int? = savedStateHandle.get<Int>("juzNumber")?.takeIf { it > 0 }
     private val initialPageArg: Int? = savedStateHandle.get<Int>("pageNumber")?.takeIf { it in 1..604 }
 
     private val readerMode = MutableStateFlow(
         if (initialPageArg != null) QuranReaderMode.MUSHAF else QuranReaderMode.AYAH,
     )
     private val currentMushafPage = MutableStateFlow(initialPageArg ?: 1)
+    private val activeSurahId = MutableStateFlow(initialSurahArg ?: 1)
     private val showTranslation = MutableStateFlow(true)
     private val arabicFontSizeSp = MutableStateFlow(28)
+    private val elderFriendlyMode = MutableStateFlow(false)
     private val selectedRiwayah = MutableStateFlow(QuranRiwayah.HAFS)
     private val riwayahOverrides = MutableStateFlow<Map<Int, Map<Int, String>>>(emptyMap())
     private val isLoadingRiwayah = MutableStateFlow(false)
@@ -114,26 +124,6 @@ class QuranReaderViewModel @Inject constructor(
     private val selectedReciterId = MutableStateFlow(
         audioController.playbackState.value.reciter?.id ?: ReciterCatalog.ENTRIES.first().info.id,
     )
-
-    init {
-        viewModelScope.launch {
-            val prefs = appPreferencesRepository.preferences.first()
-            showTranslation.value = prefs.showQuranTranslationByDefault
-            arabicFontSizeSp.value = prefs.quranArabicFontSizeSp
-        }
-    }
-
-    private val surahFlow = if (surahId != null) {
-        quranRepository.observeSurah(surahId)
-    } else {
-        flowOf(null)
-    }
-
-    private val ayahsFlow = when {
-        surahId != null -> quranRepository.observeAyahsForSurah(surahId)
-        juzNumber != null -> quranRepository.observeAyahsForJuz(juzNumber)
-        else -> flowOf(emptyList())
-    }
 
     private val mushafAyahsFlow = currentMushafPage.flatMapLatest { page ->
         quranRepository.observeAyahsForPage(page)
@@ -152,7 +142,7 @@ class QuranReaderViewModel @Inject constructor(
         recitersRepository.observeReciters(),
         audioController.playbackState,
     ) { vals ->
-        val playback = vals[6] as com.rahil.islamic.domain.model.AudioPlaybackState
+        val playback = vals[6] as AudioPlaybackState
         @Suppress("UNCHECKED_CAST")
         RiwayahAudioOverlay(
             riwayah = vals[0] as QuranRiwayah,
@@ -161,7 +151,7 @@ class QuranReaderViewModel @Inject constructor(
             riwayahError = vals[3] as String?,
             selectedReciterId = vals[4] as Int,
             reciters = vals[5] as List<ReciterInfo>,
-            activeSurahId = playback.currentSurahId,
+            activePlaybackSurahId = playback.currentSurahId,
             playbackReciterId = playback.reciter?.id,
             isAudioPlaying = playback.isPlaying,
             positionMs = playback.positionMs,
@@ -169,38 +159,51 @@ class QuranReaderViewModel @Inject constructor(
         )
     }
 
-    /** Observable state for [QuranReaderScreen]. */
-    val uiState: StateFlow<QuranReaderUiState> = combine(
-        surahFlow,
-        ayahsFlow,
+    private val readerMetaFlow = combine(
+        quranRepository.observeSurahs(),
         readerMode,
         currentMushafPage,
-        mushafAyahsFlow,
-        mushafLinesFlow,
+        activeSurahId,
         showTranslation,
         arabicFontSizeSp,
+        elderFriendlyMode,
         quranRepository.observeOfflineContentPacks(),
         quranRepository.observeTranslationPacks(),
-        overlayFlow,
-    ) { values ->
+    ) { vals ->
         @Suppress("UNCHECKED_CAST")
-        val surah = values[0] as SurahInfo?
+        val surahs = vals[0] as List<SurahInfo>
+        val mode = vals[1] as QuranReaderMode
+        val page = vals[2] as Int
+        val currentSurahId = vals[3] as Int
+        val translationVisible = vals[4] as Boolean
+        val fontSize = vals[5] as Int
+        val elder = vals[6] as Boolean
         @Suppress("UNCHECKED_CAST")
-        val rawAyahs = values[1] as List<AyahInfo>
-        val mode = values[2] as QuranReaderMode
-        val page = values[3] as Int
+        val studyPacks = vals[7] as List<OfflineContentPack>
         @Suppress("UNCHECKED_CAST")
-        val rawPageAyahs = values[4] as List<AyahInfo>
-        @Suppress("UNCHECKED_CAST")
-        val pageLines = values[5] as List<MushafLine>
-        val translationVisible = values[6] as Boolean
-        val fontSize = values[7] as Int
-        @Suppress("UNCHECKED_CAST")
-        val studyPacks = values[8] as List<com.rahil.islamic.domain.model.OfflineContentPack>
-        @Suppress("UNCHECKED_CAST")
-        val translations = values[9] as List<com.rahil.islamic.domain.model.TranslationPack>
-        val overlay = values[10] as RiwayahAudioOverlay
+        val translations = vals[8] as List<TranslationPack>
 
+        ReaderMetaSnapshot(
+            surahMap = surahs.associateBy { it.id },
+            mode = mode,
+            page = page,
+            activeSurahId = currentSurahId,
+            showTranslation = translationVisible,
+            fontSizeSp = fontSize,
+            elderFriendly = elder,
+            studyPacks = studyPacks,
+            translations = translations,
+        )
+    }
+
+    /** Observable continuous state for [QuranReaderScreen]. */
+    val uiState: StateFlow<QuranReaderUiState> = combine(
+        quranRepository.observeAllAyahs(),
+        mushafAyahsFlow,
+        mushafLinesFlow,
+        readerMetaFlow,
+        overlayFlow,
+    ) { rawAyahs, rawPageAyahs, pageLines, meta, overlay ->
         val applyOverride = overlay.riwayah != QuranRiwayah.HAFS && overlay.overridesBySurah.isNotEmpty()
         val ayahs = if (applyOverride) {
             rawAyahs.map { ayah ->
@@ -219,15 +222,19 @@ class QuranReaderViewModel @Inject constructor(
             rawPageAyahs
         }
 
-        val tajweedPack = studyPacks.firstOrNull { it.id == QuranAssetImporter.PACK_TAJWEED }
-        val activeTranslation = translations.firstOrNull { it.isEnabled }?.language ?: "English"
+        val (targetSurahId, targetAyahNumber) = resolveInitialTarget(ayahs)
+        val activeSurah = meta.surahMap[meta.activeSurahId]
+            ?: meta.surahMap[targetSurahId]
+            ?: meta.surahMap[1]
 
-        val targetSurahId = surahId ?: ayahs.firstOrNull()?.surahId
-        val isRecitingCurrent = targetSurahId != null &&
-            overlay.activeSurahId == targetSurahId &&
-            overlay.playbackReciterId != null
-        val activeRecitedAyah = if (isRecitingCurrent && overlay.durationMs > 0L) {
-            val surahAyahs = ayahs.filter { it.surahId == targetSurahId }
+        val tajweedPack = meta.studyPacks.firstOrNull { it.id == QuranAssetImporter.PACK_TAJWEED }
+        val activeTranslation = meta.translations.firstOrNull { it.isEnabled }?.language ?: "English"
+
+        val currentSurahForRecite = activeSurah?.id ?: targetSurahId
+        val isRecitingActive = overlay.activePlaybackSurahId != null && overlay.playbackReciterId != null
+        val activeRecitedAyah = if (isRecitingActive && overlay.durationMs > 0L) {
+            val playingSurahId = overlay.activePlaybackSurahId!!
+            val surahAyahs = ayahs.filter { it.surahId == playingSurahId }
             val timings = AudioLyricsSync.estimateTimings(surahAyahs, overlay.durationMs)
             AudioLyricsSync.activeAyahNumber(timings, overlay.positionMs)
         } else {
@@ -237,48 +244,61 @@ class QuranReaderViewModel @Inject constructor(
             ?: ReciterCatalog.byId(overlay.selectedReciterId)?.info
             ?: ReciterCatalog.ENTRIES.first().info
 
-        val title = when {
-            mode == QuranReaderMode.MUSHAF -> "Mushaf  •  Page $page"
-            surah != null -> surah.nameEnglish
-            juzNumber != null -> "Juz $juzNumber"
-            else -> "Quran"
+        val title = when (meta.mode) {
+            QuranReaderMode.MUSHAF -> "Mushaf  •  Page ${meta.page}"
+            else -> activeSurah?.nameEnglish ?: "Al-Fatihah"
         }
-        val subtitle = when {
-            mode == QuranReaderMode.MUSHAF -> {
-                val juz = pageAyahs.firstOrNull()?.juzNumber
-                val qLabel = overlay.riwayah.label
-                if (juz != null) "Juz $juz  •  $qLabel" else qLabel
+        val subtitle = when (meta.mode) {
+            QuranReaderMode.MUSHAF -> {
+                val firstAyah = pageAyahs.firstOrNull()
+                val pageSurah = firstAyah?.let { meta.surahMap[it.surahId]?.nameEnglish }
+                val juz = firstAyah?.juzNumber
+                listOfNotNull(
+                    pageSurah,
+                    juz?.let { "Juz $it" },
+                    overlay.riwayah.label,
+                ).joinToString("  •  ")
             }
-            surah != null -> "${overlay.riwayah.label}  •  ${surah.ayahCount} ayahs  •  Pages ${surah.startPage}-${surah.endPage}"
-            juzNumber != null -> "${overlay.riwayah.label}  •  ${ayahs.size} ayahs"
-            else -> ""
+            else -> {
+                val surahInfo = activeSurah
+                if (surahInfo != null) {
+                    "${overlay.riwayah.label}  •  ${surahInfo.ayahCount} ayahs  •  Pages ${surahInfo.startPage}-${surahInfo.endPage}"
+                } else {
+                    overlay.riwayah.label
+                }
+            }
         }
 
         QuranReaderUiState(
             title = title,
             subtitle = subtitle,
-            mode = mode,
-            surah = surah,
-            juzNumber = juzNumber,
-            initialAyahNumber = initialAyah,
-            currentMushafPage = page,
+            mode = meta.mode,
+            surah = activeSurah,
+            surahMap = meta.surahMap,
+            activeSurahId = currentSurahForRecite,
+            juzNumber = juzNumberArg,
+            initialTargetSurahId = targetSurahId,
+            initialTargetAyahNumber = targetAyahNumber,
+            currentMushafPage = meta.page,
             ayahs = ayahs,
             mushafPageAyahs = pageAyahs,
             mushafPageLines = pageLines,
-            showTranslation = translationVisible,
+            showTranslation = meta.showTranslation,
             isTajweedDownloaded = tajweedPack?.isDownloaded == true,
             showTajweedColors = overlay.riwayah == QuranRiwayah.HAFS &&
                 tajweedPack?.isDownloaded == true &&
                 tajweedPack.isEnabled,
             activeTranslationLanguage = activeTranslation,
-            arabicFontSizeSp = fontSize,
+            arabicFontSizeSp = meta.fontSizeSp,
+            elderFriendlyMode = meta.elderFriendly,
             selectedRiwayah = overlay.riwayah,
             isLoadingRiwayah = overlay.isLoadingRiwayah,
             riwayahError = overlay.riwayahError,
             selectedReciter = activeReciter,
             allReciters = overlay.reciters,
-            isRecitingCurrentSurah = isRecitingCurrent,
-            isAudioPlaying = overlay.isAudioPlaying && isRecitingCurrent,
+            isRecitingCurrentSurah = isRecitingActive && overlay.activePlaybackSurahId == currentSurahForRecite,
+            activePlaybackSurahId = overlay.activePlaybackSurahId,
+            isAudioPlaying = overlay.isAudioPlaying,
             activeRecitedAyahNumber = activeRecitedAyah,
         )
     }.stateIn(
@@ -289,35 +309,66 @@ class QuranReaderViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
+            val prefs = appPreferencesRepository.preferences.first()
+            showTranslation.value = prefs.showQuranTranslationByDefault
+            elderFriendlyMode.value = prefs.elderFriendlyMode
+            arabicFontSizeSp.value = if (prefs.elderFriendlyMode) {
+                prefs.quranArabicFontSizeSp.coerceAtLeast(34)
+            } else {
+                prefs.quranArabicFontSizeSp
+            }
             quranRepository.ensureInitialized()
-            if (initialPageArg == null && surahId != null) {
-                val targetPage = if (initialAyah != null) {
-                    quranRepository.findAyahReference(surahId, initialAyah)?.pageNumber
-                } else {
-                    null
-                }
-                if (targetPage != null) {
-                    currentMushafPage.value = targetPage
-                } else {
-                    quranRepository.observeSurah(surahId).collect { surah ->
-                        if (surah != null && currentMushafPage.value == 1 && surah.startPage > 1) {
-                            currentMushafPage.value = surah.startPage
+
+            if (initialPageArg == null) {
+                when {
+                    initialSurahArg != null -> {
+                        activeSurahId.value = initialSurahArg
+                        val ref = quranRepository.findAyahReference(initialSurahArg, initialAyahArg ?: 1)
+                        val startPage = ref?.pageNumber ?: quranRepository.observeSurah(initialSurahArg).first()?.startPage ?: 1
+                        currentMushafPage.value = startPage.coerceIn(1, 604)
+                    }
+                    juzNumberArg != null -> {
+                        val firstInJuz = quranRepository.observeAyahsForJuz(juzNumberArg).first().firstOrNull()
+                        if (firstInJuz != null) {
+                            activeSurahId.value = firstInJuz.surahId
+                            currentMushafPage.value = firstInJuz.pageNumber.coerceIn(1, 604)
                         }
-                        return@collect
                     }
                 }
             }
         }
     }
 
+    private fun resolveInitialTarget(ayahs: List<AyahInfo>): Pair<Int, Int> {
+        if (initialSurahArg != null) {
+            return initialSurahArg to (initialAyahArg ?: 1)
+        }
+        if (juzNumberArg != null && ayahs.isNotEmpty()) {
+            val firstInJuz = ayahs.firstOrNull { it.juzNumber == juzNumberArg }
+            if (firstInJuz != null) {
+                return firstInJuz.surahId to firstInJuz.ayahNumber
+            }
+        }
+        return 1 to 1
+    }
+
+    fun onVisibleSurahChanged(surahId: Int) {
+        if (surahId in 1..114 && activeSurahId.value != surahId) {
+            activeSurahId.value = surahId
+            val riwayah = selectedRiwayah.value
+            if (riwayah != QuranRiwayah.HAFS) {
+                preloadSurahsForRiwayah(listOf(surahId, (surahId + 1).coerceAtMost(114)), riwayah)
+            }
+        }
+    }
+
     fun setMode(mode: QuranReaderMode) {
         if (mode == QuranReaderMode.MUSHAF && readerMode.value != QuranReaderMode.MUSHAF) {
-            val fallbackPage = uiState.value.ayahs.firstOrNull()?.pageNumber
-                ?: uiState.value.surah?.startPage
+            val active = uiState.value.activeSurahId
+            val pageForSurah = uiState.value.ayahs.firstOrNull { it.surahId == active }?.pageNumber
+                ?: uiState.value.surahMap[active]?.startPage
                 ?: currentMushafPage.value
-            if (currentMushafPage.value == 1 && fallbackPage > 1) {
-                currentMushafPage.value = fallbackPage
-            }
+            currentMushafPage.value = pageForSurah.coerceIn(1, 604)
         }
         readerMode.value = mode
     }
@@ -327,6 +378,7 @@ class QuranReaderViewModel @Inject constructor(
         currentMushafPage.value = clamped
         val firstAyah = uiState.value.mushafPageAyahs.firstOrNull()
         if (firstAyah != null && firstAyah.pageNumber == clamped) {
+            activeSurahId.value = firstAyah.surahId
             markAyahRead(firstAyah)
         }
     }
@@ -351,6 +403,7 @@ class QuranReaderViewModel @Inject constructor(
             24 -> 28
             28 -> 32
             32 -> 36
+            36 -> 40
             else -> 24
         }
     }
@@ -372,34 +425,47 @@ class QuranReaderViewModel @Inject constructor(
             riwayahOverrides.value = emptyMap()
             return
         }
-        viewModelScope.launch {
-            isLoadingRiwayah.value = true
-            val surahIdsToLoad = buildList {
-                if (surahId != null) {
-                    add(surahId)
-                } else {
-                    addAll(uiState.value.ayahs.map { it.surahId }.distinct())
-                }
-            }.ifEmpty { listOf(1) }
+        val current = uiState.value.activeSurahId
+        preloadSurahsForRiwayah(
+            surahIds = listOf(current, (current + 1).coerceAtMost(114)).distinct(),
+            riwayah = riwayah,
+            revertOnFailure = true,
+        )
+    }
 
+    private fun preloadSurahsForRiwayah(
+        surahIds: List<Int>,
+        riwayah: QuranRiwayah,
+        revertOnFailure: Boolean = false,
+    ) {
+        val needed = surahIds.filter { sid ->
+            riwayahOverrides.value[sid].isNullOrEmpty()
+        }
+        if (needed.isEmpty()) return
+
+        viewModelScope.launch {
+            if (revertOnFailure) isLoadingRiwayah.value = true
             val loadedMap = coroutineScope {
-                surahIdsToLoad.map { sid ->
-                    async {
-                        sid to qiraatRepository.loadSurahTextForRiwayah(sid, riwayah)
-                    }
+                needed.map { sid ->
+                    async { sid to qiraatRepository.loadSurahTextForRiwayah(sid, riwayah) }
                 }.awaitAll()
             }
 
-            val successful = mutableMapOf<Int, Map<Int, String>>()
+            val updated = riwayahOverrides.value.toMutableMap()
+            var anySuccess = false
             var anyFailure: String? = null
             loadedMap.forEach { (sid, res) ->
-                res.onSuccess { map -> successful[sid] = map }
-                    .onFailure { anyFailure = it.message ?: "Unable to download ${riwayah.label}" }
+                res.onSuccess { map ->
+                    updated[sid] = map
+                    anySuccess = true
+                }.onFailure {
+                    anyFailure = it.message ?: "Unable to download ${riwayah.label}"
+                }
             }
-            if (successful.isNotEmpty()) {
-                riwayahOverrides.value = successful
+            if (anySuccess) {
+                riwayahOverrides.value = updated
                 riwayahError.value = null
-            } else {
+            } else if (revertOnFailure) {
                 riwayahError.value = anyFailure ?: "Offline or unavailable for ${riwayah.label}"
                 selectedRiwayah.value = QuranRiwayah.HAFS
                 riwayahOverrides.value = emptyMap()
@@ -410,15 +476,15 @@ class QuranReaderViewModel @Inject constructor(
 
     fun selectReciter(reciterId: Int) {
         selectedReciterId.value = reciterId
-        if (uiState.value.isRecitingCurrentSurah) {
-            playSurahById(surahId ?: uiState.value.ayahs.firstOrNull()?.surahId ?: 1, forceRestart = true)
+        val target = uiState.value.activePlaybackSurahId ?: uiState.value.activeSurahId
+        if (uiState.value.isAudioPlaying) {
+            playSurahById(target, forceRestart = true)
         }
     }
 
-    fun togglePlayRecitation() {
-        val targetSurahId = surahId
-            ?: uiState.value.mushafPageAyahs.firstOrNull()?.surahId
-            ?: uiState.value.ayahs.firstOrNull()?.surahId
+    fun togglePlayRecitation(surahIdOverride: Int? = null) {
+        val targetSurahId = surahIdOverride
+            ?: uiState.value.activeSurahId.takeIf { it in 1..114 }
             ?: 1
         playSurahById(targetSurahId, forceRestart = false)
     }
@@ -452,3 +518,15 @@ class QuranReaderViewModel @Inject constructor(
         }
     }
 }
+
+private data class ReaderMetaSnapshot(
+    val surahMap: Map<Int, SurahInfo>,
+    val mode: QuranReaderMode,
+    val page: Int,
+    val activeSurahId: Int,
+    val showTranslation: Boolean,
+    val fontSizeSp: Int,
+    val elderFriendly: Boolean,
+    val studyPacks: List<OfflineContentPack>,
+    val translations: List<TranslationPack>,
+)
