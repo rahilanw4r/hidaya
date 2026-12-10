@@ -9,6 +9,8 @@ import android.location.Geocoder
 import android.location.Location
 import android.os.Build
 import androidx.core.content.ContextCompat
+import com.google.android.gms.location.CurrentLocationRequest
+import com.google.android.gms.location.Granularity
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
@@ -54,17 +56,33 @@ class FusedLocationRepository @Inject constructor(
         }
 
         return runCatching {
+            val fineGranted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+            ) == PackageManager.PERMISSION_GRANTED
+            val priority = if (fineGranted) {
+                Priority.PRIORITY_HIGH_ACCURACY
+            } else {
+                Priority.PRIORITY_BALANCED_POWER_ACCURACY
+            }
+            val request = CurrentLocationRequest.Builder()
+                .setPriority(priority)
+                .setGranularity(
+                    if (fineGranted) Granularity.GRANULARITY_FINE else Granularity.GRANULARITY_PERMISSION_LEVEL,
+                )
+                .setDurationMillis(10_000L)
+                .setMaxUpdateAgeMillis(15_000L)
+                .build()
+
             val cancellationToken = CancellationTokenSource()
             val freshLocation = runCatching {
                 fusedClient
-                    .getCurrentLocation(
-                        Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-                        cancellationToken.token,
-                    )
+                    .getCurrentLocation(request, cancellationToken.token)
                     .awaitResult(onCancel = { cancellationToken.cancel() })
             }.getOrNull()
 
-            val resolvedLocation = freshLocation ?: fusedClient.lastLocation.awaitResult()
+            val cachedLocation = runCatching { fusedClient.lastLocation.awaitResult() }.getOrNull()
+            val resolvedLocation = selectMoreAccurateLocation(freshLocation, cachedLocation)
                 ?: error("Unable to determine device location. Ensure location services are enabled.")
 
             val cityName = resolveCityName(resolvedLocation)
@@ -74,6 +92,18 @@ class FusedLocationRepository @Inject constructor(
                 altitudeMeters = resolvedLocation.altitude,
                 cityName = cityName,
             )
+        }
+    }
+
+    private fun selectMoreAccurateLocation(fresh: Location?, cached: Location?): Location? {
+        if (fresh == null) return cached
+        if (cached == null) return fresh
+        val recentAgeMs = 120_000L
+        val ageDelta = fresh.time - cached.time
+        return if (cached.hasAccuracy() && fresh.hasAccuracy() && cached.accuracy < fresh.accuracy && ageDelta < recentAgeMs) {
+            cached
+        } else {
+            fresh
         }
     }
 
@@ -110,8 +140,9 @@ class FusedLocationRepository @Inject constructor(
     }
 
     private fun Address.extractLocality(): String? {
+        val district = subLocality?.takeIf { it.isNotBlank() && it != locality }
         val city = locality ?: subAdminArea ?: adminArea
-        return listOfNotNull(city, countryName)
+        return listOfNotNull(district, city, countryName)
             .distinct()
             .takeIf { it.isNotEmpty() }
             ?.joinToString(", ")

@@ -44,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,6 +71,7 @@ import com.rahil.islamic.R
 import com.rahil.islamic.core.designsystem.components.IslamicGeometricMotif
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
 import com.rahil.islamic.core.designsystem.components.SectionHeader
+import com.rahil.islamic.core.designsystem.components.liquidGlassBorderBrush
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.domain.model.AsrMadhab
@@ -80,6 +82,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 /**
  * Home tab screen showing Hijri + Gregorian date, live next-prayer countdown,
@@ -88,10 +91,11 @@ import java.util.Locale
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    onOpenSettings: () -> Unit,
     onNavigateToQibla: () -> Unit,
     onOpenTasbih: () -> Unit,
     onOpenAdhkar: () -> Unit,
+    onOpenSukoon: () -> Unit,
+    onOpenNearbyMosques: () -> Unit,
     onOpenTools: () -> Unit,
     onOpenQuranReader: (surahId: Int, ayahNumber: Int?) -> Unit,
     modifier: Modifier = Modifier,
@@ -111,6 +115,19 @@ fun HomeScreen(
         val granted = grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
             grants[Manifest.permission.ACCESS_FINE_LOCATION] == true
         viewModel.onLocationPermissionResult(granted)
+    }
+
+    LaunchedEffect(uiState.shouldPromptLocationOnLaunch) {
+        if (uiState.shouldPromptLocationOnLaunch) {
+            delay(1_850L)
+            viewModel.markLocationPromptedOnLaunch()
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                ),
+            )
+        }
     }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -217,17 +234,24 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 QuickActionCard(
-                    icon = IslamicIcons.Grid,
-                    label = stringResource(R.string.tools_title),
-                    subtitle = stringResource(R.string.tools_subtitle),
-                    onClick = onOpenTools,
-                    modifier = Modifier.weight(1.3f),
+                    icon = IslamicIcons.Moon,
+                    label = "Sukoon",
+                    subtitle = "Heart peace",
+                    onClick = onOpenSukoon,
+                    modifier = Modifier.weight(1f),
                 )
                 QuickActionCard(
-                    icon = IslamicIcons.Settings,
-                    label = stringResource(R.string.nav_settings),
-                    subtitle = if (uiState.asrMadhab == AsrMadhab.HANAFI) "Hanafi" else "Shafi'i",
-                    onClick = onOpenSettings,
+                    icon = IslamicIcons.MapPin,
+                    label = "Mosques",
+                    subtitle = "Nearest",
+                    onClick = onOpenNearbyMosques,
+                    modifier = Modifier.weight(1f),
+                )
+                QuickActionCard(
+                    icon = IslamicIcons.Grid,
+                    label = stringResource(R.string.tools_title),
+                    subtitle = "Hisnul, Zakat+",
+                    onClick = onOpenTools,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -557,8 +581,16 @@ private fun NextPrayerHeroCard(
             .fillMaxWidth()
             .animateContentSize(),
         shape = MaterialTheme.shapes.extraLarge,
-        color = cardBg,
-        border = BorderStroke(1.dp, colors.primaryGreen.copy(alpha = 0.55f)),
+        color = cardBg.copy(alpha = if (colors.isDark) 0.90f else 0.96f),
+        border = BorderStroke(
+            width = 1.dp,
+            brush = liquidGlassBorderBrush(
+                accentColor = gold,
+                outlineColor = colors.primaryGreen,
+                isDark = colors.isDark,
+            ),
+        ),
+        shadowElevation = 8.dp,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             IslamicGeometricMotif(
@@ -682,8 +714,16 @@ private fun QuickActionCard(
             .clip(MaterialTheme.shapes.large)
             .clickable(role = Role.Button, onClick = onClick),
         shape = MaterialTheme.shapes.large,
-        color = colors.surface,
-        border = BorderStroke(1.dp, colors.outline),
+        color = colors.surface.copy(alpha = if (colors.isDark) 0.86f else 0.94f),
+        border = BorderStroke(
+            width = 1.dp,
+            brush = liquidGlassBorderBrush(
+                accentColor = colors.primaryGreen,
+                outlineColor = colors.outline,
+                isDark = colors.isDark,
+            ),
+        ),
+        shadowElevation = 2.dp,
     ) {
         Column(
             modifier = Modifier

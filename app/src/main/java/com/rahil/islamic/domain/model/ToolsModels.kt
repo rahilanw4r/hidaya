@@ -99,3 +99,50 @@ data class RamadanDayEntry(
     val iftarEpochMillis: Long,
     val isToday: Boolean,
 )
+
+/** Chapter of Hisnul Muslim (Fortress of the Muslim). */
+data class HisnulChapter(
+    val id: Int,
+    val titleArabic: String,
+    val titleEnglish: String,
+    val items: List<HisnulItem>,
+)
+
+/** A single verified supplication entry inside Hisnul Muslim. */
+data class HisnulItem(
+    val id: String,
+    val arabic: String,
+    val transliteration: String,
+    val translation: String,
+    val repeatCount: Int,
+    val source: String,
+)
+
+/** Verified Quran and Sunnah supplications curated for emotional states (Sukoon). */
+data class SukoonEmotionGroup(
+    val emotionId: String,
+    val emotion: String,
+    val subtitle: String,
+    val duas: List<SukoonDua>,
+)
+
+/** A single authentic Sukoon dua entry with spiritual reflection. */
+data class SukoonDua(
+    val id: String,
+    val title: String,
+    val arabic: String,
+    val transliteration: String,
+    val translation: String,
+    val source: String,
+    val reflection: String,
+)
+
+/** A nearby mosque discovered via OpenStreetMap data. */
+data class NearbyMosque(
+    val name: String,
+    val address: String,
+    val latitude: Double,
+    val longitude: Double,
+    val distanceKm: Double,
+    val bearingDegrees: Double,
+)

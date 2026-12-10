@@ -101,6 +101,10 @@ class ToolsHubViewModel @Inject constructor(
 fun ToolsHubScreen(
     onBack: () -> Unit,
     onOpenAdhkar: () -> Unit,
+    onOpenHisnulMuslim: () -> Unit,
+    onOpenSukoon: () -> Unit,
+    onOpenSunniSchools: () -> Unit,
+    onOpenNearbyMosques: () -> Unit,
     onOpenNamesOfAllah: () -> Unit,
     onOpenTasbih: () -> Unit,
     onOpenCalendar: (initialRamadanTab: Boolean) -> Unit,
@@ -133,14 +137,29 @@ fun ToolsHubScreen(
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            SectionHeader(title = "Remembrance & Knowledge")
+            SectionHeader(title = "Remembrance & Calm")
+
+            ToolActionCard(
+                icon = IslamicIcons.Moon,
+                title = "Sukoon (Emotional Peace)",
+                subtitle = "Verified Quran & Sunnah duas for anxiety, sadness, anger, patience & calm",
+                onClick = onOpenSukoon,
+                accentGold = true,
+            )
+
+            ToolActionCard(
+                icon = IslamicIcons.Books,
+                title = "Hisnul Muslim (Fortress of the Muslim)",
+                subtitle = "Complete 132 authentic chapters with Arabic, sources, and tap counters",
+                onClick = onOpenHisnulMuslim,
+                accentGold = true,
+            )
 
             ToolActionCard(
                 icon = IslamicIcons.Sun,
                 title = "Adhkar & Duas",
-                subtitle = "Morning, evening, after salah, and daily authentic supplications",
+                subtitle = "Morning, evening, after salah, home, travel & daily supplications",
                 onClick = onOpenAdhkar,
-                accentGold = true,
             )
 
             ToolActionCard(
@@ -155,6 +174,13 @@ fun ToolsHubScreen(
                 title = "Tasbih Counter",
                 subtitle = "Minimal dhikr counter with haptic feedback and preset targets",
                 onClick = onOpenTasbih,
+            )
+
+            ToolActionCard(
+                icon = IslamicIcons.Quran,
+                title = "Sunni Fiqh Traditions",
+                subtitle = "Hanafi, Maliki, Shafi'i, Hanbali & Ahl al-Hadith guides with Asr alignment",
+                onClick = onOpenSunniSchools,
             )
 
             SectionHeader(title = "Calendar, Giving & Community")
@@ -184,11 +210,12 @@ fun ToolsHubScreen(
                 icon = IslamicIcons.MapPin,
                 title = "Nearby Mosques",
                 subtitle = if (uiState.cityLabel.isNotBlank()) {
-                    "Open maps to search mosques near ${uiState.cityLabel}"
+                    "Find nearest mosques around ${uiState.cityLabel} with distance & directions"
                 } else {
-                    "Open maps to search mosques nearby"
+                    "Find nearest mosques with distance and directions"
                 },
-                onClick = { launchNearbyMosquesMap(context, uiState.latitude, uiState.longitude) },
+                onClick = onOpenNearbyMosques,
+                accentGold = true,
             )
 
             Spacer(modifier = Modifier.height(16.dp))

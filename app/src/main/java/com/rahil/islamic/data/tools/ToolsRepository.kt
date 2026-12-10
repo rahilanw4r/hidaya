@@ -4,6 +4,10 @@ import android.content.Context
 import com.rahil.islamic.domain.model.AdhkarCategory
 import com.rahil.islamic.domain.model.AdhkarItem
 import com.rahil.islamic.domain.model.AsmaUlHusnaEntry
+import com.rahil.islamic.domain.model.HisnulChapter
+import com.rahil.islamic.domain.model.HisnulItem
+import com.rahil.islamic.domain.model.SukoonDua
+import com.rahil.islamic.domain.model.SukoonEmotionGroup
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -24,6 +28,12 @@ class ToolsRepository @Inject constructor(
 
     @Volatile
     private var cachedNames: List<AsmaUlHusnaEntry>? = null
+
+    @Volatile
+    private var cachedHisnulMuslim: List<HisnulChapter>? = null
+
+    @Volatile
+    private var cachedSukoon: List<SukoonEmotionGroup>? = null
 
     suspend fun loadAdhkarCategories(): List<AdhkarCategory> = withContext(Dispatchers.IO) {
         cachedAdhkar?.let { return@withContext it }
@@ -83,5 +93,80 @@ class ToolsRepository @Inject constructor(
         }
         cachedNames = entries
         entries
+    }
+
+    suspend fun loadHisnulMuslim(): List<HisnulChapter> = withContext(Dispatchers.IO) {
+        cachedHisnulMuslim?.let { return@withContext it }
+        val jsonText = context.assets.open("tools/hisnul_muslim.json").bufferedReader().use { it.readText() }
+        val array = JSONArray(jsonText)
+        val chapters = buildList(array.length()) {
+            for (i in 0 until array.length()) {
+                val obj = array.getJSONObject(i)
+                val itemsArr = obj.getJSONArray("items")
+                val items = buildList(itemsArr.length()) {
+                    for (j in 0 until itemsArr.length()) {
+                        val item = itemsArr.getJSONObject(j)
+                        add(
+                            HisnulItem(
+                                id = item.getString("id"),
+                                arabic = item.getString("arabic"),
+                                transliteration = item.optString("transliteration", ""),
+                                translation = item.optString("translation", ""),
+                                repeatCount = item.optInt("repeatCount", 1).coerceAtLeast(1),
+                                source = item.optString("source", ""),
+                            ),
+                        )
+                    }
+                }
+                add(
+                    HisnulChapter(
+                        id = obj.getInt("id"),
+                        titleArabic = obj.getString("titleArabic"),
+                        titleEnglish = obj.getString("titleEnglish"),
+                        items = items,
+                    ),
+                )
+            }
+        }
+        cachedHisnulMuslim = chapters
+        chapters
+    }
+
+    suspend fun loadSukoonEmotions(): List<SukoonEmotionGroup> = withContext(Dispatchers.IO) {
+        cachedSukoon?.let { return@withContext it }
+        val jsonText = context.assets.open("tools/sukoon_duas.json").bufferedReader().use { it.readText() }
+        val array = JSONArray(jsonText)
+        val groups = buildList(array.length()) {
+            for (i in 0 until array.length()) {
+                val obj = array.getJSONObject(i)
+                val duasArr = obj.getJSONArray("duas")
+                val duas = buildList(duasArr.length()) {
+                    for (j in 0 until duasArr.length()) {
+                        val d = duasArr.getJSONObject(j)
+                        add(
+                            SukoonDua(
+                                id = d.getString("id"),
+                                title = d.getString("title"),
+                                arabic = d.getString("arabic"),
+                                transliteration = d.optString("transliteration", ""),
+                                translation = d.optString("translation", ""),
+                                source = d.optString("source", ""),
+                                reflection = d.optString("reflection", ""),
+                            ),
+                        )
+                    }
+                }
+                add(
+                    SukoonEmotionGroup(
+                        emotionId = obj.getString("emotionId"),
+                        emotion = obj.getString("emotion"),
+                        subtitle = obj.optString("subtitle", ""),
+                        duas = duas,
+                    ),
+                )
+            }
+        }
+        cachedSukoon = groups
+        groups
     }
 }

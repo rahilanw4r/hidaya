@@ -22,11 +22,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.contentDescription
@@ -213,7 +211,7 @@ fun QiblaCompassCanvas(
             // Qibla needle pointing to (qiblaBearing - animatedAzimuth)
             val needleRotation = qiblaBearingDegrees.toFloat() - animatedAzimuth
             rotate(degrees = needleRotation, pivot = center) {
-                val tipY = center.y - dialRadius * 0.78f
+                val tipY = center.y - dialRadius * 0.68f
                 val tailY = center.y + dialRadius * 0.34f
                 val halfWidth = 10.dp.toPx()
 
@@ -236,28 +234,33 @@ fun QiblaCompassCanvas(
                     cap = StrokeCap.Round,
                 )
 
-                // Minimal Kaaba icon mark near the tip of the needle
-                val kaabaSize = 16.dp.toPx()
-                val kaabaTopLeft = Offset(
-                    x = center.x - kaabaSize / 2f,
-                    y = tipY - kaabaSize - 8.dp.toPx(),
+                // Holy Kaaba emblem near the Qibla tip
+                val badgeRadius = 15.dp.toPx()
+                val badgeCenter = Offset(
+                    x = center.x,
+                    y = tipY - badgeRadius - 6.dp.toPx(),
                 )
-                drawRect(
-                    color = colors.background,
-                    topLeft = kaabaTopLeft,
-                    size = Size(kaabaSize, kaabaSize),
+                drawCircle(
+                    color = colors.surface.copy(alpha = 0.94f),
+                    radius = badgeRadius,
+                    center = badgeCenter,
                 )
-                drawRect(
-                    color = colors.goldAccent,
-                    topLeft = kaabaTopLeft,
-                    size = Size(kaabaSize, kaabaSize),
-                    style = Stroke(width = 1.6.dp.toPx(), join = StrokeJoin.Round),
+                drawCircle(
+                    color = if (isAligned) colors.primaryGreen else colors.goldAccent.copy(alpha = 0.78f),
+                    radius = badgeRadius,
+                    center = badgeCenter,
+                    style = Stroke(width = if (isAligned) 2.dp.toPx() else 1.25.dp.toPx()),
                 )
-                drawLine(
-                    color = colors.goldAccent,
-                    start = Offset(kaabaTopLeft.x + 2.dp.toPx(), kaabaTopLeft.y + kaabaSize * 0.35f),
-                    end = Offset(kaabaTopLeft.x + kaabaSize - 2.dp.toPx(), kaabaTopLeft.y + kaabaSize * 0.35f),
-                    strokeWidth = 1.5.dp.toPx(),
+                val kaabaEmoji = textMeasurer.measure(
+                    text = "\uD83D\uDD4B",
+                    style = TextStyle(fontSize = 18.sp),
+                )
+                drawText(
+                    textLayoutResult = kaabaEmoji,
+                    topLeft = Offset(
+                        x = badgeCenter.x - kaabaEmoji.size.width / 2f,
+                        y = badgeCenter.y - kaabaEmoji.size.height / 2f,
+                    ),
                 )
             }
 

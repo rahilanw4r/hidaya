@@ -27,6 +27,7 @@ data class AppPreferences(
     val quranArabicFontSizeSp: Int = 28,
     val showQuranTranslationByDefault: Boolean = true,
     val useDeviceLocation: Boolean = true,
+    val hasPromptedLocationOnLaunch: Boolean = false,
     val manualCityId: String = PresetCities.DEFAULT.id,
     val prayerNotificationsEnabled: Boolean = false,
     val surahKahfReminderEnabled: Boolean = false,
@@ -51,6 +52,7 @@ interface AppPreferencesRepository {
     suspend fun setQuranArabicFontSizeSp(sizeSp: Int)
     suspend fun setShowQuranTranslationByDefault(enabled: Boolean)
     suspend fun setUseDeviceLocation(enabled: Boolean)
+    suspend fun setHasPromptedLocationOnLaunch(prompted: Boolean)
     suspend fun setManualCityId(cityId: String)
     suspend fun setPrayerNotificationsEnabled(enabled: Boolean)
     suspend fun setSurahKahfReminderEnabled(enabled: Boolean)

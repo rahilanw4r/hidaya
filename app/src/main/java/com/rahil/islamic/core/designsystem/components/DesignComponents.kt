@@ -154,8 +154,21 @@ fun IslamicScreenHeader(
     }
 }
 
+/** Luminous specular rim brush mimicking translucent liquid-glass depth. */
+fun liquidGlassBorderBrush(
+    accentColor: Color,
+    outlineColor: Color,
+    isDark: Boolean,
+): Brush = Brush.verticalGradient(
+    colors = listOf(
+        if (isDark) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.72f),
+        accentColor.copy(alpha = if (isDark) 0.35f else 0.25f),
+        outlineColor.copy(alpha = 0.45f),
+    ),
+)
+
 /**
- * Floating pill bottom navigation bar with primary destinations including Settings at the end.
+ * Floating pill bottom navigation bar with translucent liquid-glass finish and primary destinations.
  */
 @Composable
 fun FloatingNavPill(
@@ -174,10 +187,17 @@ fun FloatingNavPill(
     ) {
         Surface(
             shape = RoundedCornerShape(32.dp),
-            color = colors.surface,
-            tonalElevation = 4.dp,
-            shadowElevation = 10.dp,
-            border = BorderStroke(1.dp, colors.outline),
+            color = colors.surface.copy(alpha = if (colors.isDark) 0.86f else 0.90f),
+            tonalElevation = 6.dp,
+            shadowElevation = 14.dp,
+            border = BorderStroke(
+                width = 1.dp,
+                brush = liquidGlassBorderBrush(
+                    accentColor = colors.goldAccent,
+                    outlineColor = colors.outline,
+                    isDark = colors.isDark,
+                ),
+            ),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
