@@ -4,8 +4,8 @@ import com.rahil.islamic.domain.model.ReciterInfo
 import java.util.Locale
 
 /**
- * Verified catalog of Quran.com QDC and international MP3Quran CDN reciters
- * spanning Kuwait, Saudi Arabia, Egypt, United Arab Emirates, Sudan, Morocco, and Yemen.
+ * Verified catalog of Quran.com QDC, Archive.org, and international MP3Quran CDN reciters
+ * spanning 17 countries and multiple authentic Qira'at & Riwayat.
  */
 object ReciterCatalog {
 
@@ -13,6 +13,7 @@ object ReciterCatalog {
         val info: ReciterInfo,
         private val baseUrl: String,
         private val zeroPadSurah: Boolean = false,
+        private val filePrefix: String = "",
     ) {
         fun fallbackUrl(surahId: Int): String {
             val chapterSegment = if (zeroPadSurah) {
@@ -20,7 +21,7 @@ object ReciterCatalog {
             } else {
                 surahId.toString()
             }
-            return "$baseUrl/$chapterSegment.mp3"
+            return "$baseUrl/$filePrefix$chapterSegment.mp3"
         }
     }
 
@@ -284,6 +285,320 @@ object ReciterCatalog {
                 isPopular = true,
             ),
             baseUrl = "https://cdn.mp3quran.net/audio/fares-abbad/r1",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1031,
+                name = "Wadee Al-Yamani",
+                initials = "WY",
+                country = "Yemen",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/wadee-yamani/r1",
+            zeroPadSurah = true,
+        ),
+        // Pakistan
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1023,
+                name = "Qari Sohaib Meer Muhammadi",
+                initials = "SM",
+                country = "Pakistan",
+                style = "Murattal",
+                isPopular = true,
+            ),
+            baseUrl = "https://archive.org/download/QuranSoha57807870780ibMeerMuhammadi002",
+            zeroPadSurah = true,
+            filePrefix = "Quran_Sohaib_meer_muhammadi_",
+        ),
+        // India
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1024,
+                name = "Mohammed Osman Khan",
+                initials = "OK",
+                country = "India",
+                style = "Murattal",
+                isPopular = true,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/muhammad-khan/r1",
+            zeroPadSurah = true,
+        ),
+        // Algeria
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1022,
+                name = "Yassine El Jazairi",
+                initials = "YJ",
+                country = "Algeria",
+                style = "Warsh",
+                isPopular = true,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/yassen-jazairi/r1",
+            zeroPadSurah = true,
+        ),
+        // Morocco (additional reciters)
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1019,
+                name = "Aloyoon Al-Koshi",
+                initials = "AK",
+                country = "Morocco",
+                style = "Warsh",
+                isPopular = true,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/laayoun-kouchi/r1",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1020,
+                name = "Abdelmoujib Benkirane",
+                initials = "AB",
+                country = "Morocco",
+                style = "Warsh",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/abdelmoujib-benkirane/r1",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1021,
+                name = "Mustapha Gharbi",
+                initials = "MG",
+                country = "Morocco",
+                style = "Warsh",
+                isPopular = false,
+            ),
+            baseUrl = "https://server15.mp3quran.net/m-gharbi/Rewayat-Warsh-A-n-Nafi",
+            zeroPadSurah = true,
+        ),
+        // Saudi Arabia (additional portraits & renowned reciters)
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1010,
+                name = "Bandar Baleela",
+                initials = "BB",
+                country = "Saudi Arabia",
+                style = "Murattal",
+                isPopular = true,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/bandar-baleela/r1",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1011,
+                name = "Nasser Al-Qatami",
+                initials = "NQ",
+                country = "Saudi Arabia",
+                style = "Murattal",
+                isPopular = true,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/nasser-qatami/r1",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1012,
+                name = "Abdullah Al-Juhany",
+                initials = "AJ",
+                country = "Saudi Arabia",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/abdullah-juhani/r1",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1013,
+                name = "Ali Jaber",
+                initials = "AJ",
+                country = "Saudi Arabia",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/ali-jaber/r1",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1014,
+                name = "Muhammad Ayyub",
+                initials = "MA",
+                country = "Saudi Arabia",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/muhammad-ayyub/r2",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1015,
+                name = "Ahmad Al-Ajmi",
+                initials = "AA",
+                country = "Saudi Arabia",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/ahmad-ajmi/r1",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1016,
+                name = "Idrees Abkr",
+                initials = "IA",
+                country = "Saudi Arabia",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/idrees-abkar/r1",
+            zeroPadSurah = true,
+        ),
+        // Egypt (additional portraits & masters)
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1017,
+                name = "Mahmoud Ali Al-Banna",
+                initials = "MB",
+                country = "Egypt",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/mahmoud-banna/r2",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1018,
+                name = "Mohammed Jibreel",
+                initials = "MJ",
+                country = "Egypt",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/muhammad-jibreel/r1",
+            zeroPadSurah = true,
+        ),
+        // Syria
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1025,
+                name = "Ayman Rushdi Swaid",
+                initials = "AS",
+                country = "Syria",
+                style = "Tajweed",
+                isPopular = true,
+            ),
+            baseUrl = "https://server15.mp3quran.net/a-rushdi/Almusshaf-Al-Mo-lim",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1026,
+                name = "Yahya Hawwa",
+                initials = "YH",
+                country = "Syria",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/yahya-hawwa/r1",
+            zeroPadSurah = true,
+        ),
+        // Iraq
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1027,
+                name = "Raad Mohammad Al-Kurdi",
+                initials = "RK",
+                country = "Iraq",
+                style = "Murattal",
+                isPopular = true,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/raad-kurdi/r1",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1028,
+                name = "Shirzad Taher",
+                initials = "ST",
+                country = "Iraq",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/shirzad-taher/r1",
+            zeroPadSurah = true,
+        ),
+        // Somalia
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1029,
+                name = "Abdulrasheed Soufi",
+                initials = "RS",
+                country = "Somalia",
+                style = "As-Susi",
+                isPopular = true,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r3",
+            zeroPadSurah = true,
+        ),
+        // Libya
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1030,
+                name = "Addokali Mohammad Al-Alim",
+                initials = "DA",
+                country = "Libya",
+                style = "Qalun",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/dokali-alim/r1",
+            zeroPadSurah = true,
+        ),
+        // Uzbekistan
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1032,
+                name = "Alijon Qori",
+                initials = "AQ",
+                country = "Uzbekistan",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/alijon-hamdan/r1",
+            zeroPadSurah = true,
+        ),
+        // Mali
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1033,
+                name = "Issa Omar Sanankoua",
+                initials = "IS",
+                country = "Mali",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/issa-sanankoua/r1",
+            zeroPadSurah = true,
+        ),
+        // Ghana
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1034,
+                name = "Okasha Kameny",
+                initials = "OK",
+                country = "Ghana",
+                style = "Al-Bazzi",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/okasha-kameny/r2",
             zeroPadSurah = true,
         ),
     )

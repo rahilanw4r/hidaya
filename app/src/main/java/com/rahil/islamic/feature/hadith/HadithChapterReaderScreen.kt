@@ -2,6 +2,7 @@ package com.rahil.islamic.feature.hadith
 
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,19 +10,28 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +50,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -55,6 +68,7 @@ import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.ArabicTypography
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.domain.model.HadithItem
+import kotlin.math.absoluteValue
 import kotlinx.coroutines.launch
 
 /**
@@ -76,6 +90,7 @@ fun HadithChapterReaderScreen(
     val context = LocalContext.current
 
     var didScroll by remember { mutableStateOf(false) }
+    var bookMode by remember { mutableStateOf(false) }
 
     LaunchedEffect(uiState.hadiths, uiState.targetHadithNumber) {
         val target = uiState.targetHadithNumber
@@ -169,53 +184,93 @@ fun HadithChapterReaderScreen(
                 }
 
                 else -> {
-                    LazyColumn(
-                        state = listState,
+                    Row(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .navigationBarsPadding(),
-                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                            .fillMaxWidth()
+                            .padding(horizontal = 20.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        items(uiState.hadiths, key = { it.hadithKey }) { hadith ->
-                            val highlighted = uiState.targetHadithNumber == hadith.hadithNumber
-                            HadithCard(
-                                hadith = hadith,
-                                highlighted = highlighted,
-                                onToggleBookmark = { viewModel.toggleBookmark(hadith) },
-                                onCopy = {
-                                    val formatted = buildString {
-                                        if (hadith.textArabic.isNotBlank()) {
-                                            append(hadith.textArabic)
-                                            append("\n\n")
+                        FilterChip(
+                            selected = !bookMode,
+                            onClick = { bookMode = false },
+                            label = { Text("Scroll mode") },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = colors.deepGreen,
+                                selectedLabelColor = colors.goldAccent,
+                                containerColor = colors.surface,
+                                labelColor = colors.textMuted,
+                            ),
+                        )
+                        FilterChip(
+                            selected = bookMode,
+                            onClick = { bookMode = true },
+                            label = { Text("Book mode") },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = colors.deepGreen,
+                                selectedLabelColor = colors.goldAccent,
+                                containerColor = colors.surface,
+                                labelColor = colors.textMuted,
+                            ),
+                        )
+                    }
+
+                    if (bookMode && uiState.hadiths.isNotEmpty()) {
+                        HadithBookPagerView(
+                            hadiths = uiState.hadiths,
+                            collectionName = uiState.collectionName,
+                            initialTargetNumber = uiState.targetHadithNumber,
+                            onToggleBookmark = viewModel::toggleBookmark,
+                            onCopy = { hadith ->
+                                val formatted = formatHadithText(hadith)
+                                clipboard.setText(AnnotatedString(formatted))
+                                scope.launch {
+                                    snackbarHostState.showSnackbar("Copied Hadith #${hadith.hadithNumber}")
+                                }
+                            },
+                            onShare = { hadith ->
+                                val formatted = formatHadithText(hadith)
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, formatted)
+                                }
+                                context.startActivity(Intent.createChooser(intent, "Share Hadith"))
+                            },
+                        )
+                    } else {
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .navigationBarsPadding(),
+                            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            items(uiState.hadiths, key = { it.hadithKey }) { hadith ->
+                                val highlighted = uiState.targetHadithNumber == hadith.hadithNumber
+                                HadithCard(
+                                    hadith = hadith,
+                                    highlighted = highlighted,
+                                    onToggleBookmark = { viewModel.toggleBookmark(hadith) },
+                                    onCopy = {
+                                        val formatted = formatHadithText(hadith)
+                                        clipboard.setText(AnnotatedString(formatted))
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar("Copied Hadith #${hadith.hadithNumber}")
                                         }
-                                        append(hadith.textEnglish)
-                                        append("\n— ${hadith.collectionName} #${hadith.hadithNumber} (${hadith.grading})")
-                                    }
-                                    clipboard.setText(AnnotatedString(formatted))
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar("Copied Hadith #${hadith.hadithNumber}")
-                                    }
-                                },
-                                onShare = {
-                                    val formatted = buildString {
-                                        if (hadith.textArabic.isNotBlank()) {
-                                            append(hadith.textArabic)
-                                            append("\n\n")
+                                    },
+                                    onShare = {
+                                        val formatted = formatHadithText(hadith)
+                                        val intent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, formatted)
                                         }
-                                        append(hadith.textEnglish)
-                                        append("\n— ${hadith.collectionName} #${hadith.hadithNumber} (${hadith.grading})")
-                                    }
-                                    val intent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, formatted)
-                                    }
-                                    context.startActivity(Intent.createChooser(intent, "Share Hadith"))
-                                },
-                            )
-                        }
-                        item(key = "bottom_pad") {
-                            Spacer(modifier = Modifier.height(16.dp))
+                                        context.startActivity(Intent.createChooser(intent, "Share Hadith"))
+                                    },
+                                )
+                            }
+                            item(key = "bottom_pad") {
+                                Spacer(modifier = Modifier.height(16.dp))
+                            }
                         }
                     }
                 }
@@ -335,4 +390,186 @@ private fun HadithCard(
             }
         }
     }
+}
+
+@Composable
+private fun HadithBookPagerView(
+    hadiths: List<HadithItem>,
+    collectionName: String,
+    initialTargetNumber: String?,
+    onToggleBookmark: (HadithItem) -> Unit,
+    onCopy: (HadithItem) -> Unit,
+    onShare: (HadithItem) -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    val scope = rememberCoroutineScope()
+    val startIdx = remember(hadiths, initialTargetNumber) {
+        initialTargetNumber?.let { target ->
+            hadiths.indexOfFirst { it.hadithNumber == target }.takeIf { it >= 0 }
+        } ?: 0
+    }
+    val pagerState = rememberPagerState(initialPage = startIdx, pageCount = { hadiths.size })
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .navigationBarsPadding(),
+    ) {
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+        ) { pageIdx ->
+            val hadith = hadiths[pageIdx]
+            val pageOffset = ((pagerState.currentPage - pageIdx) + pagerState.currentPageOffsetFraction).coerceIn(-1f, 1f)
+            val spineShadow = Brush.horizontalGradient(
+                colors = listOf(
+                    colors.background.copy(alpha = 0.24f),
+                    Color.Transparent,
+                ),
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 16.dp, vertical = 8.dp)
+                    .graphicsLayer {
+                        val absOff = pageOffset.absoluteValue
+                        rotationY = pageOffset * -7f
+                        scaleX = 1f - absOff * 0.04f
+                        scaleY = 1f - absOff * 0.03f
+                        cameraDistance = 12f * density
+                    },
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 22.dp, bottomEnd = 22.dp),
+                    color = colors.surface,
+                    border = BorderStroke(1.5.dp, colors.goldAccent.copy(alpha = 0.45f)),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .width(16.dp)
+                                .background(spineShadow)
+                                .align(Alignment.CenterStart),
+                        )
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 22.dp, vertical = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "$collectionName  •  #${hadith.hadithNumber}",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = colors.goldAccent,
+                                )
+                                Text(
+                                    text = hadith.grading,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.primaryGreen,
+                                )
+                            }
+                            HorizontalDivider(color = colors.goldAccent.copy(alpha = 0.25f))
+
+                            if (hadith.textArabic.isNotBlank()) {
+                                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                    Text(
+                                        text = hadith.textArabic,
+                                        style = ArabicTypography.title.copy(fontSize = 23.sp, lineHeight = 42.sp),
+                                        color = colors.textPrimary,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    )
+                                }
+                            }
+
+                            Text(
+                                text = hadith.textEnglish,
+                                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 25.sp),
+                                color = colors.textPrimary,
+                            )
+
+                            Spacer(modifier = Modifier.weight(1f))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                            ) {
+                                IconButton(onClick = { onToggleBookmark(hadith) }) {
+                                    Icon(
+                                        imageVector = IslamicIcons.Bookmark,
+                                        contentDescription = "Bookmark hadith",
+                                        tint = if (hadith.isBookmarked) colors.goldAccent else colors.textMuted,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                IconButton(onClick = { onCopy(hadith) }) {
+                                    Icon(
+                                        imageVector = IslamicIcons.Copy,
+                                        contentDescription = "Copy hadith",
+                                        tint = colors.textMuted,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                IconButton(onClick = { onShare(hadith) }) {
+                                    Icon(
+                                        imageVector = IslamicIcons.Share,
+                                        contentDescription = "Share hadith",
+                                        tint = colors.textMuted,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilterChip(
+                selected = false,
+                onClick = {
+                    val prev = (pagerState.currentPage - 1).coerceAtLeast(0)
+                    scope.launch { pagerState.animateScrollToPage(prev) }
+                },
+                label = { Text("Prev") },
+            )
+            Text(
+                text = "Page ${pagerState.currentPage + 1} / ${hadiths.size}",
+                style = MaterialTheme.typography.labelMedium,
+                color = colors.textMuted,
+            )
+            FilterChip(
+                selected = false,
+                onClick = {
+                    val next = (pagerState.currentPage + 1).coerceAtMost(hadiths.lastIndex)
+                    scope.launch { pagerState.animateScrollToPage(next) }
+                },
+                label = { Text("Next") },
+            )
+        }
+    }
+}
+
+private fun formatHadithText(hadith: HadithItem): String = buildString {
+    if (hadith.textArabic.isNotBlank()) {
+        append(hadith.textArabic)
+        append("\n\n")
+    }
+    append(hadith.textEnglish)
+    append("\n— ${hadith.collectionName} #${hadith.hadithNumber} (${hadith.grading})")
 }

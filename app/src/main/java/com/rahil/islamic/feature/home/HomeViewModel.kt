@@ -1,5 +1,6 @@
 package com.rahil.islamic.feature.home
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rahil.islamic.domain.PrayerTimeProvider
@@ -10,7 +11,9 @@ import com.rahil.islamic.domain.repository.AppPreferences
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
 import com.rahil.islamic.domain.repository.LocationRepository
 import com.rahil.islamic.domain.repository.QuranRepository
+import com.rahil.islamic.feature.widget.PrayerTimesWidgetProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.delay
@@ -26,6 +29,7 @@ import kotlinx.coroutines.launch
  */
 @HiltViewModel
 class HomeViewModel @Inject constructor(
+    @param:ApplicationContext private val context: Context,
     private val locationRepository: LocationRepository,
     private val preferencesRepository: AppPreferencesRepository,
     private val prayerAlarmScheduler: PrayerAlarmScheduler,
@@ -41,6 +45,7 @@ class HomeViewModel @Inject constructor(
 
     private var cachedGpsLocation: UserLocation? = null
     private var latestPrefs: AppPreferences = AppPreferences()
+    private var lastWidgetSyncKey: String? = null
 
     init {
         observePreferences()
@@ -48,7 +53,15 @@ class HomeViewModel @Inject constructor(
         startCountdownTicker()
     }
 
-    /** Called when location permission is granted from the Home screen banner. */
+    /** Marks that the automatic startup location prompt has been displayed once. */
+    fun markLocationPromptedOnLaunch() {
+        _uiState.update { it.copy(shouldPromptLocationOnLaunch = false) }
+        viewModelScope.launch {
+            preferencesRepository.setHasPromptedLocationOnLaunch(true)
+        }
+    }
+
+    /** Called when location permission is granted from the Home screen banner or launch prompt. */
     fun onLocationPermissionResult(granted: Boolean) {
         val hasPerm = granted || locationRepository.hasLocationPermission()
         _uiState.update { it.copy(hasLocationPermission = hasPerm) }
@@ -114,10 +127,15 @@ class HomeViewModel @Inject constructor(
     private fun observePreferences() {
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs ->
+                val hasPerm = locationRepository.hasLocationPermission()
                 val shouldFetchGps = prefs.useDeviceLocation &&
-                    locationRepository.hasLocationPermission() &&
+                    hasPerm &&
                     cachedGpsLocation == null
+                val shouldPrompt = prefs.useDeviceLocation &&
+                    !hasPerm &&
+                    !prefs.hasPromptedLocationOnLaunch
                 latestPrefs = prefs
+                _uiState.update { it.copy(shouldPromptLocationOnLaunch = shouldPrompt) }
                 recomputeSchedule()
                 if (shouldFetchGps) {
                     fetchDeviceLocation()
@@ -191,6 +209,23 @@ class HomeViewModel @Inject constructor(
 
         if (prefs.prayerNotificationsEnabled) {
             prayerAlarmScheduler.scheduleDailyAlarms(schedule, prefs.adhanAlertMode)
+        }
+
+        val widgetKey = "$label|$lat|$lon|${zoneId.id}|${prefs.prayerMethod}|${prefs.asrMadhab}|${prefs.use24HourClock}"
+        if (lastWidgetSyncKey != widgetKey) {
+            lastWidgetSyncKey = widgetKey
+            runCatching {
+                PrayerTimesWidgetProvider.syncLocationAndUpdate(
+                    context = context,
+                    locationLabel = label,
+                    latitude = lat,
+                    longitude = lon,
+                    zoneId = zoneId,
+                    method = prefs.prayerMethod,
+                    madhab = prefs.asrMadhab,
+                    use24HourClock = prefs.use24HourClock,
+                )
+            }
         }
     }
 }

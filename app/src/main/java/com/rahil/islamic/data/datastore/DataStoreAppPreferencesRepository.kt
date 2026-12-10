@@ -72,6 +72,7 @@ class DataStoreAppPreferencesRepository @Inject constructor(
             quranArabicFontSizeSp = (prefs[KEY_QURAN_FONT_SIZE] ?: 28).coerceIn(20, 42),
             showQuranTranslationByDefault = prefs[KEY_QURAN_SHOW_TRANSLATION] ?: true,
             useDeviceLocation = prefs[KEY_USE_DEVICE_LOCATION] ?: true,
+            hasPromptedLocationOnLaunch = prefs[KEY_PROMPTED_LOCATION_ON_LAUNCH] ?: false,
             manualCityId = prefs[KEY_MANUAL_CITY_ID] ?: PresetCities.DEFAULT.id,
             prayerNotificationsEnabled = prefs[KEY_PRAYER_NOTIFICATIONS] ?: false,
             surahKahfReminderEnabled = prefs[KEY_KAHF_REMINDER] ?: false,
@@ -133,6 +134,10 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         context.appPreferencesStore.edit { it[KEY_USE_DEVICE_LOCATION] = enabled }
     }
 
+    override suspend fun setHasPromptedLocationOnLaunch(prompted: Boolean) {
+        context.appPreferencesStore.edit { it[KEY_PROMPTED_LOCATION_ON_LAUNCH] = prompted }
+    }
+
     override suspend fun setManualCityId(cityId: String) {
         context.appPreferencesStore.edit { it[KEY_MANUAL_CITY_ID] = cityId }
     }
@@ -167,6 +172,7 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         val KEY_QURAN_FONT_SIZE = intPreferencesKey("quran_arabic_font_size")
         val KEY_QURAN_SHOW_TRANSLATION = booleanPreferencesKey("quran_show_translation_default")
         val KEY_USE_DEVICE_LOCATION = booleanPreferencesKey("use_device_location")
+        val KEY_PROMPTED_LOCATION_ON_LAUNCH = booleanPreferencesKey("prompted_location_on_launch")
         val KEY_MANUAL_CITY_ID = stringPreferencesKey("manual_city_id")
         val KEY_PRAYER_NOTIFICATIONS = booleanPreferencesKey("prayer_notifications_enabled")
         val KEY_KAHF_REMINDER = booleanPreferencesKey("surah_kahf_reminder_enabled")
