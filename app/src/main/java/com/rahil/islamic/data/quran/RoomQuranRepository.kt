@@ -77,6 +77,9 @@ class RoomQuranRepository @Inject constructor(
             }
         }
 
+    override fun observeAllAyahs(): Flow<List<AyahInfo>> =
+        quranDao.observeAllAyahs().map { rows -> rows.map { it.toDomain() } }
+
     override fun observeAyahsForSurah(surahId: Int): Flow<List<AyahInfo>> =
         quranDao.observeAyahsForSurah(surahId).map { rows -> rows.map { it.toDomain() } }
 

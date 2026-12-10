@@ -415,12 +415,13 @@ private fun HadithBookPagerView(
             .fillMaxSize()
             .navigationBarsPadding(),
     ) {
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-        ) { pageIdx ->
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+            ) { pageIdx ->
             val hadith = hadiths[pageIdx]
             val pageOffset = ((pagerState.currentPage - pageIdx) + pagerState.currentPageOffsetFraction).coerceIn(-1f, 1f)
             val spineShadow = Brush.horizontalGradient(
@@ -532,6 +533,7 @@ private fun HadithBookPagerView(
                 }
             }
         }
+        }
 
         Row(
             modifier = Modifier
@@ -546,11 +548,11 @@ private fun HadithBookPagerView(
                     val prev = (pagerState.currentPage - 1).coerceAtLeast(0)
                     scope.launch { pagerState.animateScrollToPage(prev) }
                 },
-                label = { Text("Prev") },
+                label = { Text("< Prev Page") },
             )
             Text(
                 text = "Page ${pagerState.currentPage + 1} / ${hadiths.size}",
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelLarge,
                 color = colors.textMuted,
             )
             FilterChip(
@@ -559,7 +561,7 @@ private fun HadithBookPagerView(
                     val next = (pagerState.currentPage + 1).coerceAtMost(hadiths.lastIndex)
                     scope.launch { pagerState.animateScrollToPage(next) }
                 },
-                label = { Text("Next") },
+                label = { Text("Next Page >") },
             )
         }
     }

@@ -159,10 +159,23 @@ fun SettingsScreen(
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Hidaya — Calm, offline-first Quran, Qibla, Prayer Times, Hadith, and Adhkar app: https://github.com/rahilanw4r/islamic",
+                "Hidaya — Calm, offline-first Quran, Qibla, Prayer Times, Hadith, and Adhkar app: https://t.me/HadiyaApp",
             )
         }
         context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.settings_share_app)))
+    }
+
+    val openTelegramChannel: () -> Unit = {
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/HadiyaApp"))
+        runCatching {
+            context.startActivity(intent)
+        }.onFailure {
+            android.widget.Toast.makeText(
+                context,
+                "Open https://t.me/HadiyaApp to join our channel",
+                android.widget.Toast.LENGTH_LONG,
+            ).show()
+        }
     }
 
     val sendBugReportEmail: () -> Unit = {
@@ -235,6 +248,13 @@ fun SettingsScreen(
                 title = stringResource(R.string.settings_section_location),
                 trailingValue = if (prefs.useDeviceLocation) "GPS" else selectedCity.name,
                 onClick = { activeSheet = SettingsSheet.LOCATION_CITY },
+            )
+            SettingsToggleRowWithIcon(
+                icon = IslamicIcons.FileText,
+                title = "Easy Reading Mode (Elder-Friendly)",
+                subtitle = "Larger text and clear button labels",
+                checked = prefs.elderFriendlyMode,
+                onCheckedChange = viewModel::setElderFriendlyMode,
             )
 
             SettingsGroupLabel(title = stringResource(R.string.settings_section_audio))
@@ -336,6 +356,12 @@ fun SettingsScreen(
             )
 
             SettingsGroupLabel(title = "Feedback & Support")
+            SettingsRowWithIcon(
+                icon = IslamicIcons.Send,
+                title = "Join Telegram Channel",
+                trailingValue = "t.me/HadiyaApp",
+                onClick = openTelegramChannel,
+            )
             SettingsRowWithIcon(
                 icon = IslamicIcons.Share,
                 title = stringResource(R.string.settings_share_app),
@@ -515,6 +541,7 @@ fun SettingsScreen(
                     title = "About ${stringResource(R.string.app_name)}",
                     paragraphs = listOf(
                         "Hidaya is an independent, offline-first Islamic worship companion designed for calm focus — zero ads, zero subscriptions, and zero analytics tracking.",
+                        "Updates & announcements channel: https://t.me/HadiyaApp",
                         "Support, bug reports & feature requests: $SUPPORT_EMAIL",
                         "Version ${BuildConfig.VERSION_NAME} • Package com.rahil.islamic",
                     ),

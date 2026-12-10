@@ -24,6 +24,7 @@ data class AppPreferences(
     val prayerAdjustments: PrayerManualAdjustments = PrayerManualAdjustments(),
     val adhanAlertMode: AdhanAlertMode = AdhanAlertMode.SOUND,
     val use24HourClock: Boolean = false,
+    val elderFriendlyMode: Boolean = false,
     val quranArabicFontSizeSp: Int = 28,
     val showQuranTranslationByDefault: Boolean = true,
     val useDeviceLocation: Boolean = true,
@@ -49,6 +50,7 @@ interface AppPreferencesRepository {
     suspend fun setPrayerAdjustments(adjustments: PrayerManualAdjustments)
     suspend fun setAdhanAlertMode(mode: AdhanAlertMode)
     suspend fun setUse24HourClock(enabled: Boolean)
+    suspend fun setElderFriendlyMode(enabled: Boolean)
     suspend fun setQuranArabicFontSizeSp(sizeSp: Int)
     suspend fun setShowQuranTranslationByDefault(enabled: Boolean)
     suspend fun setUseDeviceLocation(enabled: Boolean)

@@ -88,6 +88,15 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { preferencesRepository.setUse24HourClock(enabled) }
     }
 
+    fun setElderFriendlyMode(enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setElderFriendlyMode(enabled)
+            if (enabled) {
+                preferencesRepository.setQuranArabicFontSizeSp(34)
+            }
+        }
+    }
+
     fun setQuranArabicFontSizeSp(sizeSp: Int) {
         viewModelScope.launch { preferencesRepository.setQuranArabicFontSizeSp(sizeSp) }
     }

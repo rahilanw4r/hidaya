@@ -831,6 +831,22 @@ object IslamicIcons {
         }
     }
 
+    val Send: ImageVector by lazy {
+        lineIcon("Send") {
+            strokePath {
+                moveTo(22f, 2f)
+                lineTo(11f, 13f)
+            }
+            strokePath {
+                moveTo(22f, 2f)
+                lineTo(15f, 22f)
+                lineTo(11f, 13f)
+                lineTo(2f, 9f)
+                close()
+            }
+        }
+    }
+
     private fun lineIcon(
         name: String,
         content: ImageVector.Builder.() -> Unit,

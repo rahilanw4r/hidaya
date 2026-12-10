@@ -35,6 +35,9 @@ interface QuranRepository {
     /** Streams bookmarked Ayahs. */
     fun observeBookmarks(): Flow<List<BookmarkItem>>
 
+    /** Streams all 6,236 Ayahs across Surahs 1..114 in canonical order for continuous reading. */
+    fun observeAllAyahs(): Flow<List<AyahInfo>>
+
     /** Streams all Ayahs for [surahId] with bookmark status and active translation. */
     fun observeAyahsForSurah(surahId: Int): Flow<List<AyahInfo>>
 
