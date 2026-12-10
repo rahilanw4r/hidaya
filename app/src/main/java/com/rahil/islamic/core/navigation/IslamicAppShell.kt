@@ -47,6 +47,7 @@ import com.rahil.islamic.feature.reciters.FullAudioPlayerSheet
 import com.rahil.islamic.feature.reciters.MiniPlayerBar
 import com.rahil.islamic.feature.reciters.ReciterDetailScreen
 import com.rahil.islamic.feature.reciters.RecitersScreen
+import com.rahil.islamic.feature.settings.PrivacyPolicyScreen
 import com.rahil.islamic.feature.settings.SettingsScreen
 import com.rahil.islamic.feature.tools.AdhkarScreen
 import com.rahil.islamic.feature.tools.HijriCalendarScreen
@@ -239,6 +240,12 @@ fun IslamicAppShell(
                     onBack = null,
                     onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                     onOpenTools = { navController.navigate(AppRoutes.TOOLS_HUB) },
+                    onOpenPrivacyPolicy = { navController.navigate(AppRoutes.PRIVACY_POLICY) },
+                )
+            }
+            composable(AppRoutes.PRIVACY_POLICY) {
+                PrivacyPolicyScreen(
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(AppRoutes.TASBIH) {
