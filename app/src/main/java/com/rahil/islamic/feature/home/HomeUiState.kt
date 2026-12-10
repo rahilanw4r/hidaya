@@ -14,6 +14,7 @@ data class HomeUiState(
     val locationLabel: String = PresetCities.DEFAULT.displayLabel,
     val isUsingDeviceLocation: Boolean = false,
     val hasLocationPermission: Boolean = false,
+    val shouldPromptLocationOnLaunch: Boolean = false,
     val isResolvingLocation: Boolean = false,
     val latitude: Double = PresetCities.DEFAULT.latitude,
     val longitude: Double = PresetCities.DEFAULT.longitude,

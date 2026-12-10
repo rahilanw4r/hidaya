@@ -51,7 +51,11 @@ import com.rahil.islamic.feature.settings.PrivacyPolicyScreen
 import com.rahil.islamic.feature.settings.SettingsScreen
 import com.rahil.islamic.feature.tools.AdhkarScreen
 import com.rahil.islamic.feature.tools.HijriCalendarScreen
+import com.rahil.islamic.feature.tools.HisnulMuslimScreen
 import com.rahil.islamic.feature.tools.NamesOfAllahScreen
+import com.rahil.islamic.feature.tools.NearbyMosquesScreen
+import com.rahil.islamic.feature.tools.SukoonScreen
+import com.rahil.islamic.feature.tools.SunniSchoolsScreen
 import com.rahil.islamic.feature.tools.TasbihScreen
 import com.rahil.islamic.feature.tools.ToolsHubScreen
 import com.rahil.islamic.feature.tools.ZakatScreen
@@ -155,10 +159,11 @@ fun IslamicAppShell(
         ) {
             composable(BottomNavDestination.HOME.route) {
                 HomeScreen(
-                    onOpenSettings = { navigateToTab(BottomNavDestination.SETTINGS) },
                     onNavigateToQibla = { navigateToTab(BottomNavDestination.QIBLA) },
                     onOpenTasbih = { navController.navigate(AppRoutes.TASBIH) },
                     onOpenAdhkar = { navController.navigate(AppRoutes.ADHKAR) },
+                    onOpenSukoon = { navController.navigate(AppRoutes.SUKOON) },
+                    onOpenNearbyMosques = { navController.navigate(AppRoutes.NEARBY_MOSQUES) },
                     onOpenTools = { navController.navigate(AppRoutes.TOOLS_HUB) },
                     onOpenQuranReader = { surahId, ayahNumber ->
                         navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
@@ -257,6 +262,10 @@ fun IslamicAppShell(
                 ToolsHubScreen(
                     onBack = { navController.popBackStack() },
                     onOpenAdhkar = { navController.navigate(AppRoutes.ADHKAR) },
+                    onOpenHisnulMuslim = { navController.navigate(AppRoutes.HISNUL_MUSLIM) },
+                    onOpenSukoon = { navController.navigate(AppRoutes.SUKOON) },
+                    onOpenSunniSchools = { navController.navigate(AppRoutes.SUNNI_SCHOOLS) },
+                    onOpenNearbyMosques = { navController.navigate(AppRoutes.NEARBY_MOSQUES) },
                     onOpenNamesOfAllah = { navController.navigate(AppRoutes.NAMES_OF_ALLAH) },
                     onOpenTasbih = { navController.navigate(AppRoutes.TASBIH) },
                     onOpenCalendar = { initialRamadan ->
@@ -267,6 +276,26 @@ fun IslamicAppShell(
             }
             composable(AppRoutes.ADHKAR) {
                 AdhkarScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(AppRoutes.HISNUL_MUSLIM) {
+                HisnulMuslimScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(AppRoutes.SUKOON) {
+                SukoonScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(AppRoutes.SUNNI_SCHOOLS) {
+                SunniSchoolsScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(AppRoutes.NEARBY_MOSQUES) {
+                NearbyMosquesScreen(
                     onBack = { navController.popBackStack() },
                 )
             }
