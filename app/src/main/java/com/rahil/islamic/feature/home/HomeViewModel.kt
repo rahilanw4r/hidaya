@@ -3,7 +3,12 @@ package com.rahil.islamic.feature.home
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rahil.islamic.audio.QuranAudioController
+import com.rahil.islamic.data.audio.ReciterCatalog
+import com.rahil.islamic.data.dailyayah.DailyAyahRepository
+import com.rahil.islamic.domain.DailyAyahCatalog
 import com.rahil.islamic.domain.PrayerTimeProvider
+import com.rahil.islamic.domain.model.DailyAyah
 import com.rahil.islamic.domain.model.PresetCities
 import com.rahil.islamic.domain.model.ThemeMode
 import com.rahil.islamic.domain.model.UserLocation
@@ -11,6 +16,7 @@ import com.rahil.islamic.domain.repository.AppPreferences
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
 import com.rahil.islamic.domain.repository.LocationRepository
 import com.rahil.islamic.domain.repository.QuranRepository
+import com.rahil.islamic.domain.repository.RecitersRepository
 import com.rahil.islamic.feature.widget.PrayerTimesWidgetProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -20,6 +26,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -34,6 +42,9 @@ class HomeViewModel @Inject constructor(
     private val preferencesRepository: AppPreferencesRepository,
     private val prayerAlarmScheduler: PrayerAlarmScheduler,
     private val quranRepository: QuranRepository,
+    private val dailyAyahRepository: DailyAyahRepository,
+    private val audioController: QuranAudioController,
+    private val recitersRepository: RecitersRepository,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -50,7 +61,70 @@ class HomeViewModel @Inject constructor(
     init {
         observePreferences()
         observeReadingProgress()
+        observeDailyAyah()
+        observePlaybackForDailyAyah()
         startCountdownTicker()
+    }
+
+    fun refreshDailyAyah() {
+        viewModelScope.launch {
+            val ayah = dailyAyahRepository.getOrCreateTodayAyah(forceNext = true)
+            _uiState.update { it.copy(dailyAyah = ayah) }
+        }
+    }
+
+    fun toggleDailyAyahBookmark() {
+        val current = _uiState.value.dailyAyah ?: return
+        viewModelScope.launch {
+            val updated = dailyAyahRepository.toggleBookmark(current)
+            _uiState.update { it.copy(dailyAyah = updated) }
+        }
+    }
+
+    fun toggleDailyAyahPlayback() {
+        val ayah = _uiState.value.dailyAyah ?: return
+        val playback = audioController.playbackState.value
+        if (playback.reciter != null && playback.currentSurahId == ayah.surahId) {
+            audioController.togglePlayPause()
+            return
+        }
+        viewModelScope.launch {
+            quranRepository.ensureInitialized()
+            val defaultReciter = ReciterCatalog.ENTRIES.first().info
+            val tracks = recitersRepository.observeTracksForReciter(defaultReciter.id).first()
+            if (tracks.isNotEmpty()) {
+                audioController.playSurah(defaultReciter, tracks, ayah.surahId)
+            }
+        }
+    }
+
+    fun dailyAyahShareText(): String? =
+        _uiState.value.dailyAyah?.let(DailyAyahCatalog::formatShareText)
+
+    private fun observeDailyAyah() {
+        viewModelScope.launch {
+            combine(
+                preferencesRepository.preferences,
+                dailyAyahRepository.reminderSettings,
+                quranRepository.observeBookmarks(),
+                quranRepository.observeTranslationPacks(),
+            ) { _, _, _, _ -> Unit }.collect {
+                val ayah = dailyAyahRepository.getOrCreateTodayAyah(forceNext = false)
+                _uiState.update { it.copy(dailyAyah = ayah) }
+            }
+        }
+    }
+
+    private fun observePlaybackForDailyAyah() {
+        viewModelScope.launch {
+            audioController.playbackState.collect { playback ->
+                val activeSurah = _uiState.value.dailyAyah?.surahId
+                val playing = activeSurah != null &&
+                    playback.isPlaying &&
+                    playback.currentSurahId == activeSurah
+                _uiState.update { it.copy(isDailyAyahPlaying = playing) }
+            }
+        }
     }
 
     /** Marks that the automatic startup location prompt has been displayed once. */

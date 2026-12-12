@@ -51,4 +51,6 @@
     <string name="settings_reset_defaults">إعادة تعيين الإعدادات</string>
     <string name="settings_reset_defaults_sub">استعادة الإعدادات الافتراضية للمظهر والصلاة والقراءة</string>
     <string name="settings_version">الإصدار</string>
+    <string name="daily_ayah_widget_title">آية اليوم</string>
+    <string name="widget_refresh">التالي</string>
 </resources>

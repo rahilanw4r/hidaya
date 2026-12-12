@@ -9,9 +9,11 @@ import com.rahil.islamic.data.room.QuranDao
 import com.rahil.islamic.data.room.ReadPageLogEntity
 import com.rahil.islamic.data.room.ReadingProgressEntity
 import com.rahil.islamic.data.room.SurahWithFavouriteRow
+import com.rahil.islamic.domain.DailyAyahCatalog
 import com.rahil.islamic.domain.model.AyahInfo
 import com.rahil.islamic.domain.model.AyahSearchHit
 import com.rahil.islamic.domain.model.BookmarkItem
+import com.rahil.islamic.domain.model.DailyAyah
 import com.rahil.islamic.domain.model.JuzSummary
 import com.rahil.islamic.domain.model.KhatamGoal
 import com.rahil.islamic.domain.model.MushafLine
@@ -267,6 +269,51 @@ class RoomQuranRepository @Inject constructor(
         normalizedArabicQuery: String,
     ): List<AyahSearchHit> =
         quranDao.searchAyahs(rawQuery, normalizedArabicQuery).map { it.toDomain() }
+
+    override suspend fun getAllAyahKeysOrdered(): List<String> =
+        quranDao.getAllAyahKeysOrdered()
+
+    override suspend fun getDailyAyahByKey(
+        ayahKey: String,
+        preferredPackId: String?,
+        fallbackLanguageName: String?,
+    ): DailyAyah? {
+        val row = quranDao.getDailyAyahRow(ayahKey) ?: return null
+
+        val explicitPack = preferredPackId
+            ?.takeIf { it.isNotBlank() && it != "active" }
+            ?.let { id -> quranDao.getTranslationPack(id)?.takeIf { it.isDownloaded } }
+
+        val appLangPack = if (explicitPack == null && !fallbackLanguageName.isNullOrBlank()) {
+            quranDao.getDownloadedPackForLanguage(fallbackLanguageName)
+        } else null
+
+        val activePack = explicitPack ?: appLangPack ?: quranDao.getEnabledCustomTranslationPack()
+
+        val (localizedText, localizedSource) = if (activePack != null && !activePack.isBundled) {
+            val text = quranDao.getTranslationTextForPack(activePack.id, ayahKey)
+            if (!text.isNullOrBlank()) text to activePack.author else null to null
+        } else if (activePack != null && activePack.id == "en_haleem") {
+            val text = quranDao.getTranslationTextForPack(activePack.id, ayahKey)
+            if (!text.isNullOrBlank()) text to activePack.author else null to null
+        } else {
+            null to null
+        }
+
+        return DailyAyah(
+            ayahKey = row.ayahKey,
+            surahId = row.surahId,
+            ayahNumber = row.ayahNumber,
+            surahNameEnglish = row.surahNameEnglish,
+            surahNameArabic = row.surahNameArabic,
+            textArabic = row.textUthmani,
+            translationEnglish = row.translationEn,
+            localizedTranslation = localizedText,
+            localizedTranslationSource = localizedSource,
+            themeLabel = DailyAyahCatalog.themeForKey(row.ayahKey),
+            isBookmarked = row.isBookmarked,
+        )
+    }
 
     private fun SurahWithFavouriteRow.toDomain() = SurahInfo(
         id = id,

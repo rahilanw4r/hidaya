@@ -51,4 +51,6 @@
     <string name="settings_reset_defaults">Ayarları sıfırla</string>
     <string name="settings_reset_defaults_sub">Görünüm, namaz, okuma ve bildirim ayarlarını sıfırla</string>
     <string name="settings_version">Sürüm</string>
+    <string name="daily_ayah_widget_title">GÜNÜN AYETİ • آية اليوم</string>
+    <string name="widget_refresh">Sonraki</string>
 </resources>
