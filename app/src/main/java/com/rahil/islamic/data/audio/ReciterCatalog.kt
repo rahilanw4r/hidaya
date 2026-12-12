@@ -601,6 +601,43 @@ object ReciterCatalog {
             baseUrl = "https://cdn.mp3quran.net/audio/okasha-kameny/r2",
             zeroPadSurah = true,
         ),
+        // Saudi Arabia (Madinah & Makkah Imams)
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1035,
+                name = "Salah Al-Budair",
+                initials = "SB",
+                country = "Saudi Arabia",
+                style = "Murattal",
+                isPopular = true,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/salah-budair/r1",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1036,
+                name = "Abdulmohsen Al-Qasim",
+                initials = "AQ",
+                country = "Saudi Arabia",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1",
+            zeroPadSurah = true,
+        ),
+        CatalogEntry(
+            info = ReciterInfo(
+                id = 1037,
+                name = "Adel Al-Kalbani",
+                initials = "AK",
+                country = "Saudi Arabia",
+                style = "Murattal",
+                isPopular = false,
+            ),
+            baseUrl = "https://cdn.mp3quran.net/audio/adel-kalbani/r1",
+            zeroPadSurah = true,
+        ),
     )
 
     fun byId(reciterId: Int): CatalogEntry? = ENTRIES.firstOrNull { it.info.id == reciterId }

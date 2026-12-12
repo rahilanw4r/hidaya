@@ -65,6 +65,7 @@ enum class AppLanguage(val label: String, val languageTag: String?) {
     URDU("اردو", "ur"),
     TURKISH("Türkçe", "tr"),
     INDONESIAN("Bahasa Indonesia", "id"),
+    PERSIAN("فارسی", "fa"),
 }
 
 /**

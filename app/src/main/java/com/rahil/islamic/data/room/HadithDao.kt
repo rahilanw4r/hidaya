@@ -55,10 +55,13 @@ interface HadithDao {
                      WHEN 'nawawi' THEN 1
                      WHEN 'bukhari' THEN 2
                      WHEN 'muslim' THEN 3
-                     WHEN 'abudawud' THEN 4
-                     WHEN 'tirmidhi' THEN 5
-                     WHEN 'nasai' THEN 6
-                     WHEN 'ibnmajah' THEN 7
+                     WHEN 'malik' THEN 4
+                     WHEN 'abudawud' THEN 5
+                     WHEN 'tirmidhi' THEN 6
+                     WHEN 'nasai' THEN 7
+                     WHEN 'ibnmajah' THEN 8
+                     WHEN 'qudsi' THEN 9
+                     WHEN 'dehlawi' THEN 10
                      ELSE 99
                  END ASC,
                  name ASC
