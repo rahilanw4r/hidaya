@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.rahil.islamic.BuildConfig
 import com.rahil.islamic.R
 import com.rahil.islamic.core.designsystem.components.IslamicGeometricMotif
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
@@ -60,7 +61,7 @@ fun PrivacyPolicyScreen(
     ) {
         IslamicScreenHeader(
             title = stringResource(R.string.settings_privacy_policy),
-            subtitle = "Zero tracking • Processed strictly on-device",
+            subtitle = "On-device worship • Transparent AdMob & Play Billing",
             navigationIcon = IslamicIcons.ArrowLeft,
             navigationContentDescription = "Navigate back",
             onNavigationClick = onBack,
@@ -110,12 +111,12 @@ fun PrivacyPolicyScreen(
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             Text(
-                                text = "Private by Design",
+                                text = "Private & Respectful by Design",
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                                 color = colors.textPrimary,
                             )
                             Text(
-                                text = "Hidaya requires no account and collects zero analytics, ads, or personal identifiers.",
+                                text = "Hidaya requires no account or login. Worship tools stay offline-first and ad-free, while optional downloads use Google Play Billing or opt-in AdMob rewarded videos.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.textMuted,
                             )
@@ -126,11 +127,12 @@ fun PrivacyPolicyScreen(
 
             PolicySectionCard(
                 icon = IslamicIcons.Info,
-                title = "1. Zero Data Collection",
+                title = "1. Account-Free & Minimal Data",
                 bullets = listOf(
-                    "No user registration, email sign-in, or personal profiles.",
-                    "No advertising IDs, analytics SDKs, crash telemetry beacons, or behavioral tracking.",
-                    "Effective date: December 2026 • Package ID: com.rahil.islamic.",
+                    "No user registration, phone number, email sign-in, or personal Hidaya user profiles.",
+                    "If you opt to watch rewarded video ads or remain on the free tier, Google AdMob and Google UMP Consent SDK process the Advertising ID (AD_ID), IP-derived coarse region, and ad interaction metrics under your consent preferences.",
+                    "If you purchase Hidaya Pro (Monthly, Yearly, or Lifetime), payments and subscription verification are handled solely by Google Play Billing.",
+                    "Effective date: December 2026 • Package ID: ${BuildConfig.APPLICATION_ID}.",
                 ),
             )
 

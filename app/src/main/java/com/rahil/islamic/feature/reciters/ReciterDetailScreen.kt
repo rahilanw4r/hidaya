@@ -29,6 +29,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,6 +51,8 @@ import com.rahil.islamic.core.theme.ArabicTypography
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.domain.model.PackDownloadProgress
 import com.rahil.islamic.domain.model.ReciterTrack
+import com.rahil.islamic.feature.pro.ProViewModel
+import com.rahil.islamic.feature.pro.RewardedDownloadGateSheet
 
 /**
  * Reciter detail screen listing all 114 Surahs with play, offline download, repeat, and speed controls.
@@ -55,12 +60,16 @@ import com.rahil.islamic.domain.model.ReciterTrack
 @Composable
 fun ReciterDetailScreen(
     onBack: () -> Unit,
+    onOpenProUpgrade: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: ReciterDetailViewModel = hiltViewModel(),
+    proViewModel: ProViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val monetizationState by proViewModel.state.collectAsStateWithLifecycle()
     val colors = IslamicThemeTokens.colors
     val reciter = uiState.reciter
+    var gatedTrack by remember { mutableStateOf<ReciterTrack?>(null) }
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
@@ -191,7 +200,13 @@ fun ReciterDetailScreen(
                         isPlaying = isPlaying,
                         downloadProgress = dlProgress,
                         onPlayClick = { viewModel.playSurah(track.surahId) },
-                        onDownloadClick = { viewModel.downloadSurah(track) },
+                        onDownloadClick = {
+                            if (monetizationState.hasAdFreeAccess) {
+                                viewModel.downloadSurah(track)
+                            } else {
+                                gatedTrack = track
+                            }
+                        },
                         onCancelDownload = { viewModel.cancelDownload(track) },
                         onDeleteDownload = { viewModel.deleteDownload(track) },
                     )
@@ -202,6 +217,17 @@ fun ReciterDetailScreen(
                 }
             }
         }
+    }
+
+    gatedTrack?.let { track ->
+        RewardedDownloadGateSheet(
+            itemTitle = "Surah ${track.surahNameEnglish} (${reciter?.name ?: "Reciter"})",
+            monetizationState = monetizationState,
+            proViewModel = proViewModel,
+            onDismiss = { gatedTrack = null },
+            onUnlockedDownload = { viewModel.downloadSurah(track) },
+            onOpenProUpgrade = onOpenProUpgrade,
+        )
     }
 }
 
