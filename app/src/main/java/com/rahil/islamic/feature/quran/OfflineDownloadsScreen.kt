@@ -75,7 +75,7 @@ fun OfflineDownloadsScreen(
             item(key = "study_packs_header") {
                 SectionHeader(
                     title = "Mushaf & Tajweed",
-                    trailing = "Quran.com v4",
+                    trailing = "Offline Packs",
                 )
             }
 

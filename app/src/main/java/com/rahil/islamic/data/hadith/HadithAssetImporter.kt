@@ -108,11 +108,11 @@ class HadithAssetImporter @Inject constructor(
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** Ensures all 7 Hadith collections and chapter metadata are present in Room. */
+    /** Ensures all 10 Hadith collections and chapter metadata are present in Room. */
     suspend fun ensureImported() {
-        if (hadithDao.getCollectionCount() >= 7) return
+        if (hadithDao.getCollectionCount() >= 10) return
         mutex.withLock {
-            if (hadithDao.getCollectionCount() >= 7) return
+            if (hadithDao.getCollectionCount() >= 10) return
             withContext(Dispatchers.IO) {
                 val indexRaw = context.assets.open(INDEX_ASSET_PATH).bufferedReader().use { it.readText() }
                 val indexPayload = json.decodeFromString<CollectionsIndexPayload>(indexRaw)
