@@ -117,8 +117,12 @@ class HijriCalendarViewModel @Inject constructor(
                 state.grid.hijriMonth,
                 delta,
             )
+            if (nextYear !in 1350..1550) return@update state
+            val nextGrid = runCatching {
+                IslamicCalendarProvider.buildHijriMonth(nextYear, nextMonth)
+            }.getOrNull() ?: return@update state
             state.copy(
-                grid = IslamicCalendarProvider.buildHijriMonth(nextYear, nextMonth),
+                grid = nextGrid,
                 selectedDay = null,
             )
         }

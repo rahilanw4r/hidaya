@@ -104,7 +104,15 @@ class CurrencyRatesRepository @Inject constructor(
                 readTimeout = 8_000
                 setRequestProperty("User-Agent", "HidayaApp/1.0")
             }
-            val body = conn.inputStream.bufferedReader().use { it.readText() }
+            val body = try {
+                val code = conn.responseCode
+                if (code !in 200..299) {
+                    error("HTTP $code while refreshing FX rates")
+                }
+                conn.inputStream.bufferedReader().use { it.readText() }
+            } finally {
+                conn.disconnect()
+            }
             val snapshot = FxRatesParser.parseRatesJson(body, isLive = true)
             require(snapshot.currencies.isNotEmpty()) { "Empty exchange rates payload" }
             snapshot

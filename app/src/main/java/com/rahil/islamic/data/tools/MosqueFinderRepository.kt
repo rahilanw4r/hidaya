@@ -186,6 +186,14 @@ class MosqueFinderRepository @Inject constructor() {
             readTimeout = 9_000
             setRequestProperty("User-Agent", "HidayaApp/1.0 (https://github.com/rahilanw4r/islamic)")
         }
-        return conn.inputStream.bufferedReader().use { it.readText() }
+        return try {
+            val code = conn.responseCode
+            if (code !in 200..299) {
+                error("HTTP $code while querying nearby mosques")
+            }
+            conn.inputStream.bufferedReader().use { it.readText() }
+        } finally {
+            conn.disconnect()
+        }
     }
 }
