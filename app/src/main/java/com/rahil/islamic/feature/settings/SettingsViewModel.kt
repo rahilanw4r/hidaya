@@ -1,14 +1,17 @@
 package com.rahil.islamic.feature.settings
 
+import android.app.Activity
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rahil.islamic.data.monetization.MonetizationManager
 import com.rahil.islamic.domain.model.AdhanAlertMode
 import com.rahil.islamic.domain.model.AppLanguage
 import com.rahil.islamic.domain.model.AsrMadhab
 import com.rahil.islamic.domain.model.AudioQuality
 import com.rahil.islamic.domain.model.DistanceUnit
 import com.rahil.islamic.domain.model.HighLatitudePreference
+import com.rahil.islamic.domain.model.MonetizationState
 import com.rahil.islamic.domain.model.PrayerCalculationMethod
 import com.rahil.islamic.domain.model.PrayerManualAdjustments
 import com.rahil.islamic.domain.model.ThemeMode
@@ -34,7 +37,15 @@ class SettingsViewModel @Inject constructor(
     private val preferencesRepository: AppPreferencesRepository,
     private val qiblaPreferencesRepository: QiblaPreferencesRepository,
     private val prayerAlarmScheduler: PrayerAlarmScheduler,
+    private val monetizationManager: MonetizationManager,
 ) : ViewModel() {
+
+    /** Observable Pro / Rewarded Pass / UMP Consent state. */
+    val monetizationState: StateFlow<MonetizationState> = monetizationManager.state
+
+    fun openPrivacyOptions(activity: Activity) {
+        monetizationManager.showPrivacyOptions(activity)
+    }
 
     /** Observable stream of persisted [AppPreferences]. */
     val preferences: StateFlow<AppPreferences> = preferencesRepository.preferences

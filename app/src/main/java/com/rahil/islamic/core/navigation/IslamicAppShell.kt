@@ -37,6 +37,7 @@ import com.rahil.islamic.feature.hadith.BooksScreen
 import com.rahil.islamic.feature.hadith.HadithChapterReaderScreen
 import com.rahil.islamic.feature.hadith.HadithChaptersScreen
 import com.rahil.islamic.feature.home.HomeScreen
+import com.rahil.islamic.feature.pro.ProScreen
 import com.rahil.islamic.feature.qibla.QiblaScreen
 import com.rahil.islamic.feature.quran.OfflineDownloadsScreen
 import com.rahil.islamic.feature.quran.QuranReaderScreen
@@ -195,6 +196,7 @@ fun IslamicAppShell(
             ) {
                 ReciterDetailScreen(
                     onBack = { navController.popBackStack() },
+                    onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
                 )
             }
             composable(BottomNavDestination.BOOKS.route) {
@@ -207,6 +209,7 @@ fun IslamicAppShell(
                             AppRoutes.hadithReader(collectionId, chapterNumber, hadithNumber),
                         )
                     },
+                    onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
                 )
             }
             composable(
@@ -220,6 +223,7 @@ fun IslamicAppShell(
                             AppRoutes.hadithReader(collectionId, chapterNumber, targetHadith),
                         )
                     },
+                    onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
                 )
             }
             composable(
@@ -246,6 +250,12 @@ fun IslamicAppShell(
                     onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                     onOpenTools = { navController.navigate(AppRoutes.TOOLS_HUB) },
                     onOpenPrivacyPolicy = { navController.navigate(AppRoutes.PRIVACY_POLICY) },
+                    onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
+                )
+            }
+            composable(AppRoutes.PRO_UPGRADE) {
+                ProScreen(
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(AppRoutes.PRIVACY_POLICY) {
@@ -325,6 +335,7 @@ fun IslamicAppShell(
             composable(AppRoutes.QURAN_DOWNLOADS) {
                 OfflineDownloadsScreen(
                     onBack = { navController.popBackStack() },
+                    onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
                 )
             }
             composable(AppRoutes.QURAN_SEARCH) {

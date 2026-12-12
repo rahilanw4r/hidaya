@@ -31,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rahil.islamic.core.designsystem.components.HidayaSplashOverlay
 import com.rahil.islamic.core.navigation.IslamicAppShell
 import com.rahil.islamic.core.theme.IslamicTheme
+import com.rahil.islamic.data.monetization.MonetizationManager
 import com.rahil.islamic.domain.model.AppLanguage
 import com.rahil.islamic.domain.model.ThemeMode
 import com.rahil.islamic.domain.repository.AppPreferences
@@ -45,6 +46,14 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var appPreferencesRepository: AppPreferencesRepository
+
+    @Inject
+    lateinit var monetizationManager: MonetizationManager
+
+    override fun onStart() {
+        super.onStart()
+        monetizationManager.onActivityStarted(this)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

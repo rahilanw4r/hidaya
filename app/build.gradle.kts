@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -12,7 +14,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.rahil.islamic"
+        applicationId = "com.bootscreen.hidaya"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -22,14 +24,64 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
+    val keystorePropsFile = rootProject.file("keystore.properties")
+    val keystoreProps = Properties().apply {
+        if (keystorePropsFile.exists()) {
+            keystorePropsFile.inputStream().use(::load)
+        }
+    }
+
+    signingConfigs {
+        val storePath = keystoreProps.getProperty("storeFile")
+            ?: System.getenv("HIDAYA_KEYSTORE_PATH")
+        val storePass = keystoreProps.getProperty("storePassword")
+            ?: System.getenv("HIDAYA_KEYSTORE_PASSWORD")
+        val alias = keystoreProps.getProperty("keyAlias")
+            ?: System.getenv("HIDAYA_KEY_ALIAS")
+        val keyPass = keystoreProps.getProperty("keyPassword")
+            ?: System.getenv("HIDAYA_KEY_PASSWORD")
+        val resolvedStore = storePath?.let { rootProject.file(it) }
+        if (resolvedStore != null && resolvedStore.exists() &&
+            !storePass.isNullOrBlank() && !alias.isNullOrBlank() && !keyPass.isNullOrBlank()
+        ) {
+            create("release") {
+                storeFile = resolvedStore
+                storePassword = storePass
+                keyAlias = alias
+                keyPassword = keyPass
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            manifestPlaceholders["ADMOB_APP_ID"] = "ca-app-pub-3940256099942544~3347511713"
+            buildConfigField(
+                "String",
+                "ADMOB_REWARDED_AD_UNIT_ID",
+                "\"ca-app-pub-3940256099942544/5224354917\"",
+            )
+        }
         release {
+            manifestPlaceholders["ADMOB_APP_ID"] = "ca-app-pub-6655643416472136~4827781576"
+            buildConfigField(
+                "String",
+                "ADMOB_REWARDED_AD_UNIT_ID",
+                "\"ca-app-pub-6655643416472136/5560785453\"",
+            )
+            signingConfigs.findByName("release")?.let { signingConfig = it }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+        }
+    }
+
+    bundle {
+        language {
+            enableSplit = false
         }
     }
 
@@ -87,6 +139,9 @@ dependencies {
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.common)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.play.services.ads)
+    implementation(libs.google.ump)
+    implementation(libs.play.billing)
 
     debugImplementation(libs.androidx.compose.ui.tooling)
 

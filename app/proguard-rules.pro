@@ -39,3 +39,7 @@
 # Adhan2 & kotlinx-datetime
 -dontwarn kotlinx.datetime.**
 -dontwarn org.slf4j.**
+
+# Google Play Billing & AdMob / UMP Consent
+-keep class com.android.billingclient.api.** { *; }
+-dontwarn com.google.android.gms.ads.**
