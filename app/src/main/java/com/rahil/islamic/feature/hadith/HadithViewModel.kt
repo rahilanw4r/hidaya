@@ -8,15 +8,20 @@ import com.rahil.islamic.data.downloads.OfflinePackScheduler
 import com.rahil.islamic.domain.model.HadithChapterInfo
 import com.rahil.islamic.domain.model.HadithCollectionInfo
 import com.rahil.islamic.domain.model.HadithItem
+import com.rahil.islamic.domain.model.HadithReadingHistory
 import com.rahil.islamic.domain.model.PackDownloadProgress
 import com.rahil.islamic.domain.repository.HadithRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Tabs on the Books (Hadith library) screen. */
@@ -28,10 +33,17 @@ enum class BooksTab(val label: String) {
 /** Immutable UI state for [BooksScreen]. */
 data class BooksUiState(
     val selectedTab: BooksTab = BooksTab.COLLECTIONS,
+    val selectedCategory: String = ALL_CATEGORIES,
+    val categories: List<String> = listOf(ALL_CATEGORIES),
     val collections: List<HadithCollectionInfo> = emptyList(),
     val bookmarks: List<HadithItem> = emptyList(),
+    val readingHistory: HadithReadingHistory? = null,
     val activeDownloads: Map<String, PackDownloadProgress> = emptyMap(),
-)
+) {
+    companion object {
+        const val ALL_CATEGORIES = "All"
+    }
+}
 
 /**
  * ViewModel backing the Books (Hadith library) tab.
@@ -43,17 +55,41 @@ class BooksViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val selectedTab = MutableStateFlow(BooksTab.COLLECTIONS)
+    private val selectedCategory = MutableStateFlow(BooksUiState.ALL_CATEGORIES)
 
     val uiState: StateFlow<BooksUiState> = combine(
         selectedTab,
+        selectedCategory,
         hadithRepository.observeCollections(),
         hadithRepository.observeBookmarks(),
+        hadithRepository.observeReadingHistory(),
         packScheduler.observeDownloads(),
-    ) { tab, collections, bookmarks, downloads ->
+    ) { values ->
+        val tab = values[0] as BooksTab
+        val category = values[1] as String
+        @Suppress("UNCHECKED_CAST")
+        val collections = values[2] as List<HadithCollectionInfo>
+        @Suppress("UNCHECKED_CAST")
+        val bookmarks = values[3] as List<HadithItem>
+        val history = values[4] as HadithReadingHistory?
+        @Suppress("UNCHECKED_CAST")
+        val downloads = values[5] as Map<String, PackDownloadProgress>
+
+        val availableCategories = listOf(BooksUiState.ALL_CATEGORIES) +
+            collections.map { it.category }.distinct()
+        val visibleCollections = if (category == BooksUiState.ALL_CATEGORIES) {
+            collections
+        } else {
+            collections.filter { it.category == category }
+        }
+
         BooksUiState(
             selectedTab = tab,
-            collections = collections,
+            selectedCategory = category,
+            categories = availableCategories,
+            collections = visibleCollections,
             bookmarks = bookmarks,
+            readingHistory = history,
             activeDownloads = downloads,
         )
     }.stateIn(
@@ -70,6 +106,10 @@ class BooksViewModel @Inject constructor(
 
     fun selectTab(tab: BooksTab) {
         selectedTab.value = tab
+    }
+
+    fun selectCategory(category: String) {
+        selectedCategory.value = category
     }
 
     fun downloadCollection(collectionId: String) {
@@ -276,7 +316,20 @@ class HadithChapterReaderViewModel @Inject constructor(
             isLoading.value = true
             errorMessage.value = null
             hadithRepository.ensureChapterLoaded(collectionId, chapterNumber)
-                .onSuccess { isLoading.value = false }
+                .onSuccess {
+                    isLoading.value = false
+                    val snapshot = uiState.value
+                    val firstNum = snapshot.targetHadithNumber
+                        ?: snapshot.hadiths.firstOrNull()?.hadithNumber
+                        ?: "1"
+                    hadithRepository.recordReadingHistory(
+                        collectionId = collectionId,
+                        collectionName = snapshot.collectionName,
+                        chapterNumber = chapterNumber,
+                        chapterTitle = snapshot.chapterTitle,
+                        hadithNumber = firstNum,
+                    )
+                }
                 .onFailure { error ->
                     isLoading.value = false
                     errorMessage.value = error.message ?: "Unable to load chapter offline."
@@ -287,6 +340,84 @@ class HadithChapterReaderViewModel @Inject constructor(
     fun toggleBookmark(hadith: HadithItem) {
         viewModelScope.launch {
             hadithRepository.toggleBookmark(hadith)
+        }
+    }
+}
+
+/** Immutable state for [HadithSearchScreen]. */
+data class HadithSearchUiState(
+    val query: String = "",
+    val selectedCollectionId: String? = null,
+    val collections: List<HadithCollectionInfo> = emptyList(),
+    val isSearching: Boolean = false,
+    val results: List<HadithItem> = emptyList(),
+)
+
+/**
+ * ViewModel powering indexed offline search across Hadith text, narrators, chapters, and numbers.
+ */
+@HiltViewModel
+class HadithSearchViewModel @Inject constructor(
+    private val hadithRepository: HadithRepository,
+) : ViewModel() {
+
+    private val queryFlow = MutableStateFlow("")
+    private val collectionFilterFlow = MutableStateFlow<String?>(null)
+    private val isSearchingFlow = MutableStateFlow(false)
+    private val resultsFlow = MutableStateFlow<List<HadithItem>>(emptyList())
+    private var searchJob: Job? = null
+
+    val uiState: StateFlow<HadithSearchUiState> = combine(
+        queryFlow,
+        collectionFilterFlow,
+        hadithRepository.observeCollections(),
+        isSearchingFlow,
+        resultsFlow,
+    ) { query, filterId, collections, searching, results ->
+        HadithSearchUiState(
+            query = query,
+            selectedCollectionId = filterId,
+            collections = collections,
+            isSearching = searching,
+            results = results,
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = HadithSearchUiState(),
+    )
+
+    init {
+        viewModelScope.launch {
+            hadithRepository.ensureInitialized()
+        }
+    }
+
+    fun onQueryChanged(query: String) {
+        queryFlow.value = query
+        triggerSearch()
+    }
+
+    fun selectCollectionFilter(collectionId: String?) {
+        collectionFilterFlow.value = collectionId
+        triggerSearch()
+    }
+
+    private fun triggerSearch() {
+        searchJob?.cancel()
+        val currentQuery = queryFlow.value
+        val filter = collectionFilterFlow.value
+        if (currentQuery.trim().isEmpty()) {
+            isSearchingFlow.value = false
+            resultsFlow.value = emptyList()
+            return
+        }
+        searchJob = viewModelScope.launch {
+            delay(180L)
+            isSearchingFlow.value = true
+            val found = hadithRepository.searchHadiths(currentQuery, filter)
+            resultsFlow.value = found
+            isSearchingFlow.value = false
         }
     }
 }
