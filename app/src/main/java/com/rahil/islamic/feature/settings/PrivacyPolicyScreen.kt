@@ -148,8 +148,8 @@ fun PrivacyPolicyScreen(
                 icon = IslamicIcons.Download,
                 title = "3. Offline Storage & Optional Downloads",
                 bullets = listOf(
-                    "Quran Uthmani text, Adhkar, 99 Names, bookmarks, Khatam progress, and settings are stored locally via Android Room and DataStore.",
-                    "Network requests happen only when you stream recitations or download Quran translations, Tajweed, Mushaf packs, Hadith books, or ayah sync timestamps from Quran.com / QuranCDN / fawazahmed0 datasets.",
+                    "Quran Uthmani text, Adhkar, 99 Names, bookmarks, Khatam progress, and settings are stored locally via on-device storage.",
+                    "Network requests happen only when you stream audio recitations or optionally download translations, Tajweed script, Mushaf layout, or Hadith books.",
                 ),
             )
 

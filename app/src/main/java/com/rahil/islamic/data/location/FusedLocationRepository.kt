@@ -7,8 +7,11 @@ import android.content.pm.PackageManager
 import android.location.Address
 import android.location.Geocoder
 import android.location.Location
+import android.location.LocationManager
 import android.os.Build
 import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import androidx.core.os.CancellationSignal
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.Granularity
 import com.google.android.gms.location.LocationServices
@@ -26,9 +29,11 @@ import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
- * Location repository backed by Google Play Services Fused Location Provider.
+ * Multi-provider location repository backed by Fused Location Provider with fast timeouts
+ * and native Android [LocationManager] fallback for broad device compatibility.
  */
 @Singleton
 class FusedLocationRepository @Inject constructor(
@@ -36,6 +41,7 @@ class FusedLocationRepository @Inject constructor(
 ) : LocationRepository {
 
     private val fusedClient = LocationServices.getFusedLocationProviderClient(context)
+    private val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager
 
     override fun hasLocationPermission(): Boolean {
         val coarseGranted = ContextCompat.checkSelfPermission(
@@ -60,32 +66,56 @@ class FusedLocationRepository @Inject constructor(
                 context,
                 Manifest.permission.ACCESS_FINE_LOCATION,
             ) == PackageManager.PERMISSION_GRANTED
-            val priority = if (fineGranted) {
-                Priority.PRIORITY_HIGH_ACCURACY
-            } else {
-                Priority.PRIORITY_BALANCED_POWER_ACCURACY
+
+            val systemLocationEnabled = locationManager?.let {
+                LocationManagerCompat.isLocationEnabled(it)
+            } ?: true
+
+            var bestLocation: Location? = null
+
+            if (systemLocationEnabled) {
+                if (fineGranted) {
+                    bestLocation = queryFusedCurrentLocation(
+                        priority = Priority.PRIORITY_HIGH_ACCURACY,
+                        granularity = Granularity.GRANULARITY_FINE,
+                        timeoutMs = 4_500L,
+                    )
+                }
+
+                if (bestLocation == null) {
+                    bestLocation = queryFusedCurrentLocation(
+                        priority = Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                        granularity = Granularity.GRANULARITY_PERMISSION_LEVEL,
+                        timeoutMs = 3_500L,
+                    )
+                }
             }
-            val request = CurrentLocationRequest.Builder()
-                .setPriority(priority)
-                .setGranularity(
-                    if (fineGranted) Granularity.GRANULARITY_FINE else Granularity.GRANULARITY_PERMISSION_LEVEL,
+
+            val fusedCached = withTimeoutOrNull(1_500L) {
+                runCatching { fusedClient.lastLocation.awaitResult() }.getOrNull()
+            }
+            bestLocation = selectMoreAccurateLocation(bestLocation, fusedCached)
+
+            if (bestLocation == null && systemLocationEnabled) {
+                bestLocation = queryPlatformCurrentLocation(fineGranted = fineGranted)
+            }
+
+            if (bestLocation == null) {
+                bestLocation = queryBestPlatformLastKnown()
+            }
+
+            val resolvedLocation = bestLocation
+                ?: error(
+                    if (!systemLocationEnabled) {
+                        "Location services are turned off in device settings."
+                    } else {
+                        "Unable to determine device location right now."
+                    },
                 )
-                .setDurationMillis(10_000L)
-                .setMaxUpdateAgeMillis(15_000L)
-                .build()
 
-            val cancellationToken = CancellationTokenSource()
-            val freshLocation = runCatching {
-                fusedClient
-                    .getCurrentLocation(request, cancellationToken.token)
-                    .awaitResult(onCancel = { cancellationToken.cancel() })
-            }.getOrNull()
-
-            val cachedLocation = runCatching { fusedClient.lastLocation.awaitResult() }.getOrNull()
-            val resolvedLocation = selectMoreAccurateLocation(freshLocation, cachedLocation)
-                ?: error("Unable to determine device location. Ensure location services are enabled.")
-
-            val cityName = resolveCityName(resolvedLocation)
+            val cityName = withTimeoutOrNull(3_000L) {
+                resolveCityName(resolvedLocation)
+            }
             UserLocation(
                 latitude = resolvedLocation.latitude,
                 longitude = resolvedLocation.longitude,
@@ -95,15 +125,90 @@ class FusedLocationRepository @Inject constructor(
         }
     }
 
-    private fun selectMoreAccurateLocation(fresh: Location?, cached: Location?): Location? {
-        if (fresh == null) return cached
-        if (cached == null) return fresh
+    @SuppressLint("MissingPermission")
+    private suspend fun queryFusedCurrentLocation(
+        priority: Int,
+        granularity: Int,
+        timeoutMs: Long,
+    ): Location? = withTimeoutOrNull(timeoutMs) {
+        val cancellationToken = CancellationTokenSource()
+        val request = CurrentLocationRequest.Builder()
+            .setPriority(priority)
+            .setGranularity(granularity)
+            .setDurationMillis(timeoutMs)
+            .setMaxUpdateAgeMillis(60_000L)
+            .build()
+        runCatching {
+            fusedClient
+                .getCurrentLocation(request, cancellationToken.token)
+                .awaitResult(onCancel = { cancellationToken.cancel() })
+        }.getOrNull()
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun queryPlatformCurrentLocation(fineGranted: Boolean): Location? {
+        val lm = locationManager ?: return null
+        val providers = buildList {
+            if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                add(LocationManager.NETWORK_PROVIDER)
+            }
+            if (fineGranted && lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                add(LocationManager.GPS_PROVIDER)
+            }
+        }
+        for (provider in providers) {
+            val loc = withTimeoutOrNull(3_500L) {
+                suspendCancellableCoroutine { cont ->
+                    val signal = CancellationSignal()
+                    cont.invokeOnCancellation { signal.cancel() }
+                    runCatching {
+                        LocationManagerCompat.getCurrentLocation(
+                            lm,
+                            provider,
+                            signal,
+                            ContextCompat.getMainExecutor(context),
+                        ) { location ->
+                            if (cont.isActive) cont.resume(location)
+                        }
+                    }.onFailure {
+                        if (cont.isActive) cont.resume(null)
+                    }
+                }
+            }
+            if (loc != null) return loc
+        }
+        return null
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun queryBestPlatformLastKnown(): Location? {
+        val lm = locationManager ?: return null
+        val providers = listOf(
+            LocationManager.GPS_PROVIDER,
+            LocationManager.NETWORK_PROVIDER,
+            LocationManager.PASSIVE_PROVIDER,
+        )
+        var best: Location? = null
+        for (provider in providers) {
+            val candidate = runCatching { lm.getLastKnownLocation(provider) }.getOrNull()
+            best = selectMoreAccurateLocation(best, candidate)
+        }
+        return best
+    }
+
+    private fun selectMoreAccurateLocation(first: Location?, second: Location?): Location? {
+        if (first == null) return second
+        if (second == null) return first
         val recentAgeMs = 120_000L
-        val ageDelta = fresh.time - cached.time
-        return if (cached.hasAccuracy() && fresh.hasAccuracy() && cached.accuracy < fresh.accuracy && ageDelta < recentAgeMs) {
-            cached
+        val ageDelta = first.time - second.time
+        return if (second.hasAccuracy() && first.hasAccuracy() &&
+            second.accuracy < first.accuracy && ageDelta < recentAgeMs
+        ) {
+            second
+        } else if (second.time > first.time + recentAgeMs) {
+            second
         } else {
-            fresh
+            first
         }
     }
 
@@ -112,20 +217,24 @@ class FusedLocationRepository @Inject constructor(
         val geocoder = Geocoder(context, Locale.getDefault())
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             suspendCancellableCoroutine { cont ->
-                geocoder.getFromLocation(
-                    location.latitude,
-                    location.longitude,
-                    1,
-                    object : Geocoder.GeocodeListener {
-                        override fun onGeocode(addresses: MutableList<Address>) {
-                            if (cont.isActive) cont.resume(addresses.firstOrNull()?.extractLocality())
-                        }
+                runCatching {
+                    geocoder.getFromLocation(
+                        location.latitude,
+                        location.longitude,
+                        1,
+                        object : Geocoder.GeocodeListener {
+                            override fun onGeocode(addresses: MutableList<Address>) {
+                                if (cont.isActive) cont.resume(addresses.firstOrNull()?.extractLocality())
+                            }
 
-                        override fun onError(errorMessage: String?) {
-                            if (cont.isActive) cont.resume(null)
-                        }
-                    },
-                )
+                            override fun onError(errorMessage: String?) {
+                                if (cont.isActive) cont.resume(null)
+                            }
+                        },
+                    )
+                }.onFailure {
+                    if (cont.isActive) cont.resume(null)
+                }
             }
         } else {
             withContext(Dispatchers.IO) {

@@ -159,20 +159,20 @@ fun SettingsScreen(
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Hidaya — Calm, offline-first Quran, Qibla, Prayer Times, Hadith, and Adhkar app: https://t.me/HadiyaApp",
+                "Hidaya — Calm, offline-first Quran, Qibla, Prayer Times, Hadith, and Adhkar app: https://t.me/HidayaApp",
             )
         }
         context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.settings_share_app)))
     }
 
     val openTelegramChannel: () -> Unit = {
-        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/HadiyaApp"))
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/HidayaApp"))
         runCatching {
             context.startActivity(intent)
         }.onFailure {
             android.widget.Toast.makeText(
                 context,
-                "Open https://t.me/HadiyaApp to join our channel",
+                "Open https://t.me/HidayaApp to join our channel",
                 android.widget.Toast.LENGTH_LONG,
             ).show()
         }
@@ -359,7 +359,7 @@ fun SettingsScreen(
             SettingsRowWithIcon(
                 icon = IslamicIcons.Send,
                 title = "Join Telegram Channel",
-                trailingValue = "t.me/HadiyaApp",
+                trailingValue = "t.me/HidayaApp",
                 onClick = openTelegramChannel,
             )
             SettingsRowWithIcon(
@@ -529,19 +529,18 @@ fun SettingsScreen(
                 SettingsSheet.TERMS -> InfoSheetContent(
                     title = stringResource(R.string.settings_terms),
                     paragraphs = listOf(
-                        "Prayer times are computed on-device using the open-source Adhan library (batoulapps/adhan-kotlin).",
-                        "Quran Uthmani text, Juz/page indexing, Tajweed markup, and translations are loaded from quran-json and Quran.com API v4.",
-                        "Hadith collections and scholar gradings are loaded from the open hadith-api datasets (fawazahmed0).",
-                        "Reciter portraits are bundled from Public Domain, GODL-India, and permissive Wikimedia Commons sources.",
-                        "Adhkar and Asma-ul-Husna datasets are bundled from fitrahive/dua-dhikr and AlAdhan.",
-                        "Typography uses Inter and Amiri Quran under the SIL Open Font License.",
+                        "Prayer times are computed on-device using standard astronomical calculations.",
+                        "Quran Uthmani text, Juz and page indexing, Qira'at scripts, Tajweed markup, and translations are compiled from verified scholarly editions.",
+                        "Hadith collections and classical grading annotations are presented from authentic Sunnah compilations.",
+                        "Adhkar, Hisnul Muslim, Sukoon supplications, and the 99 Names of Allah are curated from verified Sunnah works.",
+                        "Typography uses Inter and Amiri Quran under open font licensing.",
                     ),
                 )
                 SettingsSheet.ABOUT_APP -> InfoSheetContent(
                     title = "About ${stringResource(R.string.app_name)}",
                     paragraphs = listOf(
                         "Hidaya is an independent, offline-first Islamic worship companion designed for calm focus — zero ads, zero subscriptions, and zero analytics tracking.",
-                        "Updates & announcements channel: https://t.me/HadiyaApp",
+                        "Updates & announcements channel: https://t.me/HidayaApp",
                         "Support, bug reports & feature requests: $SUPPORT_EMAIL",
                         "Version ${BuildConfig.VERSION_NAME} • Package com.rahil.islamic",
                     ),
