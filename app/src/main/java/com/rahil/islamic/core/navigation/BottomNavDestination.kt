@@ -43,6 +43,7 @@ object AppRoutes {
     const val RECITER_DETAIL = "reciters/{reciterId}"
     const val HADITH_CHAPTERS = "hadith/{collectionId}"
     const val HADITH_READER = "hadith/{collectionId}/chapter/{chapterNumber}?hadith={targetHadith}"
+    const val HADITH_SEARCH = "hadith/search"
 
     fun hijriCalendar(ramadanTab: Boolean = false): String =
         if (ramadanTab) "tools/calendar?tab=ramadan" else "tools/calendar?tab=hijri"

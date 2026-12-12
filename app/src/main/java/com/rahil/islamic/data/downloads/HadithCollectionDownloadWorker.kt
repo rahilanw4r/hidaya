@@ -5,6 +5,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.rahil.islamic.data.hadith.BasetHadithParser
 import com.rahil.islamic.data.hadith.HadithApiResponse
 import com.rahil.islamic.data.hadith.HadithAssetImporter
 import com.rahil.islamic.data.room.HadithDao
@@ -43,43 +44,65 @@ class HadithCollectionDownloadWorker @AssistedInject constructor(
                 ),
             )
 
-            val engBody = TranslationDownloadWorker.fetchUrl(
-                "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-$collectionId.min.json",
-            )
-            setProgress(
-                workDataOf(
-                    TranslationDownloadWorker.KEY_PACK_ID to packId,
-                    TranslationDownloadWorker.KEY_PROGRESS to 35,
-                ),
-            )
-
-            val araBody = TranslationDownloadWorker.fetchUrl(
-                "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-$collectionId.min.json",
-            )
-            setProgress(
-                workDataOf(
-                    TranslationDownloadWorker.KEY_PACK_ID to packId,
-                    TranslationDownloadWorker.KEY_PROGRESS to 60,
-                ),
-            )
-
-            val engParsed = json.decodeFromString<HadithApiResponse>(engBody)
-            val araMap = json.decodeFromString<HadithApiResponse>(araBody).hadiths.associate { item ->
-                HadithAssetImporter.normalizeHadithNumber(item.hadithnumber) to item.text
-            }
-
-            val entities = engParsed.hadiths.map { item ->
-                val num = HadithAssetImporter.normalizeHadithNumber(item.hadithnumber)
-                HadithEntity(
-                    hadithKey = "${collectionId}_$num",
-                    collectionId = collectionId,
-                    chapterNumber = item.reference?.book?.takeIf { it > 0 } ?: 1,
-                    hadithNumber = num,
-                    hadithSort = num.toDoubleOrNull() ?: 0.0,
-                    textArabic = araMap[num].orEmpty(),
-                    textEnglish = item.text,
-                    grading = HadithAssetImporter.formatGrade(item.grades, collection.defaultGrade),
+            val entities = if (collection.sourceType == "baset" && collection.sourcePath.isNotBlank()) {
+                val bookBody = TranslationDownloadWorker.fetchUrl(
+                    BasetHadithParser.buildBookUrl(collection.sourcePath),
                 )
+                setProgress(
+                    workDataOf(
+                        TranslationDownloadWorker.KEY_PACK_ID to packId,
+                        TranslationDownloadWorker.KEY_PROGRESS to 55,
+                    ),
+                )
+                BasetHadithParser.parseBookHadiths(
+                    collectionId = collectionId,
+                    collectionName = collection.name,
+                    defaultGrade = collection.defaultGrade,
+                    sourceLabel = collection.sourceLabel,
+                    jsonText = bookBody,
+                )
+            } else {
+                val engBody = TranslationDownloadWorker.fetchUrl(
+                    "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/eng-$collectionId.min.json",
+                )
+                setProgress(
+                    workDataOf(
+                        TranslationDownloadWorker.KEY_PACK_ID to packId,
+                        TranslationDownloadWorker.KEY_PROGRESS to 35,
+                    ),
+                )
+
+                val araBody = TranslationDownloadWorker.fetchUrl(
+                    "https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-$collectionId.min.json",
+                )
+                setProgress(
+                    workDataOf(
+                        TranslationDownloadWorker.KEY_PACK_ID to packId,
+                        TranslationDownloadWorker.KEY_PROGRESS to 60,
+                    ),
+                )
+
+                val engParsed = json.decodeFromString<HadithApiResponse>(engBody)
+                val araMap = json.decodeFromString<HadithApiResponse>(araBody).hadiths.associate { item ->
+                    HadithAssetImporter.normalizeHadithNumber(item.hadithnumber) to item.text
+                }
+
+                engParsed.hadiths.map { item ->
+                    val num = HadithAssetImporter.normalizeHadithNumber(item.hadithnumber)
+                    val bookNum = item.reference?.book?.takeIf { it > 0 } ?: 1
+                    HadithEntity(
+                        hadithKey = "${collectionId}_$num",
+                        collectionId = collectionId,
+                        chapterNumber = bookNum,
+                        hadithNumber = num,
+                        hadithSort = num.toDoubleOrNull() ?: 0.0,
+                        textArabic = araMap[num].orEmpty(),
+                        textEnglish = item.text,
+                        grading = HadithAssetImporter.formatGrade(item.grades, collection.defaultGrade),
+                        referenceText = "${collection.name} · Book $bookNum, Hadith $num",
+                        translationSource = collection.sourceLabel,
+                    )
+                }
             }
 
             var inserted = 0

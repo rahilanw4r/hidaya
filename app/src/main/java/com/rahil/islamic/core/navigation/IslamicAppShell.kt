@@ -36,6 +36,7 @@ import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.feature.hadith.BooksScreen
 import com.rahil.islamic.feature.hadith.HadithChapterReaderScreen
 import com.rahil.islamic.feature.hadith.HadithChaptersScreen
+import com.rahil.islamic.feature.hadith.HadithSearchScreen
 import com.rahil.islamic.feature.home.HomeScreen
 import com.rahil.islamic.feature.pro.ProScreen
 import com.rahil.islamic.feature.qibla.QiblaScreen
@@ -221,7 +222,19 @@ fun IslamicAppShell(
                             AppRoutes.hadithReader(collectionId, chapterNumber, hadithNumber),
                         )
                     },
+                    onOpenSearch = { navController.navigate(AppRoutes.HADITH_SEARCH) },
+                    onOpenHisnulMuslim = { navController.navigate(AppRoutes.HISNUL_MUSLIM) },
                     onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
+                )
+            }
+            composable(AppRoutes.HADITH_SEARCH) {
+                HadithSearchScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenHadith = { collectionId, chapterNumber, hadithNumber ->
+                        navController.navigate(
+                            AppRoutes.hadithReader(collectionId, chapterNumber, hadithNumber),
+                        )
+                    },
                 )
             }
             composable(
