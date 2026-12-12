@@ -51,4 +51,6 @@
     <string name="settings_reset_defaults">Reset settings to defaults</string>
     <string name="settings_reset_defaults_sub">Restore appearance, prayer, reading, and reminder defaults</string>
     <string name="settings_version">Version</string>
+    <string name="daily_ayah_widget_title">DAILY AYAH • آية اليوم</string>
+    <string name="widget_refresh">Next</string>
 </resources>

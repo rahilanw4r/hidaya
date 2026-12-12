@@ -51,4 +51,6 @@
     <string name="settings_reset_defaults">ترتیبات ری سیٹ کریں</string>
     <string name="settings_reset_defaults_sub">تھیم، نماز، تلاوت اور یاددہانی کی ترتیبات بحال کریں</string>
     <string name="settings_version">ورژن</string>
+    <string name="daily_ayah_widget_title">آج کی آیت • آية اليوم</string>
+    <string name="widget_refresh">اگلی</string>
 </resources>
