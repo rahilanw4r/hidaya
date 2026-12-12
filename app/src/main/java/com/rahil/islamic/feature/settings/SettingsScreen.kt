@@ -83,6 +83,8 @@ import com.rahil.islamic.domain.model.PrayerCalculationMethod
 import com.rahil.islamic.domain.model.PrayerManualAdjustments
 import com.rahil.islamic.domain.model.PresetCities
 import com.rahil.islamic.domain.model.ThemeMode
+import com.rahil.islamic.domain.model.MonetizationState
+import com.rahil.islamic.feature.pro.findActivity
 
 private const val SUPPORT_EMAIL = "bootsreencircle@gmail.com"
 
@@ -112,12 +114,14 @@ fun SettingsScreen(
     onOpenDownloads: () -> Unit,
     onOpenTools: () -> Unit = {},
     onOpenPrivacyPolicy: () -> Unit = {},
+    onOpenProUpgrade: () -> Unit = {},
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
     val distanceUnit by viewModel.distanceUnit.collectAsStateWithLifecycle()
+    val monetizationState by viewModel.monetizationState.collectAsStateWithLifecycle()
     val colors = IslamicThemeTokens.colors
     val context = LocalContext.current
     var activeSheet by remember { mutableStateOf<SettingsSheet?>(null) }
@@ -225,7 +229,10 @@ fun SettingsScreen(
                 .padding(horizontal = 18.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            HidayaHeroBannerCard(onOpenTools = onOpenTools)
+            HidayaHeroBannerCard(
+                monetizationState = monetizationState,
+                onOpenProUpgrade = onOpenProUpgrade,
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -354,6 +361,12 @@ fun SettingsScreen(
                 isSelector = true,
                 onClick = { activeSheet = SettingsSheet.QIBLA_UNIT },
             )
+            SettingsRowWithIcon(
+                icon = IslamicIcons.Grid,
+                title = stringResource(R.string.tools_title),
+                trailingValue = "Adhkar, Zakat, Calendar",
+                onClick = onOpenTools,
+            )
 
             SettingsGroupLabel(title = "Feedback & Support")
             SettingsRowWithIcon(
@@ -379,6 +392,25 @@ fun SettingsScreen(
             )
 
             SettingsGroupLabel(title = "About")
+            SettingsRowWithIcon(
+                icon = IslamicIcons.Star,
+                title = "Hidaya Pro & Ad-Free Pass",
+                trailingValue = when {
+                    monetizationState.isPro -> "Pro Active"
+                    monetizationState.isRewardedPassActive -> "24h Pass"
+                    else -> "₹29/mo"
+                },
+                onClick = onOpenProUpgrade,
+            )
+            if (monetizationState.privacyOptionsRequired) {
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Sliders,
+                    title = "Privacy & Ad Consent",
+                    onClick = {
+                        context.findActivity()?.let(viewModel::openPrivacyOptions)
+                    },
+                )
+            }
             SettingsRowWithIcon(
                 icon = IslamicIcons.ShieldCheck,
                 title = stringResource(R.string.settings_privacy_policy),
@@ -539,10 +571,10 @@ fun SettingsScreen(
                 SettingsSheet.ABOUT_APP -> InfoSheetContent(
                     title = "About ${stringResource(R.string.app_name)}",
                     paragraphs = listOf(
-                        "Hidaya is an independent, offline-first Islamic worship companion designed for calm focus — zero ads, zero subscriptions, and zero analytics tracking.",
+                        "Hidaya is an independent, offline-first Islamic worship companion. Core prayer times, Qibla, Quran reading, and Adhkar stay ad-free, supported optionally by rewarded download passes and Hidaya Pro.",
                         "Updates & announcements channel: https://t.me/HidayaApp",
                         "Support, bug reports & feature requests: $SUPPORT_EMAIL",
-                        "Version ${BuildConfig.VERSION_NAME} • Package com.rahil.islamic",
+                        "Version ${BuildConfig.VERSION_NAME} • Package ${BuildConfig.APPLICATION_ID}",
                     ),
                 )
             }
@@ -582,7 +614,8 @@ fun SettingsScreen(
 
 @Composable
 private fun HidayaHeroBannerCard(
-    onOpenTools: () -> Unit,
+    monetizationState: MonetizationState,
+    onOpenProUpgrade: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
     val bannerBg = if (colors.isDark) colors.deepGreen.copy(alpha = 0.55f) else colors.deepGreen
@@ -590,11 +623,11 @@ private fun HidayaHeroBannerCard(
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = bannerBg,
-        border = BorderStroke(1.dp, colors.primaryGreen.copy(alpha = 0.45f)),
+        border = BorderStroke(1.dp, Color(0xFFE0B861).copy(alpha = 0.45f)),
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
-            .clickable(role = Role.Button, onClick = onOpenTools),
+            .clickable(role = Role.Button, onClick = onOpenProUpgrade),
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             IslamicGeometricMotif(
@@ -623,14 +656,22 @@ private fun HidayaHeroBannerCard(
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = "${stringResource(R.string.app_name)} Companion",
+                            text = if (monetizationState.isPro) {
+                                "${stringResource(R.string.app_name)} Pro Active"
+                            } else {
+                                "${stringResource(R.string.app_name)} Pro"
+                            },
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = Color(0xFFF2F5F3),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "Offline-first • Zero ads",
+                            text = when {
+                                monetizationState.isPro -> "${monetizationState.activePlanId?.title ?: "Pro"} • Ad-free"
+                                monetizationState.isRewardedPassActive -> "24h Ad-Free Pass Active"
+                                else -> "₹29/mo • ₹199/yr • ₹299 Lifetime"
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = Color(0xFFE0B861),
                             maxLines = 1,
@@ -642,7 +683,7 @@ private fun HidayaHeroBannerCard(
                     color = Color(0xFFF2F5F3),
                 ) {
                     Text(
-                        text = stringResource(R.string.tools_title),
+                        text = if (monetizationState.isPro) "ACTIVE" else "UPGRADE",
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = Color(0xFF0F1411),
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),

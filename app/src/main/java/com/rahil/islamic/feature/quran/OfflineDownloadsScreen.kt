@@ -27,6 +27,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +45,8 @@ import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.domain.model.OfflineContentPack
 import com.rahil.islamic.domain.model.PackDownloadProgress
 import com.rahil.islamic.domain.model.TranslationPack
+import com.rahil.islamic.feature.pro.ProViewModel
+import com.rahil.islamic.feature.pro.RewardedDownloadGateSheet
 
 /**
  * Screen for downloading and managing offline Quran translations, Tajweed script,
@@ -50,11 +55,15 @@ import com.rahil.islamic.domain.model.TranslationPack
 @Composable
 fun OfflineDownloadsScreen(
     onBack: () -> Unit,
+    onOpenProUpgrade: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: OfflineDownloadsViewModel = hiltViewModel(),
+    proViewModel: ProViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val monetizationState by proViewModel.state.collectAsStateWithLifecycle()
     val colors = IslamicThemeTokens.colors
+    var gatedDownload by remember { mutableStateOf<Pair<String, () -> Unit>?>(null) }
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
@@ -83,7 +92,13 @@ fun OfflineDownloadsScreen(
                 StudyPackCard(
                     pack = pack,
                     progress = uiState.activeDownloads[pack.id],
-                    onDownload = { viewModel.downloadStudyPack(pack.id) },
+                    onDownload = {
+                        if (monetizationState.hasAdFreeAccess) {
+                            viewModel.downloadStudyPack(pack.id)
+                        } else {
+                            gatedDownload = pack.title to { viewModel.downloadStudyPack(pack.id) }
+                        }
+                    },
                     onCancel = { viewModel.cancelDownload(pack.id) },
                     onToggleEnabled = { enabled -> viewModel.setStudyPackEnabled(pack.id, enabled) },
                     onDelete = { viewModel.deleteStudyPack(pack.id) },
@@ -102,7 +117,15 @@ fun OfflineDownloadsScreen(
                 TranslationPackCard(
                     pack = pack,
                     progress = uiState.activeDownloads[pack.id],
-                    onDownload = { viewModel.downloadTranslation(pack) },
+                    onDownload = {
+                        if (monetizationState.hasAdFreeAccess) {
+                            viewModel.downloadTranslation(pack)
+                        } else {
+                            gatedDownload = "${pack.name} (${pack.language})" to {
+                                viewModel.downloadTranslation(pack)
+                            }
+                        }
+                    },
                     onCancel = { viewModel.cancelDownload(pack.id) },
                     onSelect = { viewModel.selectTranslation(pack.id) },
                     onDelete = { viewModel.deleteTranslation(pack.id) },
@@ -118,6 +141,17 @@ fun OfflineDownloadsScreen(
                 )
             }
         }
+    }
+
+    gatedDownload?.let { (label, launchDownload) ->
+        RewardedDownloadGateSheet(
+            itemTitle = label,
+            monetizationState = monetizationState,
+            proViewModel = proViewModel,
+            onDismiss = { gatedDownload = null },
+            onUnlockedDownload = launchDownload,
+            onOpenProUpgrade = onOpenProUpgrade,
+        )
     }
 }
 

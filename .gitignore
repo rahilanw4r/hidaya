@@ -7,8 +7,10 @@ build/
 *.ap_
 *.dex
 
-# Local configuration
+# Local configuration & release signing
 local.properties
+keystore.properties
+keystore/
 
 # IDE & OS
 .idea/
