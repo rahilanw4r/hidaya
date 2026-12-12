@@ -85,7 +85,15 @@ class QiraatRepository @Inject constructor(
                 readTimeout = 10_000
                 setRequestProperty("User-Agent", "HidayaApp/1.0")
             }
-            val body = conn.inputStream.bufferedReader().use { it.readText() }
+            val body = try {
+                val code = conn.responseCode
+                if (code !in 200..299) {
+                    error("HTTP $code while loading ${riwayah.label}")
+                }
+                conn.inputStream.bufferedReader().use { it.readText() }
+            } finally {
+                conn.disconnect()
+            }
             val verses = QiraatChapterParser.parseChapterVerses(body)
             require(verses.isNotEmpty()) { "Empty chapter payload for ${riwayah.label}" }
             cacheDir.mkdirs()
