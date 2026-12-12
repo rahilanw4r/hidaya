@@ -19,6 +19,9 @@ data class HadithWithMetaRow(
     @ColumnInfo(name = "text_english") val textEnglish: String,
     val grading: String,
     val isBookmarked: Boolean,
+    val narrator: String,
+    @ColumnInfo(name = "reference_text") val referenceText: String,
+    @ColumnInfo(name = "translation_source") val translationSource: String,
 )
 
 @Dao
@@ -30,7 +33,7 @@ interface HadithDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertCollections(collections: List<HadithCollectionEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertChapters(chapters: List<HadithChapterEntity>)
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -53,15 +56,22 @@ interface HadithDao {
         ORDER BY is_bundled DESC,
                  CASE id
                      WHEN 'nawawi' THEN 1
-                     WHEN 'bukhari' THEN 2
-                     WHEN 'muslim' THEN 3
-                     WHEN 'malik' THEN 4
+                     WHEN 'riyad_assalihin' THEN 2
+                     WHEN 'bukhari' THEN 3
+                     WHEN 'muslim' THEN 4
                      WHEN 'abudawud' THEN 5
                      WHEN 'tirmidhi' THEN 6
                      WHEN 'nasai' THEN 7
                      WHEN 'ibnmajah' THEN 8
-                     WHEN 'qudsi' THEN 9
-                     WHEN 'dehlawi' THEN 10
+                     WHEN 'malik' THEN 9
+                     WHEN 'ahmed' THEN 10
+                     WHEN 'darimi' THEN 11
+                     WHEN 'aladab_almufrad' THEN 12
+                     WHEN 'shamail_muhammadiyah' THEN 13
+                     WHEN 'mishkat_almasabih' THEN 14
+                     WHEN 'bulugh_almaram' THEN 15
+                     WHEN 'qudsi' THEN 16
+                     WHEN 'dehlawi' THEN 17
                      ELSE 99
                  END ASC,
                  name ASC
@@ -100,7 +110,10 @@ interface HadithDao {
                h.text_arabic,
                h.text_english,
                h.grading,
-               CASE WHEN b.hadith_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked
+               CASE WHEN b.hadith_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked,
+               h.narrator,
+               h.reference_text,
+               h.translation_source
         FROM hadiths h
         INNER JOIN hadith_collections c ON h.collection_id = c.id
         LEFT JOIN hadith_chapters ch ON h.collection_id = ch.collection_id AND h.chapter_number = ch.chapter_number
@@ -122,7 +135,10 @@ interface HadithDao {
                h.text_arabic,
                h.text_english,
                h.grading,
-               CASE WHEN b.hadith_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked
+               CASE WHEN b.hadith_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked,
+               h.narrator,
+               h.reference_text,
+               h.translation_source
         FROM hadiths h
         INNER JOIN hadith_collections c ON h.collection_id = c.id
         LEFT JOIN hadith_chapters ch ON h.collection_id = ch.collection_id AND h.chapter_number = ch.chapter_number
@@ -144,7 +160,10 @@ interface HadithDao {
                h.text_arabic,
                h.text_english,
                h.grading,
-               CASE WHEN b.hadith_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked
+               CASE WHEN b.hadith_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked,
+               h.narrator,
+               h.reference_text,
+               h.translation_source
         FROM hadiths h
         INNER JOIN hadith_collections c ON h.collection_id = c.id
         LEFT JOIN hadith_chapters ch ON h.collection_id = ch.collection_id AND h.chapter_number = ch.chapter_number
@@ -166,7 +185,43 @@ interface HadithDao {
                h.text_arabic,
                h.text_english,
                h.grading,
-               1 AS isBookmarked
+               CASE WHEN b.hadith_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked,
+               h.narrator,
+               h.reference_text,
+               h.translation_source
+        FROM hadiths h
+        INNER JOIN hadith_collections c ON h.collection_id = c.id
+        LEFT JOIN hadith_chapters ch ON h.collection_id = ch.collection_id AND h.chapter_number = ch.chapter_number
+        LEFT JOIN hadith_bookmarks b ON h.hadith_key = b.hadith_key
+        WHERE (:collectionId IS NULL OR h.collection_id = :collectionId)
+          AND (
+              h.text_english LIKE '%' || :query || '%'
+              OR h.text_arabic LIKE '%' || :query || '%'
+              OR h.narrator LIKE '%' || :query || '%'
+              OR h.hadith_number = :query
+              OR COALESCE(ch.title, '') LIKE '%' || :query || '%'
+          )
+        ORDER BY h.collection_id ASC, h.hadith_sort ASC
+        LIMIT 80
+        """,
+    )
+    suspend fun searchHadiths(query: String, collectionId: String?): List<HadithWithMetaRow>
+
+    @Query(
+        """
+        SELECT h.hadith_key,
+               h.collection_id,
+               c.name AS collectionName,
+               h.chapter_number,
+               COALESCE(ch.title, 'Book ' || h.chapter_number) AS chapterTitle,
+               h.hadith_number,
+               h.text_arabic,
+               h.text_english,
+               h.grading,
+               1 AS isBookmarked,
+               h.narrator,
+               h.reference_text,
+               h.translation_source
         FROM hadith_bookmarks b
         INNER JOIN hadiths h ON b.hadith_key = h.hadith_key
         INNER JOIN hadith_collections c ON h.collection_id = c.id
@@ -184,6 +239,12 @@ interface HadithDao {
 
     @Query("DELETE FROM hadith_bookmarks WHERE hadith_key = :hadithKey")
     suspend fun deleteBookmark(hadithKey: String)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertReadingHistory(entity: HadithHistoryEntity)
+
+    @Query("SELECT * FROM hadith_history WHERE id = 1 LIMIT 1")
+    fun observeReadingHistory(): Flow<HadithHistoryEntity?>
 
     @Query("DELETE FROM hadiths WHERE collection_id = :collectionId")
     suspend fun deleteHadithsForCollection(collectionId: String)

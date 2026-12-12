@@ -18,12 +18,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,6 +58,7 @@ import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.ArabicTypography
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.data.downloads.HadithCollectionDownloadWorker
+import com.rahil.islamic.domain.model.HadithCatalogAttribution
 import com.rahil.islamic.domain.model.HadithCollectionInfo
 import com.rahil.islamic.domain.model.HadithItem
 import com.rahil.islamic.domain.model.PackDownloadProgress
@@ -61,12 +67,16 @@ import com.rahil.islamic.feature.pro.RewardedDownloadGateSheet
 import java.text.NumberFormat
 
 /**
- * Books (Hadith library) tab featuring original book-cover collection cards and saved bookmarks.
+ * Books (Hadith library) tab featuring original book-cover collection cards, search discovery,
+ * reading history, category filters, Hisn al-Muslim shortcut, and attribution disclosures.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BooksScreen(
     onOpenCollection: (collectionId: String) -> Unit,
     onOpenHadith: (collectionId: String, chapterNumber: Int, hadithNumber: String) -> Unit,
+    onOpenSearch: () -> Unit = {},
+    onOpenHisnulMuslim: () -> Unit = {},
     onOpenProUpgrade: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: BooksViewModel = hiltViewModel(),
@@ -76,11 +86,15 @@ fun BooksScreen(
     val monetizationState by proViewModel.state.collectAsStateWithLifecycle()
     val colors = IslamicThemeTokens.colors
     var gatedCollection by remember { mutableStateOf<HadithCollectionInfo?>(null) }
+    var showAttributionSheet by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
             title = stringResource(R.string.nav_books),
-            subtitle = stringResource(R.string.books_subtitle),
+            subtitle = "17 verified Hadith collections + Hisn al-Muslim",
+            actionIcon = IslamicIcons.Search,
+            actionContentDescription = "Search Hadith",
+            onActionClick = onOpenSearch,
         )
 
         LazyColumn(
@@ -88,12 +102,118 @@ fun BooksScreen(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item(key = "books_search_bar") {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = colors.surface,
+                    border = BorderStroke(1.dp, colors.outline),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(role = Role.Button, onClick = onOpenSearch),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Icon(
+                            imageVector = IslamicIcons.Search,
+                            contentDescription = null,
+                            tint = colors.goldAccent,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Text(
+                            text = "Search Arabic, translation, narrator, or #number...",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+
+            uiState.readingHistory?.let { history ->
+                item(key = "hadith_reading_history") {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = colors.deepGreen.copy(alpha = if (colors.isDark) 0.55f else 0.12f),
+                        border = BorderStroke(1.dp, colors.primaryGreen.copy(alpha = 0.45f)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable(role = Role.Button) {
+                                onOpenHadith(
+                                    history.collectionId,
+                                    history.chapterNumber,
+                                    history.hadithNumber,
+                                )
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = "Continue Reading",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = colors.goldAccent,
+                                )
+                                Text(
+                                    text = "${history.collectionName} • ${history.chapterTitle}",
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = colors.textPrimary,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            Icon(
+                                imageVector = IslamicIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = colors.goldAccent,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
             item(key = "books_tabs") {
                 BooksTabBar(
                     selectedTab = uiState.selectedTab,
                     bookmarkCount = uiState.bookmarks.size,
                     onSelectTab = viewModel::selectTab,
                 )
+            }
+
+            if (uiState.selectedTab == BooksTab.COLLECTIONS) {
+                item(key = "books_category_chips") {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        items(uiState.categories, key = { it }) { cat ->
+                            FilterChip(
+                                selected = uiState.selectedCategory == cat,
+                                onClick = { viewModel.selectCategory(cat) },
+                                label = { Text(cat) },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = colors.deepGreen,
+                                    selectedLabelColor = colors.goldAccent,
+                                ),
+                            )
+                        }
+                    }
+                }
             }
 
             when (uiState.selectedTab) {
@@ -176,8 +296,162 @@ fun BooksScreen(
                 }
             }
 
+            if (uiState.selectedTab == BooksTab.COLLECTIONS) {
+                item(key = "hisnul_muslim_card") {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = colors.surface,
+                        border = BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable(role = Role.Button, onClick = onOpenHisnulMuslim),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = "Hisn al-Muslim • حصن المسلم",
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = colors.textPrimary,
+                                )
+                                Text(
+                                    text = "132 chapters • 267 authentic supplications (Offline Bundled)",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = colors.goldAccent,
+                                )
+                            }
+                            Icon(
+                                imageVector = IslamicIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = colors.textMuted,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+
+                item(key = "hadith_attribution_card") {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = colors.surfaceHigh,
+                        border = BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable(role = Role.Button) { showAttributionSheet = true },
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(
+                                    imageVector = IslamicIcons.Info,
+                                    contentDescription = null,
+                                    tint = colors.goldAccent,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = "Data Sources, Licensing & Future Editions",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = colors.textPrimary,
+                                )
+                            }
+                            Icon(
+                                imageVector = IslamicIcons.ChevronRight,
+                                contentDescription = null,
+                                tint = colors.textMuted,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                }
+            }
+
             item(key = "bottom_pad") {
                 Spacer(modifier = Modifier.height(16.dp))
+            }
+        }
+    }
+
+    if (showAttributionSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showAttributionSheet = false },
+            containerColor = colors.surface,
+            contentColor = colors.textPrimary,
+        ) {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                contentPadding = PaddingValues(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                item(key = "attr_header") {
+                    Text(
+                        text = "Hadith Sources & Extended Editions",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = colors.textPrimary,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Hidaya preserves original Arabic text, chapter references, narrators, and available scholar gradings from open-licensed compilations (The Unlicense & ISC) without fabricating or scraping unverified text.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textMuted,
+                    )
+                }
+                item(key = "attr_future_label") {
+                    Text(
+                        text = "Primary Editions Awaiting Open Datasets",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.goldAccent,
+                    )
+                }
+                items(HadithCatalogAttribution.FUTURE_PRIMARY_SOURCES, key = { it.name }) { item ->
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = colors.surfaceHigh,
+                        border = BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(3.dp),
+                        ) {
+                            Text(
+                                text = "${item.name} • ${item.nameArabic}",
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                color = colors.textPrimary,
+                            )
+                            Text(
+                                text = item.compiler,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.goldAccent,
+                            )
+                            Text(
+                                text = item.statusNote,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = colors.textMuted,
+                            )
+                        }
+                    }
+                }
             }
         }
     }
@@ -341,7 +615,7 @@ private fun HadithBookCoverCard(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "${formatter.format(collection.totalHadiths)} hadiths",
+                                text = "${formatter.format(collection.totalHadiths)} · ${collection.sizeLabel}",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = onCoverMuted,
                             )

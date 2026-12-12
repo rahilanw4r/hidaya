@@ -1,0 +1,1351 @@
+{
+  "collections": [
+    {
+      "id": "riyad_assalihin",
+      "name": "Riyad as-Salihin",
+      "nameArabic": "رياض الصالحين",
+      "author": "Imam Yahya ibn Sharaf al-Nawawi",
+      "defaultGrade": "Riyad as-Salihin (Agreed / Sunnah)",
+      "accentHex": "#1A4D3E",
+      "hadithCount": 1896,
+      "category": "Priority",
+      "sizeLabel": "~2.1 MB",
+      "sourceLabel": "AhmedBaset/hadith-json (ISC)",
+      "relativePath": "other_books/riyad_assalihin.json",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Book of Good Manners",
+          "first": 1,
+          "last": 1896
+        },
+        {
+          "number": 2,
+          "title": "The Book About the Etiquette of Eating",
+          "first": 48,
+          "last": 98
+        },
+        {
+          "number": 3,
+          "title": "The Book of Dress",
+          "first": 99,
+          "last": 133
+        },
+        {
+          "number": 4,
+          "title": "The Book of the Etiquette of Sleeping, Lying and Sitting etc",
+          "first": 134,
+          "last": 164
+        },
+        {
+          "number": 5,
+          "title": "The Book of Greetings",
+          "first": 165,
+          "last": 214
+        },
+        {
+          "number": 6,
+          "title": "The Book of Visiting the Sick",
+          "first": 215,
+          "last": 276
+        },
+        {
+          "number": 7,
+          "title": "The Book of Etiquette of Traveling",
+          "first": 277,
+          "last": 311
+        },
+        {
+          "number": 8,
+          "title": "The Book of Virtues",
+          "first": 312,
+          "last": 588
+        },
+        {
+          "number": 9,
+          "title": "The Book of I'tikaf",
+          "first": 589,
+          "last": 591
+        },
+        {
+          "number": 10,
+          "title": "The Book of Hajj",
+          "first": 592,
+          "last": 605
+        },
+        {
+          "number": 11,
+          "title": "The Book of Jihad",
+          "first": 606,
+          "last": 696
+        },
+        {
+          "number": 12,
+          "title": "The Book of Knowledge",
+          "first": 697,
+          "last": 713
+        },
+        {
+          "number": 13,
+          "title": "The Book of Praise and Gratitude to Allah",
+          "first": 714,
+          "last": 717
+        },
+        {
+          "number": 14,
+          "title": "The Book of Supplicating Allah to Exalt the Mention of Allah's Messenger",
+          "first": 718,
+          "last": 728
+        },
+        {
+          "number": 15,
+          "title": "The Book of the Remembrance of Allah",
+          "first": 729,
+          "last": 785
+        },
+        {
+          "number": 16,
+          "title": "The Book of Du'a (Supplications)",
+          "first": 786,
+          "last": 831
+        },
+        {
+          "number": 17,
+          "title": "The Book of the Prohibited actions",
+          "first": 832,
+          "last": 1128
+        },
+        {
+          "number": 18,
+          "title": "The Book of Miscellaneous ahadith of Significant Values",
+          "first": 1129,
+          "last": 1189
+        },
+        {
+          "number": 19,
+          "title": "The Book of Forgiveness",
+          "first": 1190,
+          "last": 1217
+        },
+        {
+          "number": 0,
+          "title": "The Book of Miscellany",
+          "first": 1,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "ahmed",
+      "name": "Musnad Ahmad ibn Hanbal",
+      "nameArabic": "مسند الإمام أحمد بن حنبل",
+      "author": "Imam Ahmad ibn Hanbal",
+      "defaultGrade": "Musnad Collection",
+      "accentHex": "#2A473A",
+      "hadithCount": 1374,
+      "category": "The Nine Books",
+      "sizeLabel": "~2.3 MB",
+      "sourceLabel": "AhmedBaset/hadith-json (ISC)",
+      "relativePath": "the_9_books/ahmed.json",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Musnad Abu Bakr as-Siddiq (ra)",
+          "first": 1,
+          "last": 77
+        },
+        {
+          "number": 2,
+          "title": "Musnad `Umar b. al-Khattab (ra)",
+          "first": 78,
+          "last": 368
+        },
+        {
+          "number": 3,
+          "title": "The Hadeeth of Saqeefah",
+          "first": 369,
+          "last": 376
+        },
+        {
+          "number": 4,
+          "title": "Musnad Uthman ibn Affan",
+          "first": 377,
+          "last": 528
+        },
+        {
+          "number": 5,
+          "title": "Musnad 'Ali Ibn Abi Talib",
+          "first": 529,
+          "last": 1306
+        },
+        {
+          "number": 6,
+          "title": "Musnad of Abu Muhammad Talhah bin 'Ubaidullah",
+          "first": 1307,
+          "last": 1328
+        },
+        {
+          "number": 7,
+          "title": "The Musnad of az-Zubair bin al-'Awwam",
+          "first": 1329,
+          "last": 1359
+        },
+        {
+          "number": 31,
+          "title": "Book 31",
+          "first": 1360,
+          "last": 1374
+        }
+      ]
+    },
+    {
+      "id": "darimi",
+      "name": "Sunan al-Darimi",
+      "nameArabic": "سنن الدارمي",
+      "author": "Imam Abu Muhammad Abd al-Rahman ibn Abd Allah ibn al-Darimi",
+      "defaultGrade": "Classical Sunan",
+      "accentHex": "#1E4B5A",
+      "hadithCount": 3406,
+      "category": "The Nine Books",
+      "sizeLabel": "~2.9 MB",
+      "sourceLabel": "AhmedBaset/hadith-json (ISC)",
+      "relativePath": "the_9_books/darimi.json",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Book 1",
+          "first": 1,
+          "last": 3406
+        },
+        {
+          "number": 2,
+          "title": "Book 2",
+          "first": 511,
+          "last": 929
+        },
+        {
+          "number": 3,
+          "title": "Book 3",
+          "first": 930,
+          "last": 988
+        },
+        {
+          "number": 4,
+          "title": "Book 4",
+          "first": 989,
+          "last": 1086
+        },
+        {
+          "number": 5,
+          "title": "Book 5",
+          "first": 1087,
+          "last": 1239
+        },
+        {
+          "number": 6,
+          "title": "Book 6",
+          "first": 1240,
+          "last": 1294
+        },
+        {
+          "number": 7,
+          "title": "Book 7",
+          "first": 1295,
+          "last": 1310
+        },
+        {
+          "number": 8,
+          "title": "Book 8",
+          "first": 1311,
+          "last": 1373
+        },
+        {
+          "number": 9,
+          "title": "Book 9",
+          "first": 1374,
+          "last": 1422
+        },
+        {
+          "number": 10,
+          "title": "Book 10",
+          "first": 1423,
+          "last": 1449
+        },
+        {
+          "number": 11,
+          "title": "Book 11",
+          "first": 1450,
+          "last": 1541
+        },
+        {
+          "number": 12,
+          "title": "Book 12",
+          "first": 1542,
+          "last": 1573
+        },
+        {
+          "number": 13,
+          "title": "Book 13",
+          "first": 1574,
+          "last": 1606
+        },
+        {
+          "number": 14,
+          "title": "Book 14",
+          "first": 1607,
+          "last": 1624
+        },
+        {
+          "number": 15,
+          "title": "Book 15",
+          "first": 1625,
+          "last": 1662
+        },
+        {
+          "number": 16,
+          "title": "Book 16",
+          "first": 1663,
+          "last": 1710
+        },
+        {
+          "number": 17,
+          "title": "Book 17",
+          "first": 1711,
+          "last": 1801
+        },
+        {
+          "number": 18,
+          "title": "Book 18",
+          "first": 1802,
+          "last": 1898
+        },
+        {
+          "number": 19,
+          "title": "Book 19",
+          "first": 1899,
+          "last": 1973
+        },
+        {
+          "number": 20,
+          "title": "Book 20",
+          "first": 1974,
+          "last": 2110
+        },
+        {
+          "number": 21,
+          "title": "Book 21",
+          "first": 2111,
+          "last": 2435
+        },
+        {
+          "number": 22,
+          "title": "Book 22",
+          "first": 2436,
+          "last": 2561
+        },
+        {
+          "number": 23,
+          "title": "Book 23",
+          "first": 2562,
+          "last": 2757
+        },
+        {
+          "number": 0,
+          "title": "Book 0",
+          "first": 1,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "aladab_almufrad",
+      "name": "Al-Adab Al-Mufrad",
+      "nameArabic": "الأدب المفرد",
+      "author": "Imam Muhammad ibn Ismail al-Bukhari",
+      "defaultGrade": "Adab Compilation",
+      "accentHex": "#3F3D56",
+      "hadithCount": 1326,
+      "category": "Primary Ethics",
+      "sizeLabel": "~1.7 MB",
+      "sourceLabel": "AhmedBaset/hadith-json (ISC)",
+      "relativePath": "other_books/aladab_almufrad.json",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Parents",
+          "first": 1,
+          "last": 46
+        },
+        {
+          "number": 2,
+          "title": "Ties of Kinship",
+          "first": 47,
+          "last": 73
+        },
+        {
+          "number": 3,
+          "title": "Mawlas (Clients of Manumission)",
+          "first": 74,
+          "last": 75
+        },
+        {
+          "number": 4,
+          "title": "Looking after girls",
+          "first": 76,
+          "last": 83
+        },
+        {
+          "number": 5,
+          "title": "Looking after children",
+          "first": 84,
+          "last": 100
+        },
+        {
+          "number": 6,
+          "title": "Neighbours",
+          "first": 101,
+          "last": 128
+        },
+        {
+          "number": 7,
+          "title": "Generosity and Orphans",
+          "first": 129,
+          "last": 142
+        },
+        {
+          "number": 8,
+          "title": "Children's Death",
+          "first": 143,
+          "last": 155
+        },
+        {
+          "number": 9,
+          "title": "Being a master",
+          "first": 156,
+          "last": 211
+        },
+        {
+          "number": 10,
+          "title": "Supervision",
+          "first": 212,
+          "last": 220
+        },
+        {
+          "number": 11,
+          "title": "Good Conduct",
+          "first": 221,
+          "last": 237
+        },
+        {
+          "number": 12,
+          "title": "Cheerfulness Towards People",
+          "first": 238,
+          "last": 255
+        },
+        {
+          "number": 13,
+          "title": "Consultation",
+          "first": 256,
+          "last": 259
+        },
+        {
+          "number": 14,
+          "title": "Excellence in Character",
+          "first": 260,
+          "last": 309
+        },
+        {
+          "number": 15,
+          "title": "Cursing",
+          "first": 310,
+          "last": 333
+        },
+        {
+          "number": 16,
+          "title": "Praise",
+          "first": 334,
+          "last": 344
+        },
+        {
+          "number": 17,
+          "title": "Visitation",
+          "first": 345,
+          "last": 354
+        },
+        {
+          "number": 18,
+          "title": "The Elderly",
+          "first": 355,
+          "last": 363
+        },
+        {
+          "number": 19,
+          "title": "Children",
+          "first": 364,
+          "last": 373
+        },
+        {
+          "number": 20,
+          "title": "Mercy",
+          "first": 374,
+          "last": 386
+        },
+        {
+          "number": 21,
+          "title": "Social Behaviour",
+          "first": 387,
+          "last": 398
+        },
+        {
+          "number": 22,
+          "title": "Abandonment",
+          "first": 399,
+          "last": 416
+        },
+        {
+          "number": 23,
+          "title": "Advising",
+          "first": 417,
+          "last": 420
+        },
+        {
+          "number": 24,
+          "title": "Disparaging",
+          "first": 421,
+          "last": 443
+        },
+        {
+          "number": 25,
+          "title": "Extravagance in Building",
+          "first": 444,
+          "last": 463
+        },
+        {
+          "number": 26,
+          "title": "Compassion",
+          "first": 464,
+          "last": 476
+        },
+        {
+          "number": 27,
+          "title": "Attending to this world",
+          "first": 477,
+          "last": 484
+        },
+        {
+          "number": 28,
+          "title": "Injustice",
+          "first": 485,
+          "last": 492
+        },
+        {
+          "number": 29,
+          "title": "Visiting the Ill",
+          "first": 493,
+          "last": 539
+        },
+        {
+          "number": 30,
+          "title": "General Behavior",
+          "first": 540,
+          "last": 605
+        },
+        {
+          "number": 31,
+          "title": "Supplication",
+          "first": 606,
+          "last": 740
+        },
+        {
+          "number": 32,
+          "title": "Guests and Spending",
+          "first": 741,
+          "last": 755
+        },
+        {
+          "number": 33,
+          "title": "Sayings",
+          "first": 756,
+          "last": 812
+        },
+        {
+          "number": 34,
+          "title": "Names",
+          "first": 813,
+          "last": 843
+        },
+        {
+          "number": 35,
+          "title": "Kunyas",
+          "first": 844,
+          "last": 857
+        },
+        {
+          "number": 36,
+          "title": "Poetry",
+          "first": 858,
+          "last": 876
+        },
+        {
+          "number": 37,
+          "title": "Words",
+          "first": 877,
+          "last": 889
+        },
+        {
+          "number": 38,
+          "title": "Consequences",
+          "first": 890,
+          "last": 908
+        },
+        {
+          "number": 39,
+          "title": "Omens",
+          "first": 909,
+          "last": 920
+        },
+        {
+          "number": 40,
+          "title": "Sneezing and Yawning",
+          "first": 921,
+          "last": 953
+        },
+        {
+          "number": 41,
+          "title": "Gestures",
+          "first": 954,
+          "last": 966
+        },
+        {
+          "number": 42,
+          "title": "Greetings",
+          "first": 967,
+          "last": 1053
+        },
+        {
+          "number": 43,
+          "title": "Asking Permission",
+          "first": 1054,
+          "last": 1103
+        },
+        {
+          "number": 44,
+          "title": "The People of the Book",
+          "first": 1104,
+          "last": 1119
+        },
+        {
+          "number": 45,
+          "title": "Letters",
+          "first": 1120,
+          "last": 1138
+        },
+        {
+          "number": 46,
+          "title": "Gatherings",
+          "first": 1139,
+          "last": 1155
+        },
+        {
+          "number": 47,
+          "title": "Behaviour with people",
+          "first": 1156,
+          "last": 1177
+        },
+        {
+          "number": 48,
+          "title": "Sitting and lying down",
+          "first": 1178,
+          "last": 1201
+        },
+        {
+          "number": 49,
+          "title": "Mornings and evenings",
+          "first": 1202,
+          "last": 1207
+        },
+        {
+          "number": 50,
+          "title": "Sleep and night lodging",
+          "first": 1208,
+          "last": 1234
+        },
+        {
+          "number": 51,
+          "title": "Animals",
+          "first": 1235,
+          "last": 1240
+        },
+        {
+          "number": 52,
+          "title": "Midday Naps",
+          "first": 1241,
+          "last": 1246
+        },
+        {
+          "number": 53,
+          "title": "Circumcision",
+          "first": 1247,
+          "last": 1261
+        },
+        {
+          "number": 54,
+          "title": "Betting and similar pastimes",
+          "first": 1262,
+          "last": 1284
+        },
+        {
+          "number": 55,
+          "title": "Recognition",
+          "first": 1285,
+          "last": 1307
+        },
+        {
+          "number": 56,
+          "title": "Meddling and Harshness",
+          "first": 1308,
+          "last": 1319
+        },
+        {
+          "number": 57,
+          "title": "Anger",
+          "first": 1320,
+          "last": 1326
+        }
+      ]
+    },
+    {
+      "id": "shamail_muhammadiyah",
+      "name": "Shama'il Muhammadiyah",
+      "nameArabic": "الشمائل المحمدية",
+      "author": "Imam Tirmidhi",
+      "defaultGrade": "Prophetic Seerah & Character",
+      "accentHex": "#543B2C",
+      "hadithCount": 402,
+      "category": "Prophetic Shama'il",
+      "sizeLabel": "~0.5 MB",
+      "sourceLabel": "AhmedBaset/hadith-json (ISC)",
+      "relativePath": "other_books/shamail_muhammadiyah.json",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Noble Features Of Rasoolullah",
+          "first": 1,
+          "last": 14
+        },
+        {
+          "number": 2,
+          "title": "Seal Of Nubuwwah (Prophethood) Of Rasoolullah",
+          "first": 15,
+          "last": 22
+        },
+        {
+          "number": 3,
+          "title": "The Mubarak Hair Of Rasoolullah",
+          "first": 23,
+          "last": 30
+        },
+        {
+          "number": 4,
+          "title": "The Combing Of The Hair Of Rasoolullah",
+          "first": 31,
+          "last": 35
+        },
+        {
+          "number": 5,
+          "title": "Appearing Of The White Hair Of Rasoolullah",
+          "first": 36,
+          "last": 43
+        },
+        {
+          "number": 6,
+          "title": "Rasoolullah Using a Dye",
+          "first": 44,
+          "last": 48
+        },
+        {
+          "number": 7,
+          "title": "Kuhl Of Rasoolullah",
+          "first": 49,
+          "last": 53
+        },
+        {
+          "number": 8,
+          "title": "The Dressing Of Rasoolullah",
+          "first": 54,
+          "last": 71
+        },
+        {
+          "number": 8,
+          "title": "The Standard of Living of Rasoolullah",
+          "first": 54,
+          "last": 71
+        },
+        {
+          "number": 9,
+          "title": "The Khuff (Leather Socks) Of Rasoolullah",
+          "first": 72,
+          "last": 73
+        },
+        {
+          "number": 10,
+          "title": "The Shoes Of Rasoolullah",
+          "first": 74,
+          "last": 84
+        },
+        {
+          "number": 11,
+          "title": "The Mubarak Ring Of Rasoolullah",
+          "first": 85,
+          "last": 92
+        },
+        {
+          "number": 12,
+          "title": "Stating That Rasoolullah Wore The Ring On His Right Hand",
+          "first": 93,
+          "last": 101
+        },
+        {
+          "number": 13,
+          "title": "The Sword Of Rasoolullah",
+          "first": 102,
+          "last": 105
+        },
+        {
+          "number": 14,
+          "title": "The Armor Of Rasoolullah",
+          "first": 106,
+          "last": 107
+        },
+        {
+          "number": 15,
+          "title": "The Helmet Of Rasoolullah",
+          "first": 108,
+          "last": 109
+        },
+        {
+          "number": 16,
+          "title": "The Turban Of Rasoolullah",
+          "first": 110,
+          "last": 114
+        },
+        {
+          "number": 17,
+          "title": "The Lungi Of Rasoolullah",
+          "first": 115,
+          "last": 118
+        },
+        {
+          "number": 18,
+          "title": "The Walking Of Rasoolullah",
+          "first": 119,
+          "last": 121
+        },
+        {
+          "number": 19,
+          "title": "The Qinaa Of Rasoolullah",
+          "first": 122,
+          "last": 122
+        },
+        {
+          "number": 20,
+          "title": "The Sitting Of Rasoolullah",
+          "first": 123,
+          "last": 125
+        },
+        {
+          "number": 21,
+          "title": "The Pillow Of Rasoolullah",
+          "first": 126,
+          "last": 130
+        },
+        {
+          "number": 22,
+          "title": "Rasoolullah Leaning On Something Other Than a Pillow",
+          "first": 131,
+          "last": 132
+        },
+        {
+          "number": 23,
+          "title": "Description Of The Eating Of Rasoolullah",
+          "first": 133,
+          "last": 137
+        },
+        {
+          "number": 24,
+          "title": "The Bread Of Rasoolullah",
+          "first": 138,
+          "last": 145
+        },
+        {
+          "number": 25,
+          "title": "What Rasoolullah Would Eat with Bread",
+          "first": 146,
+          "last": 179
+        },
+        {
+          "number": 26,
+          "title": "Rasoolullah Performing Wudu At The Time Of Eating",
+          "first": 180,
+          "last": 182
+        },
+        {
+          "number": 27,
+          "title": "The Words That Of Rasoolullah Said Before and After Eating",
+          "first": 183,
+          "last": 189
+        },
+        {
+          "number": 28,
+          "title": "The Cup Of Rasoolullah",
+          "first": 190,
+          "last": 191
+        },
+        {
+          "number": 29,
+          "title": "The Fruits Eaten By Rasoolullah",
+          "first": 192,
+          "last": 198
+        },
+        {
+          "number": 30,
+          "title": "Description Of The Things Rasoolullah Drank",
+          "first": 199,
+          "last": 200
+        },
+        {
+          "number": 31,
+          "title": "Hadith Describing The Manner Rasoolullah Drank",
+          "first": 201,
+          "last": 210
+        },
+        {
+          "number": 32,
+          "title": "Rasoolullah Using 'Itr",
+          "first": 211,
+          "last": 216
+        },
+        {
+          "number": 33,
+          "title": "The Speech Of rasoolullah",
+          "first": 217,
+          "last": 219
+        },
+        {
+          "number": 34,
+          "title": "The Laughing Of Rasoolullah",
+          "first": 220,
+          "last": 228
+        },
+        {
+          "number": 35,
+          "title": "Description Of The Joking Of Rasoolullah",
+          "first": 229,
+          "last": 234
+        },
+        {
+          "number": 36,
+          "title": "Description Of The Saying Of Rasoolullah On Poetry",
+          "first": 235,
+          "last": 243
+        },
+        {
+          "number": 37,
+          "title": "Story Telling Of Rasoolullah At Night",
+          "first": 244,
+          "last": 244
+        },
+        {
+          "number": 38,
+          "title": "Hadith of Umm Zar`",
+          "first": 245,
+          "last": 245
+        },
+        {
+          "number": 39,
+          "title": "The Sleeping Of Rasoolullah",
+          "first": 246,
+          "last": 251
+        },
+        {
+          "number": 40,
+          "title": "Worship And Devotion Of Rasoolullah",
+          "first": 252,
+          "last": 276
+        },
+        {
+          "number": 41,
+          "title": "Salaatut Duha (Chaast Prayers)",
+          "first": 277,
+          "last": 284
+        },
+        {
+          "number": 42,
+          "title": "Sayyidina Rasoolullah Performing Nawaafil At Home",
+          "first": 285,
+          "last": 285
+        },
+        {
+          "number": 43,
+          "title": "The Fasting Of Sayyidina Rasoolullah",
+          "first": 286,
+          "last": 301
+        },
+        {
+          "number": 44,
+          "title": "The Recital Of Sayyidina Rasoolullah",
+          "first": 302,
+          "last": 309
+        },
+        {
+          "number": 45,
+          "title": "The Weeping Of Sayyidina Rasoolullah",
+          "first": 310,
+          "last": 315
+        },
+        {
+          "number": 46,
+          "title": "Narrations Of The Bed Of Sayyidina Rasoolullah",
+          "first": 316,
+          "last": 317
+        },
+        {
+          "number": 47,
+          "title": "The Humbleness Of Sayyidina Rasoolullah",
+          "first": 318,
+          "last": 330
+        },
+        {
+          "number": 48,
+          "title": "Noble Character And Habits Of Sayyidina Rasoolullah",
+          "first": 331,
+          "last": 345
+        },
+        {
+          "number": 49,
+          "title": "Modesty Of Sayyidina Rasoolullah",
+          "first": 346,
+          "last": 347
+        },
+        {
+          "number": 50,
+          "title": "Hajaamah (Cupping-Cautering) Of Sayyidina Rasoolullah",
+          "first": 348,
+          "last": 353
+        },
+        {
+          "number": 51,
+          "title": "The Names Of Sayyidina Rasoolullah",
+          "first": 354,
+          "last": 355
+        },
+        {
+          "number": 52,
+          "title": "The Living Of Sayyidina Rasoolullah",
+          "first": 356,
+          "last": 364
+        },
+        {
+          "number": 53,
+          "title": "The Noble Age Of Sayyidina Rasoolullah",
+          "first": 365,
+          "last": 370
+        },
+        {
+          "number": 54,
+          "title": "The Death Of Sayyidina Rasoolullah",
+          "first": 371,
+          "last": 384
+        },
+        {
+          "number": 55,
+          "title": "The Legacy Of Sayyidina Rasoolullah",
+          "first": 385,
+          "last": 391
+        },
+        {
+          "number": 56,
+          "title": "The Seeing Of Rasoolullah In a Dream",
+          "first": 392,
+          "last": 402
+        }
+      ]
+    },
+    {
+      "id": "mishkat_almasabih",
+      "name": "Mishkat al-Masabih",
+      "nameArabic": "مشكاة المصابيح",
+      "author": "Al-Khatib Al-Tabrizi",
+      "defaultGrade": "Annotated Compilation",
+      "accentHex": "#33475B",
+      "hadithCount": 4428,
+      "category": "Classical",
+      "sizeLabel": "~5.0 MB",
+      "sourceLabel": "AhmedBaset/hadith-json (ISC)",
+      "relativePath": "other_books/mishkat_almasabih.json",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "Faith",
+          "first": 1,
+          "last": 4428
+        },
+        {
+          "number": 2,
+          "title": "Knowledge",
+          "first": 189,
+          "last": 263
+        },
+        {
+          "number": 3,
+          "title": "Purification",
+          "first": 264,
+          "last": 521
+        },
+        {
+          "number": 4,
+          "title": "Prayer",
+          "first": 522,
+          "last": 1442
+        },
+        {
+          "number": 5,
+          "title": "Funerals",
+          "first": 1443,
+          "last": 1685
+        },
+        {
+          "number": 6,
+          "title": "Zakat",
+          "first": 1686,
+          "last": 1865
+        },
+        {
+          "number": 7,
+          "title": "Fasting",
+          "first": 1866,
+          "last": 2013
+        },
+        {
+          "number": 8,
+          "title": "The Excellent Qualities of the Qur'an",
+          "first": 2014,
+          "last": 2125
+        },
+        {
+          "number": 9,
+          "title": "Supplications",
+          "first": 2126,
+          "last": 2397
+        },
+        {
+          "number": 10,
+          "title": "The Rites of Pilgrimage",
+          "first": 2398,
+          "last": 2643
+        },
+        {
+          "number": 11,
+          "title": "Business Transactions",
+          "first": 2644,
+          "last": 2917
+        },
+        {
+          "number": 12,
+          "title": "Inheritance and Wills",
+          "first": 2918,
+          "last": 2954
+        },
+        {
+          "number": 13,
+          "title": "Marriage",
+          "first": 2955,
+          "last": 3247
+        },
+        {
+          "number": 14,
+          "title": "Emancipation",
+          "first": 3248,
+          "last": 3271
+        },
+        {
+          "number": 15,
+          "title": "Oaths and Vows",
+          "first": 3272,
+          "last": 3310
+        },
+        {
+          "number": 16,
+          "title": "Retaliation",
+          "first": 3311,
+          "last": 3410
+        },
+        {
+          "number": 17,
+          "title": "Prescribed Punishments",
+          "first": 3411,
+          "last": 3504
+        },
+        {
+          "number": 18,
+          "title": "The Offices of Commander and Qadi",
+          "first": 3505,
+          "last": 3625
+        },
+        {
+          "number": 19,
+          "title": "Jihad",
+          "first": 3626,
+          "last": 3898
+        },
+        {
+          "number": 20,
+          "title": "Game and Animals Which May Be Slaughtered",
+          "first": 3899,
+          "last": 3991
+        },
+        {
+          "number": 21,
+          "title": "Foods",
+          "first": 3992,
+          "last": 4126
+        },
+        {
+          "number": 22,
+          "title": "Clothing",
+          "first": 4127,
+          "last": 4319
+        },
+        {
+          "number": 23,
+          "title": "Medicine and Spells",
+          "first": 4320,
+          "last": 4407
+        },
+        {
+          "number": 24,
+          "title": "Visions",
+          "first": 4408,
+          "last": 4427
+        },
+        {
+          "number": 0,
+          "title": "Author's Introduction",
+          "first": 1,
+          "last": 1
+        }
+      ]
+    },
+    {
+      "id": "bulugh_almaram",
+      "name": "Bulugh al-Maram",
+      "nameArabic": "بلوغ المرام",
+      "author": "Ibn Hajar al-Asqalani",
+      "defaultGrade": "Fiqh Hadith (Verified)",
+      "accentHex": "#4E3A2D",
+      "hadithCount": 1767,
+      "category": "Jurisprudence",
+      "sizeLabel": "~2.0 MB",
+      "sourceLabel": "AhmedBaset/hadith-json (ISC)",
+      "relativePath": "other_books/bulugh_almaram.json",
+      "chapters": [
+        {
+          "number": 1,
+          "title": "The Book of Purification",
+          "first": 1,
+          "last": 179
+        },
+        {
+          "number": 2,
+          "title": "The Book of Prayer",
+          "first": 180,
+          "last": 640
+        },
+        {
+          "number": 3,
+          "title": "Funerals",
+          "first": 641,
+          "last": 706
+        },
+        {
+          "number": 4,
+          "title": "The Book of Zakah",
+          "first": 707,
+          "last": 757
+        },
+        {
+          "number": 5,
+          "title": "Fasting",
+          "first": 758,
+          "last": 815
+        },
+        {
+          "number": 6,
+          "title": "Hajj",
+          "first": 816,
+          "last": 889
+        },
+        {
+          "number": 7,
+          "title": "Business Transactions",
+          "first": 890,
+          "last": 1122
+        },
+        {
+          "number": 8,
+          "title": "Marriage",
+          "first": 1123,
+          "last": 1344
+        },
+        {
+          "number": 9,
+          "title": "Crimes (Qisas or Retaliation)",
+          "first": 1345,
+          "last": 1391
+        },
+        {
+          "number": 10,
+          "title": "Hudud",
+          "first": 1392,
+          "last": 1448
+        },
+        {
+          "number": 11,
+          "title": "Jihad",
+          "first": 1449,
+          "last": 1511
+        },
+        {
+          "number": 12,
+          "title": "Food",
+          "first": 1512,
+          "last": 1555
+        },
+        {
+          "number": 13,
+          "title": "Oaths and Vows",
+          "first": 1556,
+          "last": 1578
+        },
+        {
+          "number": 14,
+          "title": "Judgments",
+          "first": 1579,
+          "last": 1614
+        },
+        {
+          "number": 15,
+          "title": "Emancipation",
+          "first": 1615,
+          "last": 1634
+        },
+        {
+          "number": 16,
+          "title": "The Comprehensive Book",
+          "first": 1635,
+          "last": 1767
+        }
+      ]
+    }
+  ]
+}

@@ -199,6 +199,32 @@ abstract class DatabaseModule {
             }
         }
 
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE hadith_collections ADD COLUMN category TEXT NOT NULL DEFAULT 'Primary'")
+                db.execSQL("ALTER TABLE hadith_collections ADD COLUMN size_label TEXT NOT NULL DEFAULT '~2.0 MB'")
+                db.execSQL("ALTER TABLE hadith_collections ADD COLUMN source_label TEXT NOT NULL DEFAULT 'fawazahmed0/hadith-api (Unlicense)'")
+                db.execSQL("ALTER TABLE hadith_collections ADD COLUMN source_type TEXT NOT NULL DEFAULT 'fawaz'")
+                db.execSQL("ALTER TABLE hadith_collections ADD COLUMN source_path TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE hadiths ADD COLUMN narrator TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE hadiths ADD COLUMN reference_text TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE hadiths ADD COLUMN translation_source TEXT NOT NULL DEFAULT ''")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS hadith_history (
+                        id INTEGER NOT NULL PRIMARY KEY,
+                        collection_id TEXT NOT NULL,
+                        collection_name TEXT NOT NULL,
+                        chapter_number INTEGER NOT NULL,
+                        chapter_title TEXT NOT NULL,
+                        hadith_number TEXT NOT NULL,
+                        opened_at INTEGER NOT NULL
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
+
         @Provides
         @Singleton
         fun provideIslamicDatabase(
@@ -209,7 +235,7 @@ abstract class DatabaseModule {
                 IslamicDatabase::class.java,
                 "islamic.db",
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                 .build()
         }
 
