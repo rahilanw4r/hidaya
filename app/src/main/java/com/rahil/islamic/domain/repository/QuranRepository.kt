@@ -3,6 +3,7 @@ package com.rahil.islamic.domain.repository
 import com.rahil.islamic.domain.model.AyahInfo
 import com.rahil.islamic.domain.model.AyahSearchHit
 import com.rahil.islamic.domain.model.BookmarkItem
+import com.rahil.islamic.domain.model.DailyAyah
 import com.rahil.islamic.domain.model.JuzSummary
 import com.rahil.islamic.domain.model.KhatamGoal
 import com.rahil.islamic.domain.model.MushafLine
@@ -97,4 +98,17 @@ interface QuranRepository {
 
     /** Searches Ayah text across Arabic (diacritic-normalized) and translations. */
     suspend fun searchAyahs(rawQuery: String, normalizedArabicQuery: String): List<AyahSearchHit>
+
+    /** Returns all 6,236 canonical Ayah keys (`"surah:ayah"`). */
+    suspend fun getAllAyahKeysOrdered(): List<String>
+
+    /**
+     * Loads a single verified Ayah with its English translation, optional localized/pack translation,
+     * source attribution, and bookmark state.
+     */
+    suspend fun getDailyAyahByKey(
+        ayahKey: String,
+        preferredPackId: String? = null,
+        fallbackLanguageName: String? = null,
+    ): DailyAyah?
 }

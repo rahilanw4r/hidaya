@@ -63,6 +63,17 @@ data class AyahSearchRow(
     @ColumnInfo(name = "translation_en") val translationEn: String,
 )
 
+data class DailyAyahRow(
+    @ColumnInfo(name = "ayah_key") val ayahKey: String,
+    @ColumnInfo(name = "surah_id") val surahId: Int,
+    @ColumnInfo(name = "ayah_number") val ayahNumber: Int,
+    val surahNameEnglish: String,
+    val surahNameArabic: String,
+    @ColumnInfo(name = "text_uthmani") val textUthmani: String,
+    @ColumnInfo(name = "translation_en") val translationEn: String,
+    val isBookmarked: Boolean,
+)
+
 data class ReadingProgressRow(
     @ColumnInfo(name = "surah_id") val surahId: Int,
     val surahNameEnglish: String,
@@ -161,6 +172,34 @@ interface QuranDao {
 
     @Query("SELECT * FROM translation_packs WHERE id = :packId LIMIT 1")
     suspend fun getTranslationPack(packId: String): TranslationPackEntity?
+
+    @Query("SELECT * FROM translation_packs WHERE is_enabled = 1 AND is_downloaded = 1 AND is_bundled = 0 LIMIT 1")
+    suspend fun getEnabledCustomTranslationPack(): TranslationPackEntity?
+
+    @Query("SELECT * FROM translation_packs WHERE language = :language AND is_downloaded = 1 LIMIT 1")
+    suspend fun getDownloadedPackForLanguage(language: String): TranslationPackEntity?
+
+    @Query("SELECT text FROM ayah_translations WHERE pack_id = :packId AND ayah_key = :ayahKey LIMIT 1")
+    suspend fun getTranslationTextForPack(packId: String, ayahKey: String): String?
+
+    @Query(
+        """
+        SELECT a.ayah_key,
+               a.surah_id,
+               a.ayah_number,
+               s.name_english AS surahNameEnglish,
+               s.name_arabic AS surahNameArabic,
+               a.text_uthmani,
+               a.translation_en,
+               CASE WHEN b.ayah_key IS NOT NULL THEN 1 ELSE 0 END AS isBookmarked
+        FROM ayahs a
+        INNER JOIN surahs s ON a.surah_id = s.id
+        LEFT JOIN bookmarks b ON a.ayah_key = b.ayah_key
+        WHERE a.ayah_key = :ayahKey
+        LIMIT 1
+        """,
+    )
+    suspend fun getDailyAyahRow(ayahKey: String): DailyAyahRow?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTajweedAyahs(rows: List<AyahTajweedEntity>)

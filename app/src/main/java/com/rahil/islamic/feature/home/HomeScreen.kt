@@ -1,6 +1,7 @@
 package com.rahil.islamic.feature.home
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -44,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,12 +59,15 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -73,8 +78,10 @@ import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
 import com.rahil.islamic.core.designsystem.components.SectionHeader
 import com.rahil.islamic.core.designsystem.components.liquidGlassBorderBrush
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
+import com.rahil.islamic.core.theme.ArabicTypography
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.domain.model.AsrMadhab
+import com.rahil.islamic.domain.model.DailyAyah
 import com.rahil.islamic.domain.model.PrayerTimeEntry
 import com.rahil.islamic.domain.model.PrayerType
 import com.rahil.islamic.domain.model.PresetCities
@@ -98,6 +105,7 @@ fun HomeScreen(
     onOpenNearbyMosques: () -> Unit,
     onOpenTools: () -> Unit,
     onOpenQuranReader: (surahId: Int, ayahNumber: Int?) -> Unit,
+    onOpenQuranReminders: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -253,6 +261,27 @@ fun HomeScreen(
                     subtitle = "Hisnul, Zakat+",
                     onClick = onOpenTools,
                     modifier = Modifier.weight(1f),
+                )
+            }
+
+            uiState.dailyAyah?.let { ayah ->
+                DailyAyahCard(
+                    ayah = ayah,
+                    isPlaying = uiState.isDailyAyahPlaying,
+                    onPlayToggle = viewModel::toggleDailyAyahPlayback,
+                    onBookmarkToggle = viewModel::toggleDailyAyahBookmark,
+                    onShare = {
+                        viewModel.dailyAyahShareText()?.let { text ->
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, text)
+                            }
+                            context.startActivity(Intent.createChooser(shareIntent, "Share Daily Ayah"))
+                        }
+                    },
+                    onOpenInQuran = { onOpenQuranReader(ayah.surahId, ayah.ayahNumber) },
+                    onRefresh = viewModel::refreshDailyAyah,
+                    onOpenReminders = onOpenQuranReminders,
                 )
             }
 
@@ -956,6 +985,204 @@ private fun HomeContinueReadingCard(
                 tint = colors.textMuted,
                 modifier = Modifier.size(18.dp),
             )
+        }
+    }
+}
+
+@Composable
+private fun DailyAyahCard(
+    ayah: DailyAyah,
+    isPlaying: Boolean,
+    onPlayToggle: () -> Unit,
+    onBookmarkToggle: () -> Unit,
+    onShare: () -> Unit,
+    onOpenInQuran: () -> Unit,
+    onRefresh: () -> Unit,
+    onOpenReminders: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.goldAccent.copy(alpha = 0.28f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = "Daily Ayah • آية اليوم",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.goldAccent,
+                    )
+                    ayah.themeLabel?.let { theme ->
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = colors.primaryGreen.copy(alpha = 0.16f),
+                        ) {
+                            Text(
+                                text = theme,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.primaryGreen,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            )
+                        }
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    androidx.compose.material3.IconButton(
+                        onClick = onOpenReminders,
+                        modifier = Modifier.size(38.dp),
+                    ) {
+                        Icon(
+                            imageVector = IslamicIcons.Bell,
+                            contentDescription = "Configure Qur'anic Reminders",
+                            tint = colors.textMuted,
+                            modifier = Modifier.size(17.dp),
+                        )
+                    }
+                    androidx.compose.material3.IconButton(
+                        onClick = onRefresh,
+                        modifier = Modifier.size(38.dp),
+                    ) {
+                        Icon(
+                            imageVector = IslamicIcons.Refresh,
+                            contentDescription = "Show another Ayah",
+                            tint = colors.textMuted,
+                            modifier = Modifier.size(17.dp),
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "${ayah.surahNameEnglish}  •  Ayah ${ayah.ayahNumber}",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
+                    color = colors.textPrimary,
+                )
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    Text(
+                        text = ayah.surahNameArabic,
+                        style = ArabicTypography.title,
+                        color = colors.goldAccent,
+                    )
+                }
+            }
+
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Text(
+                    text = ayah.textArabic,
+                    style = ArabicTypography.display,
+                    color = colors.textPrimary,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            ayah.transliteration?.takeIf { it.isNotBlank() }?.let { translit ->
+                Text(
+                    text = translit,
+                    style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                    color = colors.goldAccent.copy(alpha = 0.9f),
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                    text = ayah.translationEnglish,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textMuted,
+                )
+                ayah.localizedTranslation?.takeIf {
+                    it.isNotBlank() && it != ayah.translationEnglish
+                }?.let { localText ->
+                    Text(
+                        text = localText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = colors.textPrimary,
+                    )
+                    ayah.localizedTranslationSource?.takeIf { it.isNotBlank() }?.let { src ->
+                        Text(
+                            text = "Translation: $src",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textMuted.copy(alpha = 0.8f),
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    androidx.compose.material3.IconButton(
+                        onClick = onPlayToggle,
+                        modifier = Modifier.size(44.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (isPlaying) IslamicIcons.Pause else IslamicIcons.Play,
+                            contentDescription = if (isPlaying) "Pause recitation" else "Play recitation",
+                            tint = if (isPlaying) colors.primaryGreen else colors.goldAccent,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    androidx.compose.material3.IconButton(
+                        onClick = onBookmarkToggle,
+                        modifier = Modifier.size(44.dp),
+                    ) {
+                        Icon(
+                            imageVector = IslamicIcons.Bookmark,
+                            contentDescription = if (ayah.isBookmarked) "Remove bookmark" else "Bookmark Ayah",
+                            tint = if (ayah.isBookmarked) colors.goldAccent else colors.textMuted,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    androidx.compose.material3.IconButton(
+                        onClick = onShare,
+                        modifier = Modifier.size(44.dp),
+                    ) {
+                        Icon(
+                            imageVector = IslamicIcons.Share,
+                            contentDescription = "Share Daily Ayah",
+                            tint = colors.textMuted,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = colors.deepGreen,
+                    border = BorderStroke(1.dp, colors.primaryGreen),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(role = Role.Button, onClick = onOpenInQuran),
+                ) {
+                    Text(
+                        text = "Open in Qur'an",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.goldAccent,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                    )
+                }
+            }
         }
     }
 }

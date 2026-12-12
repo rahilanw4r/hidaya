@@ -1,5 +1,6 @@
 package com.rahil.islamic
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
@@ -31,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rahil.islamic.core.designsystem.components.HidayaSplashOverlay
 import com.rahil.islamic.core.navigation.IslamicAppShell
 import com.rahil.islamic.core.theme.IslamicTheme
+import com.rahil.islamic.data.dailyayah.QuranReminderWorker
 import com.rahil.islamic.data.monetization.MonetizationManager
 import com.rahil.islamic.domain.model.AppLanguage
 import com.rahil.islamic.domain.model.ThemeMode
@@ -50,13 +52,31 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var monetizationManager: MonetizationManager
 
+    private var pendingQuranTargetState by mutableStateOf<Pair<Int, Int>?>(null)
+
     override fun onStart() {
         super.onStart()
         monetizationManager.onActivityStarted(this)
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        parsePendingQuranTarget(intent)
+    }
+
+    private fun parsePendingQuranTarget(intent: Intent?) {
+        val surahId = intent?.getIntExtra(QuranReminderWorker.EXTRA_OPEN_SURAH_ID, 0) ?: 0
+        val ayahNum = intent?.getIntExtra(QuranReminderWorker.EXTRA_OPEN_AYAH_NUMBER, 0) ?: 0
+        if (surahId in 1..114 && ayahNum > 0) {
+            pendingQuranTargetState = surahId to ayahNum
+            intent?.removeExtra(QuranReminderWorker.EXTRA_OPEN_SURAH_ID)
+            intent?.removeExtra(QuranReminderWorker.EXTRA_OPEN_AYAH_NUMBER)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        parsePendingQuranTarget(intent)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -129,7 +149,10 @@ class MainActivity : ComponentActivity() {
             ) {
                 IslamicTheme(darkTheme = useDarkTheme) {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        IslamicAppShell()
+                        IslamicAppShell(
+                            pendingQuranTarget = pendingQuranTargetState,
+                            onConsumedPendingQuranTarget = { pendingQuranTargetState = null },
+                        )
                         HidayaSplashOverlay(
                             visible = showSplash,
                             onDismiss = { showSplash = false },
