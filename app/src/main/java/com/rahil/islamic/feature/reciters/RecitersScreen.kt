@@ -3,6 +3,7 @@ package com.rahil.islamic.feature.reciters
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -35,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
@@ -312,7 +314,7 @@ private fun ReciterOfTheDayCard(
             ) {
                 ReciterAvatar(
                     reciter = reciter,
-                    size = 56.dp,
+                    size = 64.dp,
                     containerColor = Color(0xFF0F1411).copy(alpha = 0.48f),
                     textColor = gold,
                 )
@@ -377,7 +379,7 @@ private fun ReciterHorizontalRow(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        ReciterAvatar(reciter = reciter, size = 48.dp)
+                        ReciterAvatar(reciter = reciter, size = 58.dp)
                         IconButton(
                             onClick = { onToggleFavourite(reciter.id) },
                             modifier = Modifier.size(36.dp),
@@ -438,7 +440,7 @@ private fun ReciterListRowCard(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 modifier = Modifier.weight(1f),
             ) {
-                ReciterAvatar(reciter = reciter, size = 48.dp)
+                ReciterAvatar(reciter = reciter, size = 56.dp)
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = reciter.name,
@@ -486,7 +488,8 @@ fun ReciterAvatar(
             modifier = modifier.size(size),
             shape = CircleShape,
             color = containerColor,
-            border = BorderStroke(1.5.dp, colors.goldAccent.copy(alpha = 0.65f)),
+            border = BorderStroke(2.dp, colors.goldAccent.copy(alpha = 0.85f)),
+            shadowElevation = 4.dp,
         ) {
             Image(
                 painter = painterResource(id = portraitRes),
@@ -519,6 +522,7 @@ fun reciterPortraitDrawableRes(reciterId: Int): Int? = when (reciterId) {
     6, 12 -> R.drawable.reciter_husary
     8, 9 -> R.drawable.reciter_minshawi
     1005 -> R.drawable.reciter_mustafa
+    1007 -> R.drawable.reciter_zain
     1010 -> R.drawable.reciter_baleela
     1011 -> R.drawable.reciter_qatami
     1012 -> R.drawable.reciter_juhany
@@ -532,10 +536,13 @@ fun reciterPortraitDrawableRes(reciterId: Int): Int? = when (reciterId) {
     1026 -> R.drawable.reciter_hawwa
     1027 -> R.drawable.reciter_raad
     1029 -> R.drawable.reciter_soufi
+    1035 -> R.drawable.reciter_budair
+    1036 -> R.drawable.reciter_qasim
+    1037 -> R.drawable.reciter_kalbani
     else -> null
 }
 
-/** Initials placeholder avatar used cleanly when no verified portrait photo is available. */
+/** High-contrast ornamental initials crest displayed cleanly when no open portrait photo is bundled. */
 @Composable
 fun ReciterInitialsAvatar(
     initials: String,
@@ -545,18 +552,34 @@ fun ReciterInitialsAvatar(
     textColor: Color = IslamicThemeTokens.colors.goldAccent,
 ) {
     val colors = IslamicThemeTokens.colors
+    val crestBrush = Brush.radialGradient(
+        colors = listOf(
+            colors.deepGreen,
+            containerColor,
+        ),
+    )
     Surface(
         modifier = modifier.size(size),
         shape = CircleShape,
-        color = containerColor,
-        border = BorderStroke(1.dp, colors.goldAccent.copy(alpha = 0.45f)),
+        color = colors.deepGreen,
+        border = BorderStroke(1.75.dp, colors.goldAccent.copy(alpha = 0.75f)),
+        shadowElevation = 3.dp,
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(crestBrush),
+            contentAlignment = Alignment.Center,
+        ) {
+            IslamicGeometricMotif(
+                modifier = Modifier.fillMaxSize(),
+                accentColor = textColor.copy(alpha = 0.28f),
+            )
             Text(
                 text = initials,
                 style = MaterialTheme.typography.titleMedium,
                 color = textColor,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
             )
         }
     }
