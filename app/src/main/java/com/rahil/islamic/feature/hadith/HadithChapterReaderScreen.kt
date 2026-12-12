@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -91,6 +92,8 @@ fun HadithChapterReaderScreen(
 
     var didScroll by remember { mutableStateOf(false) }
     var bookMode by remember { mutableStateOf(false) }
+    var showArabic by remember { mutableStateOf(true) }
+    var translationFontSp by remember { mutableStateOf(16) }
 
     LaunchedEffect(uiState.hadiths, uiState.targetHadithNumber) {
         val target = uiState.targetHadithNumber
@@ -189,11 +192,12 @@ fun HadithChapterReaderScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 4.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         FilterChip(
                             selected = !bookMode,
                             onClick = { bookMode = false },
-                            label = { Text("Scroll mode") },
+                            label = { Text("Scroll") },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = colors.deepGreen,
                                 selectedLabelColor = colors.goldAccent,
@@ -204,7 +208,7 @@ fun HadithChapterReaderScreen(
                         FilterChip(
                             selected = bookMode,
                             onClick = { bookMode = true },
-                            label = { Text("Book mode") },
+                            label = { Text("Book") },
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = colors.deepGreen,
                                 selectedLabelColor = colors.goldAccent,
@@ -212,6 +216,38 @@ fun HadithChapterReaderScreen(
                                 labelColor = colors.textMuted,
                             ),
                         )
+                        FilterChip(
+                            selected = showArabic,
+                            onClick = { showArabic = !showArabic },
+                            label = { Text("Arabic") },
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = colors.deepGreen,
+                                selectedLabelColor = colors.goldAccent,
+                                containerColor = colors.surface,
+                                labelColor = colors.textMuted,
+                            ),
+                        )
+                        Spacer(modifier = Modifier.weight(1f))
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = colors.surface,
+                            border = BorderStroke(1.dp, colors.outline),
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = { translationFontSp = (translationFontSp - 1).coerceAtLeast(13) },
+                                    modifier = Modifier.size(34.dp),
+                                ) {
+                                    Text("A-", style = MaterialTheme.typography.labelMedium, color = colors.textMuted)
+                                }
+                                IconButton(
+                                    onClick = { translationFontSp = (translationFontSp + 1).coerceAtMost(24) },
+                                    modifier = Modifier.size(34.dp),
+                                ) {
+                                    Text("A+", style = MaterialTheme.typography.labelMedium, color = colors.goldAccent)
+                                }
+                            }
+                        }
                     }
 
                     if (bookMode && uiState.hadiths.isNotEmpty()) {
@@ -219,6 +255,8 @@ fun HadithChapterReaderScreen(
                             hadiths = uiState.hadiths,
                             collectionName = uiState.collectionName,
                             initialTargetNumber = uiState.targetHadithNumber,
+                            showArabic = showArabic,
+                            translationFontSp = translationFontSp,
                             onToggleBookmark = viewModel::toggleBookmark,
                             onCopy = { hadith ->
                                 val formatted = formatHadithText(hadith)
@@ -250,6 +288,8 @@ fun HadithChapterReaderScreen(
                                 HadithCard(
                                     hadith = hadith,
                                     highlighted = highlighted,
+                                    showArabic = showArabic,
+                                    translationFontSp = translationFontSp,
                                     onToggleBookmark = { viewModel.toggleBookmark(hadith) },
                                     onCopy = {
                                         val formatted = formatHadithText(hadith)
@@ -283,6 +323,8 @@ fun HadithChapterReaderScreen(
 private fun HadithCard(
     hadith: HadithItem,
     highlighted: Boolean,
+    showArabic: Boolean,
+    translationFontSp: Int,
     onToggleBookmark: () -> Unit,
     onCopy: () -> Unit,
     onShare: () -> Unit,
@@ -333,20 +375,35 @@ private fun HadithCard(
                 }
             }
 
-            if (hadith.textArabic.isNotBlank()) {
+            if (showArabic && hadith.textArabic.isNotBlank()) {
+                val arabicSize = (translationFontSp + 6).coerceIn(19, 32)
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                     Text(
                         text = hadith.textArabic,
-                        style = ArabicTypography.title.copy(fontSize = 22.sp, lineHeight = 40.sp),
+                        style = ArabicTypography.title.copy(
+                            fontSize = arabicSize.sp,
+                            lineHeight = (arabicSize * 1.75f).sp,
+                        ),
                         color = colors.textPrimary,
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
 
+            if (hadith.narrator.isNotBlank()) {
+                Text(
+                    text = hadith.narrator,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
+                    color = colors.goldAccent,
+                )
+            }
+
             Text(
                 text = hadith.textEnglish,
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = translationFontSp.sp,
+                    lineHeight = (translationFontSp * 1.55f).sp,
+                ),
                 color = colors.textMuted,
             )
 
@@ -355,11 +412,20 @@ private fun HadithCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = hadith.collectionName,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.textMuted,
-                )
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = hadith.referenceText.ifBlank { hadith.collectionName },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.textMuted,
+                    )
+                    if (hadith.translationSource.isNotBlank()) {
+                        Text(
+                            text = "Source: ${hadith.translationSource}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.textMuted.copy(alpha = 0.72f),
+                        )
+                    }
+                }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     IconButton(onClick = onToggleBookmark, modifier = Modifier.size(48.dp)) {
@@ -397,6 +463,8 @@ private fun HadithBookPagerView(
     hadiths: List<HadithItem>,
     collectionName: String,
     initialTargetNumber: String?,
+    showArabic: Boolean,
+    translationFontSp: Int,
     onToggleBookmark: (HadithItem) -> Unit,
     onCopy: (HadithItem) -> Unit,
     onShare: (HadithItem) -> Unit,
@@ -481,22 +549,45 @@ private fun HadithBookPagerView(
                             }
                             HorizontalDivider(color = colors.goldAccent.copy(alpha = 0.25f))
 
-                            if (hadith.textArabic.isNotBlank()) {
+                            if (showArabic && hadith.textArabic.isNotBlank()) {
+                                val arabicSize = (translationFontSp + 7).coerceIn(20, 34)
                                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                                     Text(
                                         text = hadith.textArabic,
-                                        style = ArabicTypography.title.copy(fontSize = 23.sp, lineHeight = 42.sp),
+                                        style = ArabicTypography.title.copy(
+                                            fontSize = arabicSize.sp,
+                                            lineHeight = (arabicSize * 1.75f).sp,
+                                        ),
                                         color = colors.textPrimary,
                                         modifier = Modifier.fillMaxWidth(),
                                     )
                                 }
                             }
 
+                            if (hadith.narrator.isNotBlank()) {
+                                Text(
+                                    text = hadith.narrator,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic),
+                                    color = colors.goldAccent,
+                                )
+                            }
+
                             Text(
                                 text = hadith.textEnglish,
-                                style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 25.sp),
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontSize = translationFontSp.sp,
+                                    lineHeight = (translationFontSp * 1.55f).sp,
+                                ),
                                 color = colors.textPrimary,
                             )
+
+                            if (hadith.referenceText.isNotBlank()) {
+                                Text(
+                                    text = hadith.referenceText,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = colors.textMuted,
+                                )
+                            }
 
                             Spacer(modifier = Modifier.weight(1f))
                             Row(
@@ -569,9 +660,13 @@ private fun HadithBookPagerView(
 
 private fun formatHadithText(hadith: HadithItem): String = buildString {
     if (hadith.textArabic.isNotBlank()) {
-        append(hadith.textArabic)
-        append("\n\n")
+        appendLine(hadith.textArabic)
+        appendLine()
     }
-    append(hadith.textEnglish)
-    append("\n— ${hadith.collectionName} #${hadith.hadithNumber} (${hadith.grading})")
+    if (hadith.narrator.isNotBlank()) {
+        appendLine(hadith.narrator)
+    }
+    appendLine(hadith.textEnglish)
+    val ref = hadith.referenceText.ifBlank { "${hadith.collectionName} #${hadith.hadithNumber}" }
+    append("— $ref (${hadith.grading})")
 }

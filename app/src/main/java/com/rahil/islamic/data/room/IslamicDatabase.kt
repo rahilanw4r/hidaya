@@ -27,8 +27,9 @@ import androidx.room.RoomDatabase
         HadithChapterEntity::class,
         HadithEntity::class,
         HadithBookmarkEntity::class,
+        HadithHistoryEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class IslamicDatabase : RoomDatabase() {

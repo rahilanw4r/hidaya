@@ -5,10 +5,12 @@ import com.rahil.islamic.data.room.HadithBookmarkEntity
 import com.rahil.islamic.data.room.HadithCollectionEntity
 import com.rahil.islamic.data.room.HadithDao
 import com.rahil.islamic.data.room.HadithEntity
+import com.rahil.islamic.data.room.HadithHistoryEntity
 import com.rahil.islamic.data.room.HadithWithMetaRow
 import com.rahil.islamic.domain.model.HadithChapterInfo
 import com.rahil.islamic.domain.model.HadithCollectionInfo
 import com.rahil.islamic.domain.model.HadithItem
+import com.rahil.islamic.domain.model.HadithReadingHistory
 import com.rahil.islamic.domain.repository.HadithRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -66,6 +68,40 @@ class RoomHadithRepository @Inject constructor(
     override fun observeBookmarks(): Flow<List<HadithItem>> =
         hadithDao.observeBookmarks().map { rows -> rows.map { it.toDomain() } }
 
+    override fun observeReadingHistory(): Flow<HadithReadingHistory?> =
+        hadithDao.observeReadingHistory().map { row ->
+            row?.let {
+                HadithReadingHistory(
+                    collectionId = it.collectionId,
+                    collectionName = it.collectionName,
+                    chapterNumber = it.chapterNumber,
+                    chapterTitle = it.chapterTitle,
+                    hadithNumber = it.hadithNumber,
+                    openedAt = it.openedAt,
+                )
+            }
+        }
+
+    override suspend fun recordReadingHistory(
+        collectionId: String,
+        collectionName: String,
+        chapterNumber: Int,
+        chapterTitle: String,
+        hadithNumber: String,
+    ) {
+        hadithDao.upsertReadingHistory(
+            HadithHistoryEntity(
+                id = 1,
+                collectionId = collectionId,
+                collectionName = collectionName,
+                chapterNumber = chapterNumber,
+                chapterTitle = chapterTitle,
+                hadithNumber = hadithNumber,
+                openedAt = System.currentTimeMillis(),
+            ),
+        )
+    }
+
     override suspend fun ensureChapterLoaded(
         collectionId: String,
         chapterNumber: Int,
@@ -77,6 +113,23 @@ class RoomHadithRepository @Inject constructor(
 
         val collection = hadithDao.getCollection(collectionId)
         val defaultGrade = collection?.defaultGrade ?: "Verified"
+
+        if (collection?.sourceType == "baset" && collection.sourcePath.isNotBlank()) {
+            return@withContext runCatching {
+                val bookBody = TranslationDownloadWorker.fetchUrl(
+                    BasetHadithParser.buildBookUrl(collection.sourcePath),
+                )
+                val entities = BasetHadithParser.parseBookHadiths(
+                    collectionId = collectionId,
+                    collectionName = collection.name,
+                    defaultGrade = defaultGrade,
+                    sourceLabel = collection.sourceLabel,
+                    jsonText = bookBody,
+                )
+                entities.chunked(500).forEach { hadithDao.insertHadiths(it) }
+                hadithDao.updateCollectionDownloaded(collectionId, downloaded = true)
+            }
+        }
 
         runCatching {
             val engBody = TranslationDownloadWorker.fetchUrl(
@@ -95,15 +148,18 @@ class RoomHadithRepository @Inject constructor(
 
             val entities = engParsed.hadiths.map { item ->
                 val num = HadithAssetImporter.normalizeHadithNumber(item.hadithnumber)
+                val bookNum = item.reference?.book?.takeIf { it > 0 } ?: chapterNumber
                 HadithEntity(
                     hadithKey = "${collectionId}_$num",
                     collectionId = collectionId,
-                    chapterNumber = item.reference?.book?.takeIf { it > 0 } ?: chapterNumber,
+                    chapterNumber = bookNum,
                     hadithNumber = num,
                     hadithSort = num.toDoubleOrNull() ?: 0.0,
                     textArabic = araMap[num].orEmpty(),
                     textEnglish = item.text,
                     grading = HadithAssetImporter.formatGrade(item.grades, defaultGrade),
+                    referenceText = "${collection?.name ?: collectionId} · Book $bookNum, Hadith $num",
+                    translationSource = collection?.sourceLabel ?: "fawazahmed0/hadith-api (Unlicense)",
                 )
             }
             if (entities.isNotEmpty()) {
@@ -125,6 +181,26 @@ class RoomHadithRepository @Inject constructor(
         val collection = hadithDao.getCollection(collectionId)
         val defaultGrade = collection?.defaultGrade ?: "Verified"
 
+        if (collection?.sourceType == "baset" && collection.sourcePath.isNotBlank()) {
+            return@withContext runCatching {
+                val bookBody = TranslationDownloadWorker.fetchUrl(
+                    BasetHadithParser.buildBookUrl(collection.sourcePath),
+                )
+                val entities = BasetHadithParser.parseBookHadiths(
+                    collectionId = collectionId,
+                    collectionName = collection.name,
+                    defaultGrade = defaultGrade,
+                    sourceLabel = collection.sourceLabel,
+                    jsonText = bookBody,
+                )
+                entities.chunked(500).forEach { hadithDao.insertHadiths(it) }
+                hadithDao.updateCollectionDownloaded(collectionId, downloaded = true)
+                requireNotNull(hadithDao.findHadithByNumber(collectionId, normalized)) {
+                    "Hadith #$normalized not found in ${collection.name}."
+                }.toDomain()
+            }
+        }
+
         runCatching {
             val engBody = TranslationDownloadWorker.fetchUrl(
                 "$CDN_BASE/eng-$collectionId/$normalized.min.json",
@@ -141,19 +217,32 @@ class RoomHadithRepository @Inject constructor(
             }.getOrDefault("")
 
             val num = HadithAssetImporter.normalizeHadithNumber(first.hadithnumber)
+            val bookNum = first.reference?.book?.takeIf { it > 0 } ?: 1
             val entity = HadithEntity(
                 hadithKey = "${collectionId}_$num",
                 collectionId = collectionId,
-                chapterNumber = first.reference?.book?.takeIf { it > 0 } ?: 1,
+                chapterNumber = bookNum,
                 hadithNumber = num,
                 hadithSort = num.toDoubleOrNull() ?: 0.0,
                 textArabic = araText,
                 textEnglish = first.text,
                 grading = HadithAssetImporter.formatGrade(first.grades, defaultGrade),
+                referenceText = "${collection?.name ?: collectionId} · Book $bookNum, Hadith $num",
+                translationSource = collection?.sourceLabel ?: "fawazahmed0/hadith-api (Unlicense)",
             )
             hadithDao.insertHadiths(listOf(entity))
             requireNotNull(hadithDao.findHadithByNumber(collectionId, num)).toDomain()
         }
+    }
+
+    override suspend fun searchHadiths(
+        query: String,
+        collectionIdFilter: String?,
+    ): List<HadithItem> = withContext(Dispatchers.IO) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) return@withContext emptyList()
+        importer.ensureImported()
+        hadithDao.searchHadiths(trimmed, collectionIdFilter).map { it.toDomain() }
     }
 
     override suspend fun toggleBookmark(hadith: HadithItem) {
@@ -189,6 +278,11 @@ class RoomHadithRepository @Inject constructor(
         chapterCount = chapterCount,
         isBundled = isBundled,
         isDownloaded = isDownloaded,
+        category = category,
+        sizeLabel = sizeLabel,
+        sourceLabel = sourceLabel,
+        sourceType = sourceType,
+        sourcePath = sourcePath,
     )
 
     private fun HadithWithMetaRow.toDomain() = HadithItem(
@@ -202,6 +296,9 @@ class RoomHadithRepository @Inject constructor(
         textEnglish = textEnglish,
         grading = grading,
         isBookmarked = isBookmarked,
+        narrator = narrator,
+        referenceText = referenceText,
+        translationSource = translationSource,
     )
 
     private companion object {
