@@ -41,6 +41,7 @@ import com.rahil.islamic.feature.pro.ProScreen
 import com.rahil.islamic.feature.qibla.QiblaScreen
 import com.rahil.islamic.feature.quran.OfflineDownloadsScreen
 import com.rahil.islamic.feature.quran.QuranReaderScreen
+import com.rahil.islamic.feature.quran.QuranRemindersScreen
 import com.rahil.islamic.feature.quran.QuranScreen
 import com.rahil.islamic.feature.quran.QuranSearchScreen
 import com.rahil.islamic.feature.reciters.AudioPlayerViewModel
@@ -67,6 +68,8 @@ import com.rahil.islamic.feature.tools.ZakatScreen
  */
 @Composable
 fun IslamicAppShell(
+    pendingQuranTarget: Pair<Int, Int>? = null,
+    onConsumedPendingQuranTarget: () -> Unit = {},
     modifier: Modifier = Modifier,
     audioPlayerViewModel: AudioPlayerViewModel = hiltViewModel(),
 ) {
@@ -79,6 +82,14 @@ fun IslamicAppShell(
     val playbackState by audioPlayerViewModel.playbackState.collectAsStateWithLifecycle()
     val lyricsState by audioPlayerViewModel.lyricsState.collectAsStateWithLifecycle()
     var showFullPlayer by remember { mutableStateOf(false) }
+
+    androidx.compose.runtime.LaunchedEffect(pendingQuranTarget) {
+        if (pendingQuranTarget != null) {
+            val (surahId, ayahNumber) = pendingQuranTarget
+            navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
+            onConsumedPendingQuranTarget()
+        }
+    }
 
     val navigateToTab: (BottomNavDestination) -> Unit = { destination ->
         navController.navigate(destination.route) {
@@ -169,6 +180,7 @@ fun IslamicAppShell(
                     onOpenQuranReader = { surahId, ayahNumber ->
                         navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
                     },
+                    onOpenQuranReminders = { navController.navigate(AppRoutes.QURAN_REMINDERS) },
                 )
             }
             composable(BottomNavDestination.QURAN.route) {
@@ -251,6 +263,12 @@ fun IslamicAppShell(
                     onOpenTools = { navController.navigate(AppRoutes.TOOLS_HUB) },
                     onOpenPrivacyPolicy = { navController.navigate(AppRoutes.PRIVACY_POLICY) },
                     onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
+                    onOpenQuranReminders = { navController.navigate(AppRoutes.QURAN_REMINDERS) },
+                )
+            }
+            composable(AppRoutes.QURAN_REMINDERS) {
+                QuranRemindersScreen(
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(AppRoutes.PRO_UPGRADE) {

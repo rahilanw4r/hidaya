@@ -51,4 +51,6 @@
     <string name="settings_reset_defaults">Atur ulang setelan</string>
     <string name="settings_reset_defaults_sub">Kembalikan setelan default tampilan, salat, dan bacaan</string>
     <string name="settings_version">Versi</string>
+    <string name="daily_ayah_widget_title">AYAT HARIAN • آية اليوم</string>
+    <string name="widget_refresh">Berikutnya</string>
 </resources>

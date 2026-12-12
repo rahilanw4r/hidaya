@@ -51,4 +51,6 @@
     <string name="settings_reset_defaults">بازنشانی تنظیمات</string>
     <string name="settings_reset_defaults_sub">بازگردانی تنظیمات ظاهر، نماز، تلاوت و یادآورها</string>
     <string name="settings_version">نسخه</string>
+    <string name="daily_ayah_widget_title">آیه روز • آية اليوم</string>
+    <string name="widget_refresh">بعدی</string>
 </resources>

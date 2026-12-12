@@ -115,6 +115,7 @@ fun SettingsScreen(
     onOpenTools: () -> Unit = {},
     onOpenPrivacyPolicy: () -> Unit = {},
     onOpenProUpgrade: () -> Unit = {},
+    onOpenQuranReminders: () -> Unit = {},
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -286,6 +287,12 @@ fun SettingsScreen(
                         viewModel.setSurahKahfReminderEnabled(false)
                     }
                 },
+            )
+            SettingsRowWithIcon(
+                icon = IslamicIcons.Bell,
+                title = "Qur'anic Reminders",
+                trailingValue = "Daily Ayah",
+                onClick = onOpenQuranReminders,
             )
             SettingsRowWithIcon(
                 icon = IslamicIcons.Download,

@@ -1,6 +1,7 @@
 package com.rahil.islamic.feature.home
 
 import com.rahil.islamic.domain.model.AsrMadhab
+import com.rahil.islamic.domain.model.DailyAyah
 import com.rahil.islamic.domain.model.DailyPrayerSchedule
 import com.rahil.islamic.domain.model.PrayerCalculationMethod
 import com.rahil.islamic.domain.model.PresetCities
@@ -26,4 +27,6 @@ data class HomeUiState(
     val schedule: DailyPrayerSchedule? = null,
     val countdownText: String = "00:00:00",
     val readingProgress: ReadingProgress? = null,
+    val dailyAyah: DailyAyah? = null,
+    val isDailyAyahPlaying: Boolean = false,
 )

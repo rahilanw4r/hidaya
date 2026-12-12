@@ -25,6 +25,7 @@ enum class BottomNavDestination(
 object AppRoutes {
     const val PRO_UPGRADE = "pro/upgrade"
     const val PRIVACY_POLICY = "settings/privacy"
+    const val QURAN_REMINDERS = "quran/reminders"
     const val TASBIH = "tasbih"
     const val TOOLS_HUB = "tools"
     const val ADHKAR = "tools/adhkar"
