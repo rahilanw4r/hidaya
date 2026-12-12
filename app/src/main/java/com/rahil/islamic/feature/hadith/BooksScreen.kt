@@ -29,6 +29,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +56,8 @@ import com.rahil.islamic.data.downloads.HadithCollectionDownloadWorker
 import com.rahil.islamic.domain.model.HadithCollectionInfo
 import com.rahil.islamic.domain.model.HadithItem
 import com.rahil.islamic.domain.model.PackDownloadProgress
+import com.rahil.islamic.feature.pro.ProViewModel
+import com.rahil.islamic.feature.pro.RewardedDownloadGateSheet
 import java.text.NumberFormat
 
 /**
@@ -62,11 +67,15 @@ import java.text.NumberFormat
 fun BooksScreen(
     onOpenCollection: (collectionId: String) -> Unit,
     onOpenHadith: (collectionId: String, chapterNumber: Int, hadithNumber: String) -> Unit,
+    onOpenProUpgrade: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: BooksViewModel = hiltViewModel(),
+    proViewModel: ProViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val monetizationState by proViewModel.state.collectAsStateWithLifecycle()
     val colors = IslamicThemeTokens.colors
+    var gatedCollection by remember { mutableStateOf<HadithCollectionInfo?>(null) }
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
@@ -105,7 +114,13 @@ fun BooksScreen(
                                     collection = collection,
                                     downloadProgress = progress,
                                     onClick = { onOpenCollection(collection.id) },
-                                    onDownloadClick = { viewModel.downloadCollection(collection.id) },
+                                    onDownloadClick = {
+                                        if (monetizationState.hasAdFreeAccess) {
+                                            viewModel.downloadCollection(collection.id)
+                                        } else {
+                                            gatedCollection = collection
+                                        }
+                                    },
                                     onCancelDownload = { viewModel.cancelDownload(collection.id) },
                                     modifier = Modifier.weight(1f),
                                 )
@@ -165,6 +180,17 @@ fun BooksScreen(
                 Spacer(modifier = Modifier.height(16.dp))
             }
         }
+    }
+
+    gatedCollection?.let { collection ->
+        RewardedDownloadGateSheet(
+            itemTitle = "${collection.name} (${collection.totalHadiths} hadiths)",
+            monetizationState = monetizationState,
+            proViewModel = proViewModel,
+            onDismiss = { gatedCollection = null },
+            onUnlockedDownload = { viewModel.downloadCollection(collection.id) },
+            onOpenProUpgrade = onOpenProUpgrade,
+        )
     }
 }
 

@@ -29,6 +29,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,6 +49,8 @@ import com.rahil.islamic.core.designsystem.components.SectionHeader
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.domain.model.HadithChapterInfo
+import com.rahil.islamic.feature.pro.ProViewModel
+import com.rahil.islamic.feature.pro.RewardedDownloadGateSheet
 
 /**
  * Chapters directory for a Hadith collection with jump-to-number and offline pack controls.
@@ -54,12 +59,16 @@ import com.rahil.islamic.domain.model.HadithChapterInfo
 fun HadithChaptersScreen(
     onBack: () -> Unit,
     onOpenChapter: (collectionId: String, chapterNumber: Int, targetHadith: String?) -> Unit,
+    onOpenProUpgrade: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HadithChaptersViewModel = hiltViewModel(),
+    proViewModel: ProViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val monetizationState by proViewModel.state.collectAsStateWithLifecycle()
     val colors = IslamicThemeTokens.colors
     val collection = uiState.collection
+    var showDownloadGate by remember { mutableStateOf(false) }
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
@@ -76,7 +85,11 @@ fun HadithChaptersScreen(
             actionContentDescription = if (collection?.isDownloaded == true) "Remove offline pack" else "Download offline pack",
             onActionClick = {
                 if (collection == null || collection.isBundled) return@IslamicScreenHeader
-                if (collection.isDownloaded) viewModel.deleteOffline() else viewModel.downloadOffline()
+                when {
+                    collection.isDownloaded -> viewModel.deleteOffline()
+                    monetizationState.hasAdFreeAccess -> viewModel.downloadOffline()
+                    else -> showDownloadGate = true
+                }
             },
         )
 
@@ -277,6 +290,17 @@ fun HadithChaptersScreen(
                 }
             }
         }
+    }
+
+    if (showDownloadGate && collection != null) {
+        RewardedDownloadGateSheet(
+            itemTitle = "${collection.name} (${collection.totalHadiths} hadiths)",
+            monetizationState = monetizationState,
+            proViewModel = proViewModel,
+            onDismiss = { showDownloadGate = false },
+            onUnlockedDownload = { viewModel.downloadOffline() },
+            onOpenProUpgrade = onOpenProUpgrade,
+        )
     }
 }
 
