@@ -199,8 +199,8 @@ fun HadithChapterReaderScreen(
                             onClick = { bookMode = false },
                             label = { Text("Scroll") },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = colors.deepGreen,
-                                selectedLabelColor = colors.goldAccent,
+                                selectedContainerColor = colors.selectedTint,
+                                selectedLabelColor = colors.selectedAccentText,
                                 containerColor = colors.surface,
                                 labelColor = colors.textMuted,
                             ),
@@ -210,8 +210,8 @@ fun HadithChapterReaderScreen(
                             onClick = { bookMode = true },
                             label = { Text("Book") },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = colors.deepGreen,
-                                selectedLabelColor = colors.goldAccent,
+                                selectedContainerColor = colors.selectedTint,
+                                selectedLabelColor = colors.selectedAccentText,
                                 containerColor = colors.surface,
                                 labelColor = colors.textMuted,
                             ),
@@ -221,8 +221,8 @@ fun HadithChapterReaderScreen(
                             onClick = { showArabic = !showArabic },
                             label = { Text("Arabic") },
                             colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = colors.deepGreen,
-                                selectedLabelColor = colors.goldAccent,
+                                selectedContainerColor = colors.selectedTint,
+                                selectedLabelColor = colors.selectedAccentText,
                                 containerColor = colors.surface,
                                 labelColor = colors.textMuted,
                             ),

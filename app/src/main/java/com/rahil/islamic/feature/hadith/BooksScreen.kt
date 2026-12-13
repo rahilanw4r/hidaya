@@ -207,8 +207,10 @@ fun BooksScreen(
                                 onClick = { viewModel.selectCategory(cat) },
                                 label = { Text(cat) },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = colors.deepGreen,
-                                    selectedLabelColor = colors.goldAccent,
+                                    selectedContainerColor = colors.deepGreen.copy(
+                                        alpha = if (colors.isDark) 0.55f else 0.14f,
+                                    ),
+                                    selectedLabelColor = if (colors.isDark) colors.goldAccent else colors.primaryGreen,
                                 ),
                             )
                         }
@@ -502,7 +504,11 @@ private fun BooksTabBar(
                 }
                 Surface(
                     shape = RoundedCornerShape(18.dp),
-                    color = if (selected) colors.deepGreen else Color.Transparent,
+                    color = if (selected) {
+                        colors.deepGreen.copy(alpha = if (colors.isDark) 0.55f else 0.14f)
+                    } else {
+                        Color.Transparent
+                    },
                     modifier = Modifier
                         .weight(1f)
                         .defaultMinSize(minHeight = 42.dp)
@@ -513,7 +519,11 @@ private fun BooksTabBar(
                         Text(
                             text = label,
                             style = MaterialTheme.typography.labelLarge,
-                            color = if (selected) colors.goldAccent else colors.textMuted,
+                            color = if (selected) {
+                                if (colors.isDark) colors.goldAccent else colors.primaryGreen
+                            } else {
+                                colors.textMuted
+                            },
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                         )
                     }

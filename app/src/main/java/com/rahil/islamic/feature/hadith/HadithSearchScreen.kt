@@ -131,8 +131,8 @@ fun HadithSearchScreen(
                         onClick = { viewModel.selectCollectionFilter(null) },
                         label = { Text("All Collections") },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = colors.deepGreen,
-                            selectedLabelColor = colors.goldAccent,
+                            selectedContainerColor = colors.selectedTint,
+                            selectedLabelColor = colors.selectedAccentText,
                         ),
                     )
                 }
@@ -142,8 +142,8 @@ fun HadithSearchScreen(
                         onClick = { viewModel.selectCollectionFilter(col.id) },
                         label = { Text(col.name, maxLines = 1) },
                         colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = colors.deepGreen,
-                            selectedLabelColor = colors.goldAccent,
+                            selectedContainerColor = colors.selectedTint,
+                            selectedLabelColor = colors.selectedAccentText,
                         ),
                     )
                 }
