@@ -99,7 +99,11 @@ fun RecitersScreen(
                         val selected = uiState.selectedCountry == country
                         Surface(
                             shape = RoundedCornerShape(50),
-                            color = if (selected) colors.deepGreen else colors.surface,
+                            color = if (selected) {
+                                colors.deepGreen.copy(alpha = if (colors.isDark) 0.55f else 0.14f)
+                            } else {
+                                colors.surface
+                            },
                             border = BorderStroke(
                                 1.dp,
                                 if (selected) colors.primaryGreen else colors.outline,
@@ -111,7 +115,11 @@ fun RecitersScreen(
                             Text(
                                 text = country,
                                 style = MaterialTheme.typography.labelLarge,
-                                color = if (selected) colors.goldAccent else colors.textPrimary,
+                                color = if (selected) {
+                                    if (colors.isDark) colors.goldAccent else colors.primaryGreen
+                                } else {
+                                    colors.textPrimary
+                                },
                                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
                             )

@@ -1238,7 +1238,7 @@ private fun DailyAyahCard(
 
                 Surface(
                     shape = RoundedCornerShape(50),
-                    color = colors.deepGreen,
+                    color = Color(0xFF14513A),
                     border = BorderStroke(1.dp, colors.primaryGreen),
                     modifier = Modifier
                         .clip(RoundedCornerShape(50))
@@ -1247,7 +1247,7 @@ private fun DailyAyahCard(
                     Text(
                         text = stringResource(R.string.action_open_in_quran),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = colors.goldAccent,
+                        color = Color(0xFFE0B861),
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
                     )
                 }

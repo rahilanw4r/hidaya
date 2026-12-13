@@ -396,7 +396,7 @@ private fun PackActionChip(
     val colors = IslamicThemeTokens.colors
     Surface(
         shape = RoundedCornerShape(50),
-        color = if (isPrimary) colors.deepGreen else colors.surfaceHigh,
+        color = if (isPrimary) colors.selectedTint else colors.surfaceHigh,
         border = BorderStroke(1.dp, if (isPrimary) colors.primaryGreen else colors.outline),
         modifier = Modifier
             .defaultMinSize(minHeight = 40.dp)
@@ -408,18 +408,10 @@ private fun PackActionChip(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            if (isPrimary && label == "Download") {
-                Icon(
-                    imageVector = IslamicIcons.Download,
-                    contentDescription = null,
-                    tint = colors.goldAccent,
-                    modifier = Modifier.size(15.dp),
-                )
-            }
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                color = if (isPrimary) colors.goldAccent else colors.textPrimary,
+                color = if (isPrimary) colors.selectedAccentText else colors.textPrimary,
                 fontWeight = FontWeight.SemiBold,
             )
         }

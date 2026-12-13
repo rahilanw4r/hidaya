@@ -400,7 +400,7 @@ private fun AlignmentStatusPill(
 
     Surface(
         shape = RoundedCornerShape(50),
-        color = if (isAligned) colors.deepGreen else colors.surface,
+        color = if (isAligned) colors.selectedTint else colors.surface,
         border = BorderStroke(
             width = 1.dp,
             color = if (isAligned) colors.primaryGreen else colors.outline,
@@ -414,7 +414,7 @@ private fun AlignmentStatusPill(
             Icon(
                 imageVector = if (isAligned) IslamicIcons.CheckCircle else IslamicIcons.Compass,
                 contentDescription = null,
-                tint = if (isAligned) colors.goldAccent else colors.textMuted,
+                tint = if (isAligned) colors.selectedAccentText else colors.textMuted,
                 modifier = Modifier.size(18.dp),
             )
             Text(
