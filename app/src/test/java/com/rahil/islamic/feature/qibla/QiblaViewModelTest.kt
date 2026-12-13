@@ -1,9 +1,22 @@
 package com.rahil.islamic.feature.qibla
 
+import com.rahil.islamic.domain.LocationFailureReason
+import com.rahil.islamic.domain.LocationResolveException
+import com.rahil.islamic.domain.LocationSource
+import com.rahil.islamic.domain.model.AdhanAlertMode
+import com.rahil.islamic.domain.model.AppLanguage
+import com.rahil.islamic.domain.model.AsrMadhab
+import com.rahil.islamic.domain.model.AudioQuality
 import com.rahil.islamic.domain.model.CompassAccuracy
 import com.rahil.islamic.domain.model.CompassReading
 import com.rahil.islamic.domain.model.DistanceUnit
+import com.rahil.islamic.domain.model.HighLatitudePreference
+import com.rahil.islamic.domain.model.PrayerCalculationMethod
+import com.rahil.islamic.domain.model.PrayerManualAdjustments
+import com.rahil.islamic.domain.model.ThemeMode
 import com.rahil.islamic.domain.model.UserLocation
+import com.rahil.islamic.domain.repository.AppPreferences
+import com.rahil.islamic.domain.repository.AppPreferencesRepository
 import com.rahil.islamic.domain.repository.CompassRepository
 import com.rahil.islamic.domain.repository.LocationRepository
 import com.rahil.islamic.domain.repository.QiblaPreferencesRepository
@@ -11,6 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -45,6 +59,7 @@ class QiblaViewModelTest {
             locationRepository = FakeLocationRepository(permissionGranted = false),
             compassRepository = FakeCompassRepository(),
             preferencesRepository = FakePreferencesRepository(),
+            appPreferencesRepository = FakeAppPreferencesRepository(),
         )
 
         advanceUntilIdle()
@@ -67,8 +82,9 @@ class QiblaViewModelTest {
             ),
         )
         val prefsRepo = FakePreferencesRepository()
+        val appPrefsRepo = FakeAppPreferencesRepository()
 
-        val viewModel = QiblaViewModel(locationRepo, compassRepo, prefsRepo)
+        val viewModel = QiblaViewModel(locationRepo, compassRepo, prefsRepo, appPrefsRepo)
         advanceUntilIdle()
 
         locationRepo.permissionGranted = true
@@ -80,6 +96,7 @@ class QiblaViewModelTest {
         assertNotNull(state.qiblaInfo)
         assertEquals(280.07, state.qiblaInfo!!.bearingDegrees, 0.25)
         assertTrue(state.isAligned)
+        assertEquals(19.0760, appPrefsRepo.state.value.lastGpsLatitude ?: 0.0, 0.001)
 
         compassRepo.emit(
             CompassReading(
@@ -98,6 +115,7 @@ class QiblaViewModelTest {
             locationRepository = FakeLocationRepository(permissionGranted = true),
             compassRepository = FakeCompassRepository(),
             preferencesRepository = FakePreferencesRepository(),
+            appPreferencesRepository = FakeAppPreferencesRepository(),
         )
 
         advanceUntilIdle()
@@ -108,13 +126,73 @@ class QiblaViewModelTest {
         assertEquals(DistanceUnit.MILES, viewModel.uiState.value.distanceUnit)
     }
 
+    @Test
+    fun `manual city preference works even without GPS permission`() = runTest(testDispatcher) {
+        val appPrefsRepo = FakeAppPreferencesRepository(
+            initial = AppPreferences(
+                useDeviceLocation = false,
+                manualCityId = "dhaka",
+            ),
+        )
+        val viewModel = QiblaViewModel(
+            locationRepository = FakeLocationRepository(permissionGranted = false),
+            compassRepository = FakeCompassRepository(),
+            preferencesRepository = FakePreferencesRepository(),
+            appPreferencesRepository = appPrefsRepo,
+        )
+
+        advanceUntilIdle()
+        val state = viewModel.uiState.value
+        assertEquals(LocationPermissionStatus.GRANTED, state.permissionStatus)
+        assertEquals(LocationSource.PRESET_CITY, state.locationSource)
+        assertEquals("Dhaka, Bangladesh", state.userLocation?.cityName)
+        assertNotNull(state.qiblaInfo)
+        assertEquals(277.5, state.qiblaInfo!!.bearingDegrees, 0.5)
+    }
+
+    @Test
+    fun `when GPS is disabled Qibla keeps last saved GPS coordinates instead of failing empty`() = runTest(testDispatcher) {
+        val appPrefsRepo = FakeAppPreferencesRepository(
+            initial = AppPreferences(
+                useDeviceLocation = true,
+                lastGpsLatitude = 23.8103,
+                lastGpsLongitude = 90.4125,
+                lastGpsCityName = "Dhaka, Bangladesh",
+            ),
+        )
+        val viewModel = QiblaViewModel(
+            locationRepository = FakeLocationRepository(
+                permissionGranted = true,
+                servicesEnabled = false,
+                locationResult = Result.failure(
+                    LocationResolveException(
+                        reason = LocationFailureReason.GPS_DISABLED,
+                        message = "GPS off",
+                    ),
+                ),
+            ),
+            compassRepository = FakeCompassRepository(),
+            preferencesRepository = FakePreferencesRepository(),
+            appPreferencesRepository = appPrefsRepo,
+        )
+
+        advanceUntilIdle()
+        val state = viewModel.uiState.value
+        assertNotNull(state.qiblaInfo)
+        assertEquals(LocationSource.CACHED_GPS, state.locationSource)
+        assertEquals(LocationFailureReason.GPS_DISABLED, state.locationFailureReason)
+        assertEquals("Dhaka, Bangladesh", state.userLocation?.cityName)
+    }
+
     private class FakeLocationRepository(
         var permissionGranted: Boolean,
+        var servicesEnabled: Boolean = true,
         private val locationResult: Result<UserLocation> = Result.success(
             UserLocation(latitude = 51.5074, longitude = -0.1278, cityName = "London, UK"),
         ),
     ) : LocationRepository {
         override fun hasLocationPermission(): Boolean = permissionGranted
+        override fun isLocationServicesEnabled(): Boolean = servicesEnabled
         override suspend fun getCurrentLocation(): Result<UserLocation> = locationResult
     }
 
@@ -143,6 +221,71 @@ class QiblaViewModelTest {
         override val distanceUnit: Flow<DistanceUnit> = unit
         override suspend fun setDistanceUnit(unit: DistanceUnit) {
             this.unit.value = unit
+        }
+    }
+
+    private class FakeAppPreferencesRepository(
+        initial: AppPreferences = AppPreferences(),
+    ) : AppPreferencesRepository {
+        val state = MutableStateFlow(initial)
+        override val preferences: Flow<AppPreferences> = state
+
+        override suspend fun setThemeMode(mode: ThemeMode) = state.update { it.copy(themeMode = mode) }
+        override suspend fun setAppLanguage(language: AppLanguage) = state.update { it.copy(appLanguage = language) }
+        override suspend fun setAudioQuality(quality: AudioQuality) = state.update { it.copy(audioQuality = quality) }
+        override suspend fun setPrayerMethod(method: PrayerCalculationMethod) = state.update { it.copy(prayerMethod = method) }
+        override suspend fun setAsrMadhab(madhab: AsrMadhab) = state.update { it.copy(asrMadhab = madhab) }
+        override suspend fun setHighLatitudePreference(rule: HighLatitudePreference) =
+            state.update { it.copy(highLatitudePreference = rule) }
+        override suspend fun setPrayerAdjustments(adjustments: PrayerManualAdjustments) =
+            state.update { it.copy(prayerAdjustments = adjustments) }
+        override suspend fun setAdhanAlertMode(mode: AdhanAlertMode) =
+            state.update { it.copy(adhanAlertMode = mode) }
+        override suspend fun setUse24HourClock(enabled: Boolean) =
+            state.update { it.copy(use24HourClock = enabled) }
+        override suspend fun setElderFriendlyMode(enabled: Boolean) =
+            state.update { it.copy(elderFriendlyMode = enabled) }
+        override suspend fun setQuranArabicFontSizeSp(sizeSp: Int) =
+            state.update { it.copy(quranArabicFontSizeSp = sizeSp) }
+        override suspend fun setShowQuranTranslationByDefault(enabled: Boolean) =
+            state.update { it.copy(showQuranTranslationByDefault = enabled) }
+        override suspend fun setUseDeviceLocation(enabled: Boolean) =
+            state.update { it.copy(useDeviceLocation = enabled) }
+        override suspend fun setHasPromptedLocationOnLaunch(prompted: Boolean) =
+            state.update { it.copy(hasPromptedLocationOnLaunch = prompted) }
+        override suspend fun setManualCityId(cityId: String) =
+            state.update { it.copy(manualCityId = cityId, useCustomCoordinates = false) }
+        override suspend fun saveCustomLocation(latitude: Double, longitude: Double, label: String?) =
+            state.update {
+                it.copy(
+                    useDeviceLocation = false,
+                    useCustomCoordinates = true,
+                    customLatitude = latitude,
+                    customLongitude = longitude,
+                    customLocationLabel = label,
+                )
+            }
+        override suspend fun saveLastGpsLocation(
+            latitude: Double,
+            longitude: Double,
+            altitudeMeters: Double?,
+            cityName: String?,
+            updatedAtMillis: Long,
+        ) = state.update {
+            it.copy(
+                lastGpsLatitude = latitude,
+                lastGpsLongitude = longitude,
+                lastGpsAltitudeMeters = altitudeMeters,
+                lastGpsCityName = cityName,
+                lastGpsUpdatedEpochMillis = updatedAtMillis,
+            )
+        }
+        override suspend fun setPrayerNotificationsEnabled(enabled: Boolean) =
+            state.update { it.copy(prayerNotificationsEnabled = enabled) }
+        override suspend fun setSurahKahfReminderEnabled(enabled: Boolean) =
+            state.update { it.copy(surahKahfReminderEnabled = enabled) }
+        override suspend fun resetAllToDefaults() {
+            state.value = AppPreferences()
         }
     }
 }

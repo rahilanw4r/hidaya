@@ -1,5 +1,7 @@
 package com.rahil.islamic.feature.home
 
+import com.rahil.islamic.domain.LocationFailureReason
+import com.rahil.islamic.domain.LocationSource
 import com.rahil.islamic.domain.model.AsrMadhab
 import com.rahil.islamic.domain.model.DailyAyah
 import com.rahil.islamic.domain.model.DailyPrayerSchedule
@@ -13,10 +15,20 @@ import java.time.ZoneId
  */
 data class HomeUiState(
     val locationLabel: String = PresetCities.DEFAULT.displayLabel,
+    val locationSource: LocationSource = LocationSource.PRESET_CITY,
     val isUsingDeviceLocation: Boolean = false,
+    val isGpsPreferenceEnabled: Boolean = true,
     val hasLocationPermission: Boolean = false,
+    val locationServicesEnabled: Boolean = true,
+    val locationErrorReason: LocationFailureReason? = null,
     val shouldPromptLocationOnLaunch: Boolean = false,
     val isResolvingLocation: Boolean = false,
+    val manualCityId: String = PresetCities.DEFAULT.id,
+    val useCustomCoordinates: Boolean = false,
+    val customLatitude: Double? = null,
+    val customLongitude: Double? = null,
+    val customLocationLabel: String? = null,
+    val lastGpsLabel: String? = null,
     val latitude: Double = PresetCities.DEFAULT.latitude,
     val longitude: Double = PresetCities.DEFAULT.longitude,
     val zoneId: ZoneId = ZoneId.of(PresetCities.DEFAULT.timeZoneId),

@@ -55,10 +55,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.IslamicThemeTokens
+import com.rahil.islamic.domain.LocationFailureReason
 import com.rahil.islamic.domain.QiblaCalculator
 import com.rahil.islamic.domain.model.CompassAccuracy
 import com.rahil.islamic.domain.model.DistanceUnit
@@ -81,6 +84,13 @@ fun QiblaScreen(
     val view = LocalView.current
 
     var wasAligned by remember { mutableStateOf(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onResumeLifecycle()
+    }
+
+    val openLocationSettings: () -> Unit = {
+        runCatching { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+    }
     LaunchedEffect(uiState.isAligned, uiState.hasMagnetometer, uiState.qiblaInfo) {
         val alignedNow = uiState.isAligned && uiState.hasMagnetometer && uiState.qiblaInfo != null
         if (alignedNow && !wasAligned) {
@@ -146,6 +156,7 @@ fun QiblaScreen(
                         deniedPreviously = false,
                         onRequestPermission = requestLocationPermissions,
                         onOpenAppSettings = {},
+                        onUseManualCity = viewModel::useManualCityFallback,
                     )
                 }
 
@@ -158,8 +169,9 @@ fun QiblaScreen(
                                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                                 Uri.fromParts("package", context.packageName, null),
                             )
-                            context.startActivity(intent)
+                            runCatching { context.startActivity(intent) }
                         },
+                        onUseManualCity = viewModel::useManualCityFallback,
                     )
                 }
 
@@ -167,6 +179,8 @@ fun QiblaScreen(
                     GrantedQiblaContent(
                         uiState = uiState,
                         onRetryLocation = viewModel::refreshLocation,
+                        onOpenLocationSettings = openLocationSettings,
+                        onUseManualCity = viewModel::useManualCityFallback,
                         onToggleDistanceUnit = viewModel::toggleDistanceUnit,
                     )
                 }
@@ -181,6 +195,8 @@ fun QiblaScreen(
 private fun GrantedQiblaContent(
     uiState: QiblaUiState,
     onRetryLocation: () -> Unit,
+    onOpenLocationSettings: () -> Unit,
+    onUseManualCity: () -> Unit,
     onToggleDistanceUnit: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
@@ -238,6 +254,8 @@ private fun GrantedQiblaContent(
     }
 
     if (uiState.locationError != null && qiblaInfo == null) {
+        val isGpsDisabled = uiState.locationFailureReason == LocationFailureReason.GPS_DISABLED ||
+            !uiState.locationServicesEnabled
         Surface(
             shape = MaterialTheme.shapes.large,
             color = colors.surface,
@@ -249,7 +267,7 @@ private fun GrantedQiblaContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = "Location unavailable",
+                    text = if (isGpsDisabled) "GPS is turned off" else "Location unavailable",
                     style = MaterialTheme.typography.titleLarge,
                     color = colors.textPrimary,
                 )
@@ -258,19 +276,54 @@ private fun GrantedQiblaContent(
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textMuted,
                 )
-                Button(
-                    onClick = onRetryLocation,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.primaryGreen,
-                        contentColor = colors.background,
-                    ),
-                    modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                ) {
-                    Text(text = "Try again")
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (isGpsDisabled) {
+                        Button(
+                            onClick = onOpenLocationSettings,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.primaryGreen,
+                                contentColor = colors.background,
+                            ),
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                        ) {
+                            Text(text = "Location settings")
+                        }
+                    } else {
+                        Button(
+                            onClick = onRetryLocation,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = colors.primaryGreen,
+                                contentColor = colors.background,
+                            ),
+                            modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                        ) {
+                            Text(text = "Try again")
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = onUseManualCity,
+                        border = BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                    ) {
+                        Text(text = "Use saved city", color = colors.textPrimary)
+                    }
                 }
             }
         }
         return
+    }
+
+    if (uiState.locationError != null && qiblaInfo != null) {
+        StatusNoticeBanner(
+            icon = IslamicIcons.AlertTriangle,
+            title = if (uiState.locationFailureReason == LocationFailureReason.GPS_DISABLED) {
+                "GPS turned off — using saved location"
+            } else {
+                "Showing saved location"
+            },
+            message = uiState.locationError,
+            accentColor = colors.goldAccent,
+        )
     }
 
     if (qiblaInfo != null) {
@@ -526,6 +579,7 @@ private fun LocationPermissionCard(
     deniedPreviously: Boolean,
     onRequestPermission: () -> Unit,
     onOpenAppSettings: () -> Unit,
+    onUseManualCity: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
     Surface(
@@ -584,6 +638,17 @@ private fun LocationPermissionCard(
                     ) {
                         Text(
                             text = "App settings",
+                            color = colors.textPrimary,
+                        )
+                    }
+                } else {
+                    OutlinedButton(
+                        onClick = onUseManualCity,
+                        border = BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                    ) {
+                        Text(
+                            text = "Use saved city",
                             color = colors.textPrimary,
                         )
                     }
