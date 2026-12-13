@@ -1,7 +1,6 @@
 package com.rahil.islamic.feature.home
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -94,6 +93,7 @@ import com.rahil.islamic.domain.model.AsrMadhab
 import com.rahil.islamic.domain.model.DailyAyah
 import com.rahil.islamic.domain.model.PrayerTimeEntry
 import com.rahil.islamic.domain.model.PrayerType
+import com.rahil.islamic.feature.pro.findActivity
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -127,7 +127,7 @@ fun HomeScreen(
     var showLocationRationale by remember { mutableStateOf(false) }
     var hasDeniedLocationInSession by remember { mutableStateOf(false) }
 
-    val activity = context as? Activity
+    val activity = context.findActivity()
     val openAppSettings: () -> Unit = {
         val intent = Intent(
             Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
