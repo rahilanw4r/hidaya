@@ -4,8 +4,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.rahil.islamic.data.dailyayah.QuranReminderScheduler
+import com.rahil.islamic.domain.LocationResolver
 import com.rahil.islamic.domain.PrayerTimeProvider
-import com.rahil.islamic.domain.model.PresetCities
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
 import com.rahil.islamic.domain.repository.LocationRepository
 import com.rahil.islamic.feature.widget.DailyAyahWidgetProvider
@@ -14,7 +14,6 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
-import java.time.ZoneId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -49,17 +48,26 @@ class BootAndTimezoneReceiver : BroadcastReceiver() {
                 ep.quranReminderScheduler().rescheduleFromPreferences()
 
                 val prefs = ep.preferencesRepository().preferences.first()
-                val manualCity = PresetCities.ALL.firstOrNull { it.id == prefs.manualCityId }
-                    ?: PresetCities.DEFAULT
-                val gps = if (prefs.useDeviceLocation && ep.locationRepository().hasLocationPermission()) {
-                    ep.locationRepository().getCurrentLocation().getOrNull()
+                val liveGps = if (prefs.useDeviceLocation &&
+                    ep.locationRepository().hasLocationPermission() &&
+                    ep.locationRepository().isLocationServicesEnabled()
+                ) {
+                    ep.locationRepository().getCurrentLocation().getOrNull()?.also { gps ->
+                        ep.preferencesRepository().saveLastGpsLocation(
+                            latitude = gps.latitude,
+                            longitude = gps.longitude,
+                            altitudeMeters = gps.altitudeMeters,
+                            cityName = gps.cityName,
+                        )
+                    }
                 } else {
                     null
                 }
-                val lat = gps?.latitude ?: manualCity.latitude
-                val lon = gps?.longitude ?: manualCity.longitude
-                val zoneId = if (gps != null) ZoneId.systemDefault() else ZoneId.of(manualCity.timeZoneId)
-                val label = gps?.cityName ?: manualCity.displayLabel
+                val resolved = LocationResolver.resolve(prefs = prefs, liveGps = liveGps)
+                val lat = resolved.latitude
+                val lon = resolved.longitude
+                val zoneId = resolved.zoneId
+                val label = resolved.label
 
                 val schedule = PrayerTimeProvider.computeSchedule(
                     latitude = lat,

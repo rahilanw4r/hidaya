@@ -12,6 +12,9 @@ interface LocationRepository {
     /** Returns true if coarse or fine location permission is currently granted. */
     fun hasLocationPermission(): Boolean
 
+    /** Returns true if device-wide Location Services (GPS/network location) are turned on. */
+    fun isLocationServicesEnabled(): Boolean = true
+
     /** Resolves the user's current approximate or fine location and optional city label. */
     suspend fun getCurrentLocation(): Result<UserLocation>
 }

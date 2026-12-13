@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rahil.islamic.domain.IslamicCalendarProvider
+import com.rahil.islamic.domain.LocationResolver
 import com.rahil.islamic.domain.model.HijriCalendarDay
 import com.rahil.islamic.domain.model.HijriMonthGrid
 import com.rahil.islamic.domain.model.PresetCities
@@ -65,22 +66,26 @@ class HijriCalendarViewModel @Inject constructor(
             combine(preferencesRepository.preferences, selectedRamadanYear) { prefs, targetYear ->
                 prefs to targetYear
             }.collect { (prefs, targetYear) ->
-                val presetCity = PresetCities.ALL.firstOrNull { it.id == prefs.manualCityId }
-                    ?: PresetCities.DEFAULT
-                var lat = presetCity.latitude
-                var lon = presetCity.longitude
-                var cityLabel = presetCity.displayLabel
-                var zoneId = ZoneId.of(presetCity.timeZoneId)
-
-                if (prefs.useDeviceLocation && locationRepository.hasLocationPermission()) {
-                    val gps = locationRepository.getCurrentLocation().getOrNull()
-                    if (gps != null) {
-                        lat = gps.latitude
-                        lon = gps.longitude
-                        cityLabel = gps.cityName ?: "Current Location"
-                        zoneId = ZoneId.systemDefault()
+                val liveGps = if (prefs.useDeviceLocation &&
+                    locationRepository.hasLocationPermission() &&
+                    locationRepository.isLocationServicesEnabled()
+                ) {
+                    locationRepository.getCurrentLocation().getOrNull()?.also { gps ->
+                        preferencesRepository.saveLastGpsLocation(
+                            latitude = gps.latitude,
+                            longitude = gps.longitude,
+                            altitudeMeters = gps.altitudeMeters,
+                            cityName = gps.cityName,
+                        )
                     }
+                } else {
+                    null
                 }
+                val resolved = LocationResolver.resolve(prefs = prefs, liveGps = liveGps)
+                val lat = resolved.latitude
+                val lon = resolved.longitude
+                val cityLabel = resolved.label
+                val zoneId = resolved.zoneId
 
                 val entries = IslamicCalendarProvider.buildRamadanTimetable(
                     hijriYear = targetYear,

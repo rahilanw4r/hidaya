@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.rahil.islamic.domain.model.AdhanAlertMode
@@ -75,6 +77,15 @@ class DataStoreAppPreferencesRepository @Inject constructor(
             useDeviceLocation = prefs[KEY_USE_DEVICE_LOCATION] ?: true,
             hasPromptedLocationOnLaunch = prefs[KEY_PROMPTED_LOCATION_ON_LAUNCH] ?: false,
             manualCityId = prefs[KEY_MANUAL_CITY_ID] ?: PresetCities.DEFAULT.id,
+            useCustomCoordinates = prefs[KEY_USE_CUSTOM_COORDS] ?: false,
+            customLatitude = prefs[KEY_CUSTOM_LAT],
+            customLongitude = prefs[KEY_CUSTOM_LON],
+            customLocationLabel = prefs[KEY_CUSTOM_LABEL],
+            lastGpsLatitude = prefs[KEY_LAST_GPS_LAT],
+            lastGpsLongitude = prefs[KEY_LAST_GPS_LON],
+            lastGpsAltitudeMeters = prefs[KEY_LAST_GPS_ALT],
+            lastGpsCityName = prefs[KEY_LAST_GPS_CITY],
+            lastGpsUpdatedEpochMillis = prefs[KEY_LAST_GPS_UPDATED_AT],
             prayerNotificationsEnabled = prefs[KEY_PRAYER_NOTIFICATIONS] ?: false,
             surahKahfReminderEnabled = prefs[KEY_KAHF_REMINDER] ?: false,
         )
@@ -144,7 +155,50 @@ class DataStoreAppPreferencesRepository @Inject constructor(
     }
 
     override suspend fun setManualCityId(cityId: String) {
-        context.appPreferencesStore.edit { it[KEY_MANUAL_CITY_ID] = cityId }
+        context.appPreferencesStore.edit {
+            it[KEY_MANUAL_CITY_ID] = cityId
+            it[KEY_USE_CUSTOM_COORDS] = false
+        }
+    }
+
+    override suspend fun saveCustomLocation(latitude: Double, longitude: Double, label: String?) {
+        context.appPreferencesStore.edit { prefs ->
+            prefs[KEY_USE_DEVICE_LOCATION] = false
+            prefs[KEY_USE_CUSTOM_COORDS] = true
+            prefs[KEY_CUSTOM_LAT] = latitude
+            prefs[KEY_CUSTOM_LON] = longitude
+            val cleanLabel = label?.trim()?.takeIf { it.isNotEmpty() }
+            if (cleanLabel != null) {
+                prefs[KEY_CUSTOM_LABEL] = cleanLabel
+            } else {
+                prefs.remove(KEY_CUSTOM_LABEL)
+            }
+        }
+    }
+
+    override suspend fun saveLastGpsLocation(
+        latitude: Double,
+        longitude: Double,
+        altitudeMeters: Double?,
+        cityName: String?,
+        updatedAtMillis: Long,
+    ) {
+        context.appPreferencesStore.edit { prefs ->
+            prefs[KEY_LAST_GPS_LAT] = latitude
+            prefs[KEY_LAST_GPS_LON] = longitude
+            prefs[KEY_LAST_GPS_UPDATED_AT] = updatedAtMillis
+            if (altitudeMeters != null && altitudeMeters.isFinite()) {
+                prefs[KEY_LAST_GPS_ALT] = altitudeMeters
+            } else {
+                prefs.remove(KEY_LAST_GPS_ALT)
+            }
+            val cleanCity = cityName?.trim()?.takeIf { it.isNotEmpty() }
+            if (cleanCity != null) {
+                prefs[KEY_LAST_GPS_CITY] = cleanCity
+            } else {
+                prefs.remove(KEY_LAST_GPS_CITY)
+            }
+        }
     }
 
     override suspend fun setPrayerNotificationsEnabled(enabled: Boolean) {
@@ -180,6 +234,15 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         val KEY_USE_DEVICE_LOCATION = booleanPreferencesKey("use_device_location")
         val KEY_PROMPTED_LOCATION_ON_LAUNCH = booleanPreferencesKey("prompted_location_on_launch")
         val KEY_MANUAL_CITY_ID = stringPreferencesKey("manual_city_id")
+        val KEY_USE_CUSTOM_COORDS = booleanPreferencesKey("use_custom_coordinates")
+        val KEY_CUSTOM_LAT = doublePreferencesKey("custom_latitude")
+        val KEY_CUSTOM_LON = doublePreferencesKey("custom_longitude")
+        val KEY_CUSTOM_LABEL = stringPreferencesKey("custom_location_label")
+        val KEY_LAST_GPS_LAT = doublePreferencesKey("last_gps_latitude")
+        val KEY_LAST_GPS_LON = doublePreferencesKey("last_gps_longitude")
+        val KEY_LAST_GPS_ALT = doublePreferencesKey("last_gps_altitude_meters")
+        val KEY_LAST_GPS_CITY = stringPreferencesKey("last_gps_city_name")
+        val KEY_LAST_GPS_UPDATED_AT = longPreferencesKey("last_gps_updated_epoch_millis")
         val KEY_PRAYER_NOTIFICATIONS = booleanPreferencesKey("prayer_notifications_enabled")
         val KEY_KAHF_REMINDER = booleanPreferencesKey("surah_kahf_reminder_enabled")
     }

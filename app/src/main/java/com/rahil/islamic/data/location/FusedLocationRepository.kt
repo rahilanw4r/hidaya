@@ -9,15 +9,18 @@ import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
 import android.os.Build
+import android.os.CancellationSignal
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
-import androidx.core.os.CancellationSignal
 import com.google.android.gms.location.CurrentLocationRequest
 import com.google.android.gms.location.Granularity
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 import com.google.android.gms.tasks.Task
+import com.rahil.islamic.domain.LocationFailureReason
+import com.rahil.islamic.domain.LocationResolveException
+import com.rahil.islamic.domain.model.PresetCities
 import com.rahil.islamic.domain.model.UserLocation
 import com.rahil.islamic.domain.repository.LocationRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -55,10 +58,29 @@ class FusedLocationRepository @Inject constructor(
         return coarseGranted || fineGranted
     }
 
+    override fun isLocationServicesEnabled(): Boolean {
+        val lm = locationManager ?: return true
+        return LocationManagerCompat.isLocationEnabled(lm)
+    }
+
     @SuppressLint("MissingPermission")
     override suspend fun getCurrentLocation(): Result<UserLocation> {
         if (!hasLocationPermission()) {
-            return Result.failure(SecurityException("Location permission has not been granted."))
+            return Result.failure(
+                LocationResolveException(
+                    reason = LocationFailureReason.PERMISSION_DENIED,
+                    message = "Location permission has not been granted.",
+                ),
+            )
+        }
+
+        if (!isLocationServicesEnabled()) {
+            return Result.failure(
+                LocationResolveException(
+                    reason = LocationFailureReason.GPS_DISABLED,
+                    message = "Device location services (GPS) are turned off.",
+                ),
+            )
         }
 
         return runCatching {
@@ -67,36 +89,30 @@ class FusedLocationRepository @Inject constructor(
                 Manifest.permission.ACCESS_FINE_LOCATION,
             ) == PackageManager.PERMISSION_GRANTED
 
-            val systemLocationEnabled = locationManager?.let {
-                LocationManagerCompat.isLocationEnabled(it)
-            } ?: true
-
             var bestLocation: Location? = null
 
-            if (systemLocationEnabled) {
-                if (fineGranted) {
-                    bestLocation = queryFusedCurrentLocation(
-                        priority = Priority.PRIORITY_HIGH_ACCURACY,
-                        granularity = Granularity.GRANULARITY_FINE,
-                        timeoutMs = 4_500L,
-                    )
-                }
-
-                if (bestLocation == null) {
-                    bestLocation = queryFusedCurrentLocation(
-                        priority = Priority.PRIORITY_BALANCED_POWER_ACCURACY,
-                        granularity = Granularity.GRANULARITY_PERMISSION_LEVEL,
-                        timeoutMs = 3_500L,
-                    )
-                }
+            if (fineGranted) {
+                bestLocation = queryFusedCurrentLocation(
+                    priority = Priority.PRIORITY_HIGH_ACCURACY,
+                    granularity = Granularity.GRANULARITY_FINE,
+                    timeoutMs = 5_000L,
+                )
             }
 
-            val fusedCached = withTimeoutOrNull(1_500L) {
+            if (bestLocation == null) {
+                bestLocation = queryFusedCurrentLocation(
+                    priority = Priority.PRIORITY_BALANCED_POWER_ACCURACY,
+                    granularity = Granularity.GRANULARITY_PERMISSION_LEVEL,
+                    timeoutMs = 4_500L,
+                )
+            }
+
+            val fusedCached = withTimeoutOrNull(1_800L) {
                 runCatching { fusedClient.lastLocation.awaitResult() }.getOrNull()
             }
             bestLocation = selectMoreAccurateLocation(bestLocation, fusedCached)
 
-            if (bestLocation == null && systemLocationEnabled) {
+            if (bestLocation == null) {
                 bestLocation = queryPlatformCurrentLocation(fineGranted = fineGranted)
             }
 
@@ -105,17 +121,22 @@ class FusedLocationRepository @Inject constructor(
             }
 
             val resolvedLocation = bestLocation
-                ?: error(
-                    if (!systemLocationEnabled) {
+                ?: throw LocationResolveException(
+                    reason = if (!isLocationServicesEnabled()) {
+                        LocationFailureReason.GPS_DISABLED
+                    } else {
+                        LocationFailureReason.TIMEOUT
+                    },
+                    message = if (!isLocationServicesEnabled()) {
                         "Location services are turned off in device settings."
                     } else {
-                        "Unable to determine device location right now."
+                        "Location request timed out. Move near a window or select a city manually."
                     },
                 )
 
-            val cityName = withTimeoutOrNull(3_000L) {
+            val cityName = withTimeoutOrNull(2_500L) {
                 resolveCityName(resolvedLocation)
-            }
+            } ?: PresetCities.nearestCityLabel(resolvedLocation.latitude, resolvedLocation.longitude)
             UserLocation(
                 latitude = resolvedLocation.latitude,
                 longitude = resolvedLocation.longitude,
@@ -130,7 +151,7 @@ class FusedLocationRepository @Inject constructor(
         priority: Int,
         granularity: Int,
         timeoutMs: Long,
-    ): Location? = withTimeoutOrNull(timeoutMs) {
+    ): Location? = withTimeoutOrNull(timeoutMs + 1_000L) {
         val cancellationToken = CancellationTokenSource()
         val request = CurrentLocationRequest.Builder()
             .setPriority(priority)

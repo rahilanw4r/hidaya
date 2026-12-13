@@ -1,5 +1,7 @@
 package com.rahil.islamic.feature.qibla
 
+import com.rahil.islamic.domain.LocationFailureReason
+import com.rahil.islamic.domain.LocationSource
 import com.rahil.islamic.domain.QiblaInfo
 import com.rahil.islamic.domain.model.CompassAccuracy
 import com.rahil.islamic.domain.model.DistanceUnit
@@ -18,7 +20,10 @@ enum class LocationPermissionStatus {
 data class QiblaUiState(
     val permissionStatus: LocationPermissionStatus = LocationPermissionStatus.NEEDS_EXPLANATION,
     val isLoadingLocation: Boolean = false,
+    val locationServicesEnabled: Boolean = true,
+    val locationFailureReason: LocationFailureReason? = null,
     val locationError: String? = null,
+    val locationSource: LocationSource = LocationSource.LIVE_GPS,
     val userLocation: UserLocation? = null,
     val qiblaInfo: QiblaInfo? = null,
     val distanceUnit: DistanceUnit = DistanceUnit.KM,
