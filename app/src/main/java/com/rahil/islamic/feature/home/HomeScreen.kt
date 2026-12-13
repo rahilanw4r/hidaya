@@ -329,7 +329,7 @@ fun HomeScreen(
                 )
                 QuickActionCard(
                     icon = IslamicIcons.Grid,
-                    label = stringResource(R.string.tools_title),
+                    label = stringResource(R.string.qa_tools_short),
                     subtitle = stringResource(R.string.qa_tools_sub),
                     onClick = onOpenTools,
                     modifier = Modifier.weight(1f),
@@ -382,7 +382,7 @@ fun HomeScreen(
                 },
             )
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(88.dp))
         }
     }
 
@@ -538,11 +538,14 @@ private fun LocationSummaryBar(
                     color = colors.textPrimary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 Text(
                     text = badgeText,
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.primaryGreen,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }
@@ -1094,6 +1097,9 @@ private fun DailyAyahCard(
                         text = stringResource(R.string.daily_ayah_title),
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                         color = colors.goldAccent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     ayah.themeLabel?.let { theme ->
                         Surface(
@@ -1104,6 +1110,8 @@ private fun DailyAyahCard(
                                 text = theme,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = colors.primaryGreen,
+                                maxLines = 1,
+                                softWrap = false,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                             )
                         }

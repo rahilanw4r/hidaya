@@ -223,7 +223,7 @@ fun QuranScreen(
             }
 
             item(key = "bottom_spacer") {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(88.dp))
             }
         }
     }
