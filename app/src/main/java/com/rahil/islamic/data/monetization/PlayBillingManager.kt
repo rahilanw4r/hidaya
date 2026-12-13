@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 
 /**
@@ -124,7 +125,9 @@ class PlayBillingManager @Inject constructor(
                     .setProductDetailsParamsList(listOf(productParamsBuilder.build()))
                     .build()
 
-                val launchResult = billingClient.launchBillingFlow(activity, flowParams)
+                val launchResult = withContext(Dispatchers.Main.immediate) {
+                    billingClient.launchBillingFlow(activity, flowParams)
+                }
                 if (launchResult.responseCode != BillingClient.BillingResponseCode.OK &&
                     launchResult.responseCode != BillingClient.BillingResponseCode.USER_CANCELED
                 ) {
