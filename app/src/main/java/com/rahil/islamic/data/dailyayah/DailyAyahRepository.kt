@@ -135,6 +135,7 @@ class DailyAyahRepository @Inject constructor(
     }
 
     private fun appLanguageToPackLanguage(language: AppLanguage): String? = when (language) {
+        AppLanguage.BANGLA -> "Bengali"
         AppLanguage.URDU -> "Urdu"
         AppLanguage.TURKISH -> "Turkish"
         AppLanguage.INDONESIAN -> "Indonesian"

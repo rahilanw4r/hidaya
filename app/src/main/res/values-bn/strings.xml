@@ -1,0 +1,240 @@
+<resources>
+    <string name="app_name">হিদায়া</string>
+    <string name="hidaya_tagline">দৈনন্দিন ইবাদতের প্রশান্ত পথনির্দেশ</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">হোম</string>
+    <string name="nav_quran">কুরআন</string>
+    <string name="nav_reciters">কারীগণ</string>
+    <string name="nav_books">কিতাব</string>
+    <string name="nav_qibla">কিবলা</string>
+    <string name="nav_settings">সেটিংস</string>
+
+    <!-- Prayers & Enums -->
+    <string name="prayer_fajr">ফজর</string>
+    <string name="prayer_sunrise">সূর্যোদয়</string>
+    <string name="prayer_dhuhr">যোহর</string>
+    <string name="prayer_asr">আসর</string>
+    <string name="prayer_maghrib">মাগরিব</string>
+    <string name="prayer_isha">ইশা</string>
+    <string name="asr_hanafi_short">হানাফি আসর</string>
+    <string name="asr_standard_short">শাফেয়ী/সাধারণ আসর</string>
+    <string name="theme_dark">ডার্ক</string>
+    <string name="theme_light">লাইট</string>
+    <string name="theme_system">সিস্টেম</string>
+    <string name="audio_standard">স্ট্যান্ডার্ড (৬৪ kbps)</string>
+    <string name="audio_high">উচ্চ মানের (১২৮ kbps)</string>
+    <string name="alert_sound">শব্দসহ</string>
+    <string name="alert_vibrate">ভাইব্রেট</string>
+    <string name="alert_silent">নীরব</string>
+
+    <!-- Home -->
+    <string name="greeting_salam">আসসালামু আলাইকুম</string>
+    <string name="home_daily_timetable">দৈনিক নামাজের সময়সূচি</string>
+    <string name="next_prayer_label">পরবর্তী নামাজ</string>
+    <string name="todays_prayers">আজকের নামাজসমূহ</string>
+    <string name="quick_actions">দ্রুত সুবিধা</string>
+    <string name="badge_next">পরবর্তী</string>
+    <string name="badge_now">চলমান</string>
+    <string name="badge_gps">জিপিএস</string>
+    <string name="badge_saved_gps">সংরক্ষিত জিপিএস</string>
+    <string name="badge_custom">কাস্টম</string>
+    <string name="badge_city">শহর</string>
+    <string name="badge_locating">অবস্থান খুঁজছে…</string>
+    <string name="qa_compass_sub">কম্পাস</string>
+    <string name="qa_counter_sub">গণনাকারী</string>
+    <string name="qa_sukoon_title">সুকুন</string>
+    <string name="qa_sukoon_sub">প্রশান্তির দোয়া</string>
+    <string name="qa_mosques_title">মসজিদ</string>
+    <string name="qa_mosques_sub">নিকটবর্তী</string>
+    <string name="qa_tools_short">অন্যান্য টুলস</string>
+    <string name="qa_tools_sub">ক্যালেন্ডার ও যাকাত</string>
+    <string name="continue_reading">পড়া চালিয়ে যান</string>
+    <string name="read_the_quran">কুরআন পড়ুন</string>
+    <string name="quran_begin_offline">আল-ফাতিহা  •  অফলাইনে পড়া শুরু করুন</string>
+    <string name="ayah_number_format">আয়াত %1$d</string>
+
+    <!-- Daily Ayah -->
+    <string name="daily_ayah_title">দৈনিক আয়াত • آية اليوم</string>
+    <string name="daily_ayah_translation_src">অনুবাদ: %1$s</string>
+    <string name="action_play">শুনুন</string>
+    <string name="action_pause">বিরতি</string>
+    <string name="action_bookmark">বুকমার্ক</string>
+    <string name="action_bookmarked">সংরক্ষিত</string>
+    <string name="action_share">শেয়ার</string>
+    <string name="action_open_in_quran">কুরআনে খুলুন</string>
+    <string name="cd_config_reminders">কুরআনের অনুস্মারক সেট করুন</string>
+    <string name="cd_another_ayah">অন্য আয়াত দেখুন</string>
+
+    <!-- Tools -->
+    <string name="tasbih_title">তসবিহ</string>
+    <string name="tasbih_subtitle">প্রশান্ত যিকির কাউন্টার</string>
+    <string name="adhkar_title">যিকির</string>
+    <string name="adhkar_full_title">যিকির ও দোয়া</string>
+    <string name="tools_title">ইসলামিক টুলস</string>
+
+    <!-- Qur'an -->
+    <string name="quran_subtitle">১১৪ সূরা  •  ৩০ পারা  •  অফলাইন উসমানী মুসহাফ</string>
+    <string name="quran_preparing">অফলাইন কুরআন প্রস্তুত করা হচ্ছে</string>
+    <string name="quran_search_hint">সূরা বা আয়াত খুঁজুন…</string>
+    <string name="quran_tab_surahs">সূরা</string>
+    <string name="quran_tab_juz">পারা</string>
+    <string name="quran_tab_favourites">পছন্দ</string>
+    <string name="quran_tab_bookmarks">বুকমার্ক</string>
+    <string name="empty_fav_surahs_title">কোনো পছন্দের সূরা নেই</string>
+    <string name="empty_fav_surahs_msg">দ্রুত পড়ার জন্য যেকোনো সূরার পাশে তারকা চিহ্নে ট্যাপ করুন।</string>
+    <string name="empty_bookmarks_title">কোনো সংরক্ষিত বুকমার্ক নেই</string>
+    <string name="empty_bookmarks_msg">পরে সরাসরি ফিরে আসতে কুরআন পাঠের সময় যেকোনো আয়াত বুকমার্ক করুন।</string>
+    <string name="mushaf_tajweed_title">মুসহাফ ও তাজবিদ</string>
+    <string name="offline_packs_label">অফলাইন প্যাক</string>
+    <string name="translations_title">অনুবাদসমূহ</string>
+    <string name="offline_count_format">%1$d/%2$d অফলাইন</string>
+    <string name="downloads_workmanager_note">ডাউনলোড ব্যাকগ্রাউন্ডে সম্পন্ন হয় এবং ইন্টারনেট ছাড়াই পড়া যায়।</string>
+    <string name="action_download">ডাউনলোড</string>
+    <string name="action_cancel">বাতিল</string>
+    <string name="action_delete">মুছুন</string>
+    <string name="action_selected">নির্বাচিত</string>
+
+    <!-- Qur'anic Reminders -->
+    <string name="quran_reminders_title">কুরআনের অনুস্মারক</string>
+    <string name="quran_reminders_sub">সারাদিন শান্তভাবে অর্থবহ আয়াতের স্মরণ</string>
+    <string name="enable_reminders">অনুস্মারক চালু করুন</string>
+    <string name="reminders_per_day">প্রতিদিন কতবার</string>
+    <string name="preferred_start_time">শুরুর সময়</string>
+    <string name="preferred_end_time">শেষের সময়</string>
+    <string name="quiet_hours_label">নীরব সময়</string>
+    <string name="selected_days_label">নির্বাচিত দিন</string>
+    <string name="translation_language_label">অনুবাদ</string>
+    <string name="send_test_notification">পরীক্ষামূলক নোটিফিকেশন পাঠান</string>
+    <string name="notification_preview_label">নোটিফিকেশন প্রিভিউ</string>
+
+    <!-- Reciters -->
+    <string name="reciters_subtitle">তিলাওয়াত ও অফলাইন সূরা অডিও</string>
+    <string name="reciters_search_hint">কারী বা দেশ খুঁজুন…</string>
+    <string name="reciter_of_the_day">আজকের কারী</string>
+    <string name="my_favourites">আমার পছন্দ</string>
+    <string name="popular_reciters">জনপ্রিয় কারীগণ</string>
+    <string name="results_label">ফলাফল</string>
+    <string name="reciter_count_format">%1$d জন কারী</string>
+    <string name="no_matching_reciters">মিল রয়েছে এমন কোনো কারী পাওয়া যায়নি।</string>
+
+    <!-- Books & Hadith -->
+    <string name="books_subtitle">১৭টি প্রামাণ্য হাদিস গ্রন্থ ও হিসনুল মুসলিম</string>
+    <string name="hadith_search_hint">আরবি, অনুবাদ, রাবী বা #নম্বর খুঁজুন…</string>
+    <string name="books_tab_collections">গ্রন্থসমূহ</string>
+    <string name="books_tab_bookmarks">বুকমার্ক</string>
+    <string name="hadith_continue_reading">পড়া চালিয়ে যান</string>
+    <string name="hadith_search_title">হাদিস অনুসন্ধান</string>
+    <string name="hadith_empty_bookmarks">এখনও কোনো হাদিস বুকমার্ক করা হয়নি</string>
+    <string name="hadith_empty_search">কোনো হাদিস পাওয়া যায়নি</string>
+    <string name="action_copy">কপি</string>
+
+    <!-- Qibla -->
+    <string name="qibla_subtitle">কাবা শরীফের দিক ও দূরত্ব</string>
+    <string name="qibla_bearing_label">কিবলার দিক</string>
+    <string name="qibla_distance_label">দূরত্ব</string>
+    <string name="qibla_to_kaaba">কাবা পর্যন্ত</string>
+    <string name="qibla_static_title">স্থির কম্পাস মোড</string>
+    <string name="qibla_static_msg">এই ডিভাইসে ম্যাগনেটোমিটার সেন্সর নেই। উপরের দিক উত্তর নির্দেশ করছে।</string>
+    <string name="qibla_low_accuracy_title">কম্পাসের নির্ভুলতা কম</string>
+    <string name="qibla_low_accuracy_msg">ধাতব বস্তু থেকে দূরে ফোনটি ৮ আকারে ঘুরিয়ে ক্যালিব্রেট করুন।</string>
+    <string name="qibla_finding_coords">আপনার শহরের অবস্থান নির্ণয় করা হচ্ছে</string>
+    <string name="qibla_gps_off_title">জিপিএস বন্ধ রয়েছে</string>
+    <string name="qibla_location_unavailable">অবস্থান পাওয়া যায়নি</string>
+    <string name="qibla_try_again">আবার চেষ্টা করুন</string>
+    <string name="qibla_use_saved_city">সংরক্ষিত শহর ব্যবহার করুন</string>
+    <string name="qibla_permission_title">কিবলার জন্য অবস্থান অনুমতি</string>
+    <string name="qibla_permission_denied_msg">অবস্থানের অনুমতি বাতিল করা হয়েছে। কিবলার দিক ও দূরত্ব হিসাব করতে হিদায়া কেবল ডিভাইসে আপনার শহরের আনুমানিক অবস্থান ব্যবহার করে।</string>
+    <string name="qibla_permission_ask_msg">কাবা শরীফের দিক ও দূরত্ব নির্ণয় করতে হিদায়ার আনুমানিক অবস্থানের অনুমতি প্রয়োজন। আপনার তথ্য কখনো সংরক্ষণ বা শেয়ার করা হয় না।</string>
+    <string name="cd_refresh_location">অবস্থান রিফ্রেশ করুন</string>
+
+    <!-- Location, Dialogs & Onboarding -->
+    <string name="location_picker_title">নামাজ ও কিবলার অবস্থান</string>
+    <string name="location_use_gps">ডিভাইসের জিপিএস ব্যবহার করুন</string>
+    <string name="location_pick_city_format">অথবা শহর বেছে নিন (%1$dটি)</string>
+    <string name="location_custom_lat_lon">কাস্টম অক্ষাংশ / দ্রাঘিমাংশ</string>
+    <string name="location_hide_custom">কাস্টম জিপিএস লুকান</string>
+    <string name="location_manual_coords">ম্যানুয়াল স্থানাঙ্ক</string>
+    <string name="location_latitude">অক্ষাংশ</string>
+    <string name="location_longitude">দ্রাঘিমাংশ</string>
+    <string name="location_area_optional">এলাকা / শহরের নাম (ঐচ্ছিক)</string>
+    <string name="location_save_coords">স্থানাঙ্ক সংরক্ষণ করুন</string>
+    <string name="location_search_city_hint">শহর বা দেশ খুঁজুন (যেমন: ঢাকা, চট্টগ্রাম, লন্ডন)</string>
+    <string name="location_perm_title">নামাজের সময়ের জন্য অবস্থান</string>
+    <string name="location_perm_body">সঠিক নামাজের সময় হিসাব করতে হিদায়া ডিভাইসে আপনার আনুমানিক অবস্থান ব্যবহার করে। কোনো তথ্য বাইরে পাঠানো হয় না।</string>
+    <string name="allow_location">অনুমতি দিন</string>
+    <string name="not_now">এখন নয়</string>
+    <string name="prayer_perm_title">নামাজের সময় অনুস্মারক</string>
+    <string name="prayer_perm_body">প্রতিটি নামাজের ওয়াক্ত শুরু হলে শান্তভাবে আপনাকে জানাতে নোটিফিকেশনের অনুমতি দিন।</string>
+    <string name="allow_notifications">নোটিফিকেশন চালু করুন</string>
+    <string name="location_notice_perm">অবস্থানের অনুমতি বন্ধ আছে — জিপিএস অনুমতি দিন অথবা ম্যানুয়ালি শহর বেছে নিন।</string>
+    <string name="location_notice_gps_off">ডিভাইসের লোকেশন (জিপিএস) বন্ধ রয়েছে।</string>
+    <string name="location_notice_timeout">জিপিএস সিগন্যাল পাওয়া যায়নি — সংরক্ষিত অবস্থান দেখানো হচ্ছে।</string>
+    <string name="action_allow_gps">জিপিএস অনুমতি দিন</string>
+    <string name="action_location_settings">লোকেশন সেটিংস</string>
+    <string name="action_app_settings">অ্যাপ সেটিংস</string>
+    <string name="action_retry_gps">আবার চেষ্টা করুন</string>
+    <string name="action_choose_city">শহর বাছুন</string>
+    <string name="action_turn_on_gps">জিপিএস চালু করুন</string>
+
+    <!-- Settings -->
+    <string name="settings_theme_mode">থিম</string>
+    <string name="settings_app_language">অ্যাপের ভাষা</string>
+    <string name="settings_section_prayer">নামাজের সময় ও সতর্কতা</string>
+    <string name="settings_calc_method">হিসাবের পদ্ধতি</string>
+    <string name="settings_asr_school">আসরের মাজহাব</string>
+    <string name="settings_high_lat">উচ্চ অক্ষাংশের নিয়ম</string>
+    <string name="settings_manual_adj">ম্যানুয়াল মিনিট সমন্বয়</string>
+    <string name="settings_clock_24h">২৪-ঘণ্টার সময়</string>
+    <string name="settings_prayer_notif">নামাজের নোটিফিকেশন</string>
+    <string name="settings_adhan_mode">আজান সতর্কতার ধরন</string>
+    <string name="settings_section_reading">পাঠ, কিবলা ও টুলস</string>
+    <string name="settings_quran_font">কুরআনের আরবি ফন্টের আকার</string>
+    <string name="settings_show_translation">পাঠের সময় অনুবাদ দেখান</string>
+    <string name="settings_show_translation_sub">আরবি আয়াতের সাথে বাংলা বা নির্বাচিত অনুবাদ দেখান</string>
+    <string name="settings_qibla_unit">কিবলা দূরত্বের একক</string>
+    <string name="settings_section_audio">অডিও, অনুস্মারক ও স্টোরেজ</string>
+    <string name="settings_audio_quality">তিলাওয়াত অডিওর মান</string>
+    <string name="settings_kahf_reminder">জুমার দিন সূরা কাহফ স্মরণ</string>
+    <string name="settings_kahf_reminder_sub">প্রতি শুক্রবার সকাল ৯:০০ টায় অনুস্মারক</string>
+    <string name="settings_my_downloads">আমার ডাউনলোড</string>
+    <string name="settings_section_location">অবস্থান</string>
+    <string name="settings_use_gps">ডিভাইসের অবস্থান ব্যবহার করুন</string>
+    <string name="settings_use_gps_sub">জিপিএস-এর মাধ্যমে শহরের অবস্থান নিন</string>
+    <string name="settings_share_app">হিদায়া শেয়ার করুন</string>
+    <string name="settings_report_bug">ত্রুটি জানান</string>
+    <string name="settings_request_feature">নতুন সুবিধার অনুরোধ</string>
+    <string name="settings_privacy_policy">গোপনীয়তা নীতি</string>
+    <string name="settings_terms">শর্তাবলি ও তথ্যের উৎস</string>
+    <string name="settings_reset_defaults">সেটিংস রিসেট করুন</string>
+    <string name="settings_reset_defaults_sub">থিম, নামাজ, পাঠ এবং অনুস্মারকের পূর্বাবস্থা ফিরিয়ে আনুন</string>
+    <string name="settings_version">সংস্করণ</string>
+    <string name="settings_elder_mode">সহজ পাঠ মোড (বড় লেখা)</string>
+    <string name="settings_elder_mode_sub">বড় ফন্ট ও স্পষ্ট বোতাম</string>
+
+    <!-- Notifications & Widgets -->
+    <string name="notif_channel_prayer_sound">নামাজের অনুস্মারক (শব্দ)</string>
+    <string name="notif_channel_prayer_vibrate">নামাজের অনুস্মারক (ভাইব্রেট)</string>
+    <string name="notif_channel_prayer_silent">নামাজের অনুস্মারক (নীরব)</string>
+    <string name="notif_prayer_title">%1$s-এর ওয়াক্ত হয়েছে</string>
+    <string name="notif_prayer_body">এখন %1$s নামাজের সময়।</string>
+    <string name="notif_channel_kahf">সূরা আল-কাহফ অনুস্মারক</string>
+    <string name="notif_channel_kahf_desc">প্রতি শুক্রবার সূরা আল-কাহফ পাঠের স্মরণ</string>
+    <string name="notif_kahf_title">জুমা মোবারক</string>
+    <string name="notif_kahf_body">আজ সূরা আল-কাহফ তিলাওয়াত করার কথা মনে করিয়ে দেওয়া হচ্ছে।</string>
+    <string name="notif_channel_quran">কুরআনের আয়াত অনুস্মারক</string>
+    <string name="notif_channel_quran_desc">দৈনিক আয়াত এবং কুরআনের বাণী</string>
+    <string name="notif_quran_title">সূরা %1$s (%2$d:%3$d)</string>
+    <string name="daily_ayah_widget_title">দৈনিক আয়াত • آية اليوم</string>
+    <string name="widget_refresh">পরবর্তী</string>
+    <string name="widget_next_prayer_prefix">পরবর্তী: %1$s</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">ফিরে যান</string>
+    <string name="cd_search">খুঁজুন</string>
+    <string name="cd_close">বন্ধ করুন</string>
+    <string name="cd_theme_light">লাইট থিমে যান</string>
+    <string name="cd_theme_dark">ডার্ক থিমে যান</string>
+    <string name="cd_search_quran">কুরআন খুঁজুন</string>
+    <string name="cd_search_hadith">হাদিস খুঁজুন</string>
+</resources>

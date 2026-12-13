@@ -35,9 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.rahil.islamic.R
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.domain.LocationFailureReason
@@ -92,7 +94,7 @@ fun LocationPickerSheetContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "Prayer & Qibla location",
+            text = stringResource(R.string.location_picker_title),
             style = MaterialTheme.typography.titleLarge,
             color = colors.textPrimary,
         )
@@ -127,7 +129,7 @@ fun LocationPickerSheetContent(
                     )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Use device GPS",
+                            text = stringResource(R.string.location_use_gps),
                             style = MaterialTheme.typography.titleMedium,
                             color = colors.textPrimary,
                         )
@@ -161,13 +163,13 @@ fun LocationPickerSheetContent(
                             onClick = onOpenLocationSettings,
                             border = BorderStroke(1.dp, colors.goldAccent),
                         ) {
-                            Text("Turn on GPS", color = colors.goldAccent)
+                            Text(stringResource(R.string.action_turn_on_gps), color = colors.goldAccent)
                         }
                     }
                 } else if (useDeviceLocation && !hasLocationPermission) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = onOpenAppSettings) {
-                            Text("App settings", color = colors.goldAccent)
+                            Text(stringResource(R.string.action_app_settings), color = colors.goldAccent)
                         }
                     }
                 }
@@ -180,13 +182,15 @@ fun LocationPickerSheetContent(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "Or pick a city (${filteredCities.size})",
+                text = stringResource(R.string.location_pick_city_format, filteredCities.size),
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.textMuted,
             )
             TextButton(onClick = { showCustomForm = !showCustomForm }) {
                 Text(
-                    text = if (showCustomForm) "Hide custom GPS" else "Custom lat / lon",
+                    text = stringResource(
+                        if (showCustomForm) R.string.location_hide_custom else R.string.location_custom_lat_lon,
+                    ),
                     color = colors.goldAccent,
                 )
             }
@@ -207,7 +211,7 @@ fun LocationPickerSheetContent(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = "Manual coordinates",
+                        text = stringResource(R.string.location_manual_coords),
                         style = MaterialTheme.typography.titleSmall,
                         color = colors.textPrimary,
                     )
@@ -221,7 +225,7 @@ fun LocationPickerSheetContent(
                                 latInput = it
                                 customError = null
                             },
-                            label = { Text("Latitude") },
+                            label = { Text(stringResource(R.string.location_latitude)) },
                             placeholder = { Text("23.8103") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -239,7 +243,7 @@ fun LocationPickerSheetContent(
                                 lonInput = it
                                 customError = null
                             },
-                            label = { Text("Longitude") },
+                            label = { Text(stringResource(R.string.location_longitude)) },
                             placeholder = { Text("90.4125") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -255,7 +259,7 @@ fun LocationPickerSheetContent(
                     OutlinedTextField(
                         value = customLabelInput,
                         onValueChange = { customLabelInput = it },
-                        label = { Text("Area / City name (optional)") },
+                        label = { Text(stringResource(R.string.location_area_optional)) },
                         placeholder = { Text("e.g. Uttara, Dhaka") },
                         singleLine = true,
                         colors = OutlinedTextFieldDefaults.colors(
@@ -291,7 +295,7 @@ fun LocationPickerSheetContent(
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = 46.dp),
                     ) {
-                        Text("Save manual coordinates")
+                        Text(stringResource(R.string.location_save_coords))
                     }
                 }
             }
@@ -300,7 +304,7 @@ fun LocationPickerSheetContent(
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
-            placeholder = { Text("Search city or country (e.g. Dhaka, London, Cairo)") },
+            placeholder = { Text(stringResource(R.string.location_search_city_hint)) },
             singleLine = true,
             leadingIcon = {
                 Icon(

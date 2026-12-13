@@ -9,6 +9,7 @@ import android.content.Intent
 import android.widget.RemoteViews
 import com.rahil.islamic.MainActivity
 import com.rahil.islamic.R
+import com.rahil.islamic.core.theme.LocalizationHelper
 import com.rahil.islamic.data.dailyayah.DailyAyahRepository
 import com.rahil.islamic.data.dailyayah.QuranReminderWorker
 import com.rahil.islamic.domain.model.DailyAyah
@@ -108,11 +109,22 @@ class DailyAyahWidgetProvider : AppWidgetProvider() {
             }
         }
 
+        fun refreshWidgets(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(
+                ComponentName(context, DailyAyahWidgetProvider::class.java),
+            )
+            if (ids.isNotEmpty()) {
+                updateWidgetsFromCache(context, manager, ids)
+            }
+        }
+
         private fun updateWidgetsFromCache(
             context: Context,
             appWidgetManager: AppWidgetManager,
             appWidgetIds: IntArray,
         ) {
+            val locContext = LocalizationHelper.localizedContextFromPrefs(context)
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val surahId = prefs.getInt(KEY_SURAH_ID, 94)
             val ayahNumber = prefs.getInt(KEY_AYAH_NUMBER, 5)
@@ -122,6 +134,14 @@ class DailyAyahWidgetProvider : AppWidgetProvider() {
                 ?: "For indeed, with hardship [will be] ease."
 
             val views = RemoteViews(context.packageName, R.layout.widget_daily_ayah).apply {
+                setTextViewText(
+                    R.id.widget_ayah_header,
+                    locContext.getString(R.string.daily_ayah_widget_title),
+                )
+                setTextViewText(
+                    R.id.widget_ayah_refresh_btn,
+                    locContext.getString(R.string.widget_refresh),
+                )
                 setTextViewText(R.id.widget_ayah_reference, "$surahName • $surahId:$ayahNumber")
                 setTextViewText(R.id.widget_ayah_arabic, arabic)
                 setTextViewText(R.id.widget_ayah_translation, translation)

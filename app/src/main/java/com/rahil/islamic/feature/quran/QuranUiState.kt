@@ -1,5 +1,7 @@
 package com.rahil.islamic.feature.quran
 
+import androidx.annotation.StringRes
+import com.rahil.islamic.R
 import com.rahil.islamic.domain.model.AyahSearchHit
 import com.rahil.islamic.domain.model.BookmarkItem
 import com.rahil.islamic.domain.model.JuzSummary
@@ -9,11 +11,11 @@ import com.rahil.islamic.domain.model.SurahInfo
 import com.rahil.islamic.domain.model.TranslationPack
 
 /** Tabs displayed on the main Quran screen. */
-enum class QuranTab(val label: String) {
-    SURAHS("Surahs"),
-    JUZ("Juz"),
-    FAVOURITES("Favourites"),
-    BOOKMARKS("Bookmarks"),
+enum class QuranTab(val label: String, @param:StringRes val labelRes: Int) {
+    SURAHS("Surahs", R.string.quran_tab_surahs),
+    JUZ("Juz", R.string.quran_tab_juz),
+    FAVOURITES("Favourites", R.string.quran_tab_favourites),
+    BOOKMARKS("Bookmarks", R.string.quran_tab_bookmarks),
 }
 
 /** Immutable UI state for [QuranScreen]. */
