@@ -1,25 +1,183 @@
 <resources>
     <string name="app_name">هداية</string>
     <string name="hidaya_tagline">سكينة وهداية للعبادة اليومية</string>
+
+    <!-- Bottom Navigation -->
     <string name="nav_home">الرئيسية</string>
     <string name="nav_quran">القرآن</string>
     <string name="nav_reciters">القراء</string>
     <string name="nav_books">الكتب</string>
     <string name="nav_qibla">القبلة</string>
     <string name="nav_settings">الإعدادات</string>
+
+    <!-- Prayers & Enums -->
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_sunrise">الشروق</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+    <string name="asr_hanafi_short">العصر (حنفي)</string>
+    <string name="asr_standard_short">العصر (الجمهور)</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_system">النظام</string>
+    <string name="audio_standard">قياسي (64 kbps)</string>
+    <string name="audio_high">عالية (128 kbps)</string>
+    <string name="alert_sound">صوت</string>
+    <string name="alert_vibrate">اهتزاز</string>
+    <string name="alert_silent">صامت</string>
+
+    <!-- Home -->
     <string name="greeting_salam">السلام عليكم</string>
+    <string name="home_daily_timetable">جدول الصلوات اليومي</string>
     <string name="next_prayer_label">الصلاة القادمة</string>
     <string name="todays_prayers">صلوات اليوم</string>
     <string name="quick_actions">إجراءات سريعة</string>
+    <string name="badge_next">القادمة</string>
+    <string name="badge_now">الآن</string>
+    <string name="badge_gps">GPS</string>
+    <string name="badge_saved_gps">موقع محفوظ</string>
+    <string name="badge_custom">مخصص</string>
+    <string name="badge_city">المدينة</string>
+    <string name="badge_locating">جارٍ التحديد…</string>
+    <string name="qa_compass_sub">البوصلة</string>
+    <string name="qa_counter_sub">العدّاد</string>
+    <string name="qa_sukoon_title">سكينة</string>
+    <string name="qa_sukoon_sub">أدعية الطمأنينة</string>
+    <string name="qa_mosques_title">المساجد</string>
+    <string name="qa_mosques_sub">الأقرب</string>
+    <string name="qa_tools_short">أدوات</string>
+    <string name="qa_tools_sub">التقويم والزكاة</string>
+    <string name="continue_reading">متابعة القراءة</string>
+    <string name="read_the_quran">اقرأ القرآن الكريم</string>
+    <string name="quran_begin_offline">الفاتحة  •  ابدأ القراءة دون اتصال</string>
+    <string name="ayah_number_format">الآية %1$d</string>
+
+    <!-- Daily Ayah -->
+    <string name="daily_ayah_title">آية اليوم</string>
+    <string name="daily_ayah_translation_src">الترجمة: %1$s</string>
+    <string name="action_play">استماع</string>
+    <string name="action_pause">إيقاف</string>
+    <string name="action_bookmark">حفظ</string>
+    <string name="action_bookmarked">محفوظة</string>
+    <string name="action_share">مشاركة</string>
+    <string name="action_open_in_quran">فتح في المصحف</string>
+    <string name="cd_config_reminders">إعداد تذكيرات القرآن</string>
+    <string name="cd_another_ayah">عرض آية أخرى</string>
+
+    <!-- Tools -->
     <string name="tasbih_title">التسبيح</string>
     <string name="tasbih_subtitle">عداد الذكر الهادئ</string>
     <string name="adhkar_title">الأذكار</string>
     <string name="adhkar_full_title">الأذكار والأدعية</string>
     <string name="tools_title">أدوات إسلامية</string>
+
+    <!-- Qur'an -->
     <string name="quran_subtitle">١١٤ سورة  •  ٣٠ جزءًا  •  مصحف دون اتصال</string>
+    <string name="quran_preparing">جارٍ تجهيز المصحف دون اتصال</string>
+    <string name="quran_search_hint">ابحث في القرآن أو أسماء السور…</string>
+    <string name="quran_tab_surahs">السور</string>
+    <string name="quran_tab_juz">الأجزاء</string>
+    <string name="quran_tab_favourites">المفضلة</string>
+    <string name="quran_tab_bookmarks">المحفوظات</string>
+    <string name="empty_fav_surahs_title">لا توجد سور مفضلة بعد</string>
+    <string name="empty_fav_surahs_msg">اضغط على النجمة بجانب أي سورة لإضافتها إلى المفضلة.</string>
+    <string name="empty_bookmarks_title">لا توجد آيات محفوظة</string>
+    <string name="empty_bookmarks_msg">احفظ أي آية داخل القارئ للرجوع إليها لاحقًا.</string>
+    <string name="mushaf_tajweed_title">المصحف والتجويد</string>
+    <string name="offline_packs_label">حزم دون اتصال</string>
+    <string name="translations_title">الترجمات</string>
+    <string name="offline_count_format">%1$d/%2$d متاح</string>
+    <string name="downloads_workmanager_note">تعمل التنزيلات في الخلفية وتبقى متاحة دون إنترنت.</string>
+    <string name="action_download">تنزيل</string>
+    <string name="action_cancel">إلغاء</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_selected">محدد</string>
+
+    <!-- Qur'anic Reminders -->
+    <string name="quran_reminders_title">تذكيرات قرآنية</string>
+    <string name="quran_reminders_sub">آيات مباركة تصل بهدوء خلال يومك</string>
+    <string name="enable_reminders">تفعيل التذكيرات</string>
+    <string name="reminders_per_day">عدد التذكيرات يوميًا</string>
+    <string name="preferred_start_time">بداية الوقت</string>
+    <string name="preferred_end_time">نهاية الوقت</string>
+    <string name="quiet_hours_label">ساعات الهدوء</string>
+    <string name="selected_days_label">الأيام المختارة</string>
+    <string name="translation_language_label">الترجمة</string>
+    <string name="send_test_notification">إرسال إشعار تجريبي</string>
+    <string name="notification_preview_label">معاينة الإشعار</string>
+
+    <!-- Reciters -->
     <string name="reciters_subtitle">تلاوات واستماع دون اتصال</string>
-    <string name="books_subtitle">الكتب الستة والأربعون النووية</string>
+    <string name="reciters_search_hint">ابحث عن القارئ أو البلد…</string>
+    <string name="reciter_of_the_day">قارئ اليوم</string>
+    <string name="my_favourites">مفضلتي</string>
+    <string name="popular_reciters">قراء مشهورون</string>
+    <string name="results_label">النتائج</string>
+    <string name="reciter_count_format">%1$d قارئ</string>
+    <string name="no_matching_reciters">لم يتم العثور على قراء مطابقين.</string>
+
+    <!-- Books & Hadith -->
+    <string name="books_subtitle">١٧ كتابًا موثقًا في الحديث وحصن المسلم</string>
+    <string name="hadith_search_hint">ابحث في النص، الترجمة، الراوي، أو الرقم…</string>
+    <string name="books_tab_collections">الموسوعات</string>
+    <string name="books_tab_bookmarks">المحفوظات</string>
+    <string name="hadith_continue_reading">متابعة القراءة</string>
+    <string name="hadith_search_title">البحث في الحديث</string>
+    <string name="hadith_empty_bookmarks">لا توجد أحاديث محفوظة بعد</string>
+    <string name="hadith_empty_search">لم يتم العثور على أحاديث مطابقة</string>
+    <string name="action_copy">نسخ</string>
+
+    <!-- Qibla -->
     <string name="qibla_subtitle">اتجاه القبلة والمسافة إلى الكعبة</string>
+    <string name="qibla_bearing_label">زاوية القبلة</string>
+    <string name="qibla_distance_label">المسافة</string>
+    <string name="qibla_to_kaaba">إلى الكعبة</string>
+    <string name="qibla_static_title">الوضع الثابت</string>
+    <string name="qibla_static_msg">هذا الجهاز لا يحتوي على مستشعر بوصلة. يشير الأعلى إلى الشمال الجغرافي.</string>
+    <string name="qibla_low_accuracy_title">دقة البوصلة منخفضة</string>
+    <string name="qibla_low_accuracy_msg">عاير البوصلة بتحريك الهاتف بشكل رقم ٨ بعيدًا عن المعادن.</string>
+    <string name="qibla_finding_coords">جارٍ تحديد إحداثيات مدينتك</string>
+    <string name="qibla_gps_off_title">خدمة الموقع معطلة</string>
+    <string name="qibla_location_unavailable">الموقع غير متاح</string>
+    <string name="qibla_try_again">إعادة المحاولة</string>
+    <string name="qibla_use_saved_city">استخدام المدينة المحفوظة</string>
+    <string name="qibla_permission_title">الموقع لتحديد القبلة</string>
+    <string name="qibla_permission_denied_msg">تم رفض إذن الموقع. يستخدم تطبيق هداية إحداثيات مدينتك التقريبية محليًا فقط لحساب اتجاه القبلة والمسافة.</string>
+    <string name="qibla_permission_ask_msg">يحتاج تطبيق هداية إلى إذن الموقع التقريبي لحساب اتجاه الكعبة والمسافة محليًا دون تتبع أو مشاركة.</string>
+    <string name="cd_refresh_location">تحديث الموقع</string>
+
+    <!-- Location, Dialogs & Onboarding -->
+    <string name="location_picker_title">موقع الصلاة والقبلة</string>
+    <string name="location_use_gps">استخدام GPS الجهاز</string>
+    <string name="location_pick_city_format">أو اختر مدينة (%1$d)</string>
+    <string name="location_custom_lat_lon">إحداثيات مخصصة</string>
+    <string name="location_hide_custom">إخفاء الإحداثيات</string>
+    <string name="location_manual_coords">إحداثيات يدوية</string>
+    <string name="location_latitude">خط العرض</string>
+    <string name="location_longitude">خط الطول</string>
+    <string name="location_area_optional">اسم المنطقة / المدينة (اختياري)</string>
+    <string name="location_save_coords">حفظ الإحداثيات</string>
+    <string name="location_search_city_hint">ابحث عن المدينة أو البلد…</string>
+    <string name="location_perm_title">الموقع لمواقيت الصلاة</string>
+    <string name="location_perm_body">يستخدم هداية إحداثيات مدينتك التقريبية على الجهاز فقط لحساب المواقيت بدقة دون إرسال أي بيانات.</string>
+    <string name="allow_location">السماح بالموقع</string>
+    <string name="not_now">ليس الآن</string>
+    <string name="prayer_perm_title">تنبيهات مواقيت الصلاة</string>
+    <string name="prayer_perm_body">اسمح بالإشعارات ليذكرك هداية بهدوء عند دخول كل صلاة.</string>
+    <string name="allow_notifications">السماح بالإشعارات</string>
+    <string name="location_notice_perm">إذن الموقع غير مفعل — اسمح بالوصول أو اختر مدينة يدويًا.</string>
+    <string name="location_notice_gps_off">خدمات الموقع (GPS) متوقفة في الجهاز.</string>
+    <string name="location_notice_timeout">تعذر التقاط إشارة GPS — يتم عرض الموقع المحفوظ.</string>
+    <string name="action_allow_gps">تفعيل GPS</string>
+    <string name="action_location_settings">إعدادات الموقع</string>
+    <string name="action_app_settings">إعدادات التطبيق</string>
+    <string name="action_retry_gps">إعادة المحاولة</string>
+    <string name="action_choose_city">اختيار مدينة</string>
+    <string name="action_turn_on_gps">تشغيل الموقع</string>
+
+    <!-- Settings -->
     <string name="settings_theme_mode">السمة</string>
     <string name="settings_app_language">لغة التطبيق</string>
     <string name="settings_section_prayer">مواقيت الصلاة والتنبيهات</string>
@@ -51,6 +209,32 @@
     <string name="settings_reset_defaults">إعادة تعيين الإعدادات</string>
     <string name="settings_reset_defaults_sub">استعادة الإعدادات الافتراضية للمظهر والصلاة والقراءة</string>
     <string name="settings_version">الإصدار</string>
+    <string name="settings_elder_mode">وضع القراءة المريح</string>
+    <string name="settings_elder_mode_sub">خط أكبر وأزرار أوضح</string>
+
+    <!-- Notifications & Widgets -->
+    <string name="notif_channel_prayer_sound">تنبيهات الصلاة (صوت)</string>
+    <string name="notif_channel_prayer_vibrate">تنبيهات الصلاة (اهتزاز)</string>
+    <string name="notif_channel_prayer_silent">تنبيهات الصلاة (صامت)</string>
+    <string name="notif_prayer_title">حان وقت صلاة %1$s</string>
+    <string name="notif_prayer_body">دخل وقت صلاة %1$s الآن.</string>
+    <string name="notif_channel_kahf">تذكير سورة الكهف</string>
+    <string name="notif_channel_kahf_desc">تذكير أسبوعي لقراءة سورة الكهف يوم الجمعة</string>
+    <string name="notif_kahf_title">جمعة مباركة</string>
+    <string name="notif_kahf_body">تذكير بقراءة سورة الكهف اليوم.</string>
+    <string name="notif_channel_quran">تذكيرات قرآنية</string>
+    <string name="notif_channel_quran_desc">آية اليوم والتذكيرات القرآنية</string>
+    <string name="notif_quran_title">سورة %1$s (%2$d:%3$d)</string>
     <string name="daily_ayah_widget_title">آية اليوم</string>
     <string name="widget_refresh">التالي</string>
+    <string name="widget_next_prayer_prefix">القادمة: %1$s</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">رجوع</string>
+    <string name="cd_search">بحث</string>
+    <string name="cd_close">إغلاق</string>
+    <string name="cd_theme_light">التبديل إلى الوضع الفاتح</string>
+    <string name="cd_theme_dark">التبديل إلى الوضع الداكن</string>
+    <string name="cd_search_quran">البحث في القرآن</string>
+    <string name="cd_search_hadith">البحث في الحديث</string>
 </resources>

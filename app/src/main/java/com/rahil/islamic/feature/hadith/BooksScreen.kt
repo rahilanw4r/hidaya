@@ -91,9 +91,9 @@ fun BooksScreen(
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
             title = stringResource(R.string.nav_books),
-            subtitle = "17 verified Hadith collections + Hisn al-Muslim",
+            subtitle = stringResource(R.string.books_subtitle),
             actionIcon = IslamicIcons.Search,
-            actionContentDescription = "Search Hadith",
+            actionContentDescription = stringResource(R.string.cd_search_hadith),
             onActionClick = onOpenSearch,
         )
 
@@ -126,7 +126,7 @@ fun BooksScreen(
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            text = "Search Arabic, translation, narrator, or #number...",
+                            text = stringResource(R.string.hadith_search_hint),
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textMuted,
                             maxLines = 1,
@@ -165,7 +165,7 @@ fun BooksScreen(
                                 verticalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 Text(
-                                    text = "Continue Reading",
+                                    text = stringResource(R.string.hadith_continue_reading),
                                     style = MaterialTheme.typography.labelMedium,
                                     color = colors.goldAccent,
                                 )
@@ -266,7 +266,7 @@ fun BooksScreen(
                                     verticalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     Text(
-                                        text = "No saved hadith bookmarks",
+                                        text = stringResource(R.string.hadith_empty_bookmarks),
                                         style = MaterialTheme.typography.titleMedium,
                                         color = colors.textPrimary,
                                     )
@@ -489,10 +489,16 @@ private fun BooksTabBar(
         ) {
             BooksTab.entries.forEach { tab ->
                 val selected = tab == selectedTab
+                val baseLabel = stringResource(
+                    when (tab) {
+                        BooksTab.COLLECTIONS -> R.string.books_tab_collections
+                        BooksTab.BOOKMARKS -> R.string.books_tab_bookmarks
+                    },
+                )
                 val label = if (tab == BooksTab.BOOKMARKS && bookmarkCount > 0) {
-                    "${tab.label} ($bookmarkCount)"
+                    "$baseLabel ($bookmarkCount)"
                 } else {
-                    tab.label
+                    baseLabel
                 }
                 Surface(
                     shape = RoundedCornerShape(18.dp),

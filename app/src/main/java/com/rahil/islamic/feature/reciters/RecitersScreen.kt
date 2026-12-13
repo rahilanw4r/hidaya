@@ -126,9 +126,9 @@ fun RecitersScreen(
                         title = if (uiState.selectedCountry != RecitersUiState.ALL_COUNTRIES) {
                             uiState.selectedCountry
                         } else {
-                            "Results"
+                            stringResource(R.string.results_label)
                         },
-                        trailing = "${uiState.filteredReciters.size} reciters",
+                        trailing = stringResource(R.string.reciter_count_format, uiState.filteredReciters.size),
                     )
                 }
 
@@ -141,7 +141,7 @@ fun RecitersScreen(
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(
-                                text = "No matching reciters found.",
+                                text = stringResource(R.string.no_matching_reciters),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textMuted,
                                 modifier = Modifier.padding(20.dp),
@@ -170,7 +170,7 @@ fun RecitersScreen(
                 if (uiState.favouriteReciters.isNotEmpty()) {
                     item(key = "favs_section") {
                         SectionHeader(
-                            title = "My favourites",
+                            title = stringResource(R.string.my_favourites),
                             trailing = "${uiState.favouriteReciters.size}",
                         )
                         Spacer(modifier = Modifier.height(10.dp))
@@ -184,7 +184,7 @@ fun RecitersScreen(
 
                 item(key = "popular_section") {
                     SectionHeader(
-                        title = "Most popular",
+                        title = stringResource(R.string.popular_reciters),
                         trailing = "${uiState.popularReciters.size}",
                     )
                     Spacer(modifier = Modifier.height(10.dp))

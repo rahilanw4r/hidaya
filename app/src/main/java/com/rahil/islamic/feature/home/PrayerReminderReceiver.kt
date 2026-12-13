@@ -13,7 +13,10 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.rahil.islamic.MainActivity
 import com.rahil.islamic.R
+import com.rahil.islamic.core.theme.LocalizationHelper
+import com.rahil.islamic.core.theme.labelRes
 import com.rahil.islamic.domain.model.AdhanAlertMode
+import com.rahil.islamic.domain.model.PrayerType
 
 /**
  * Broadcast receiver displaying calm prayer time notifications when scheduled alarms fire.
@@ -38,6 +41,11 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         val notificationManager =
             context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+        val locContext = LocalizationHelper.localizedContextFromPrefs(context)
+        val localizedPrayerName = PrayerType.entries.getOrNull(prayerId)?.let { prayer ->
+            locContext.getString(prayer.labelRes())
+        } ?: prayerName
+
         val channelId = when (alertMode) {
             AdhanAlertMode.SOUND -> CHANNEL_SOUND_ID
             AdhanAlertMode.VIBRATE -> CHANNEL_VIBRATE_ID
@@ -46,12 +54,12 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         val channel = when (alertMode) {
             AdhanAlertMode.SOUND -> NotificationChannel(
                 CHANNEL_SOUND_ID,
-                "Prayer reminders (Sound)",
+                locContext.getString(R.string.notif_channel_prayer_sound),
                 NotificationManager.IMPORTANCE_HIGH,
             )
             AdhanAlertMode.VIBRATE -> NotificationChannel(
                 CHANNEL_VIBRATE_ID,
-                "Prayer reminders (Vibrate)",
+                locContext.getString(R.string.notif_channel_prayer_vibrate),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
                 setSound(null, null)
@@ -59,7 +67,7 @@ class PrayerReminderReceiver : BroadcastReceiver() {
             }
             AdhanAlertMode.SILENT -> NotificationChannel(
                 CHANNEL_SILENT_ID,
-                "Prayer reminders (Silent)",
+                locContext.getString(R.string.notif_channel_prayer_silent),
                 NotificationManager.IMPORTANCE_LOW,
             ).apply {
                 setSound(null, null)
@@ -80,8 +88,8 @@ class PrayerReminderReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("$prayerName time")
-            .setContentText("It is time for $prayerName prayer.")
+            .setContentTitle(locContext.getString(R.string.notif_prayer_title, localizedPrayerName))
+            .setContentText(locContext.getString(R.string.notif_prayer_body, localizedPrayerName))
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
             .build()
