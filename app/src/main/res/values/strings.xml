@@ -44,11 +44,11 @@
     <string name="qa_compass_sub">Compass</string>
     <string name="qa_counter_sub">Counter</string>
     <string name="qa_sukoon_title">Sukoon</string>
-    <string name="qa_sukoon_sub">Calming Duas</string>
+    <string name="qa_sukoon_sub">Peace</string>
     <string name="qa_mosques_title">Mosques</string>
     <string name="qa_mosques_sub">Nearest</string>
     <string name="qa_tools_short">Tools</string>
-    <string name="qa_tools_sub">Calendar &amp; Zakat</string>
+    <string name="qa_tools_sub">Hijri &amp; Zakat</string>
     <string name="continue_reading">Continue reading</string>
     <string name="read_the_quran">Read the Quran</string>
     <string name="quran_begin_offline">Al-Fatihah  •  Begin offline reading</string>
@@ -70,7 +70,7 @@
     <string name="tasbih_title">Tasbih</string>
     <string name="tasbih_subtitle">Calm dhikr counter</string>
     <string name="adhkar_title">Adhkar</string>
-    <string name="adhkar_full_title">Adhkar &amp; Duas</string>
+    <string name="adhkar_full_title">Daily Duas</string>
     <string name="tools_title">Islamic Tools</string>
 
     <!-- Qur'an -->
@@ -119,7 +119,7 @@
     <string name="no_matching_reciters">No matching reciters found.</string>
 
     <!-- Books & Hadith -->
-    <string name="books_subtitle">17 verified Hadith collections + Hisn al-Muslim</string>
+    <string name="books_subtitle">Hadith library &amp; Hisn al-Muslim</string>
     <string name="hadith_search_hint">Search Arabic, translation, narrator, or #number…</string>
     <string name="books_tab_collections">Collections</string>
     <string name="books_tab_bookmarks">Bookmarks</string>
@@ -182,14 +182,14 @@
     <string name="settings_app_language">App language</string>
     <string name="settings_section_prayer">Prayer times &amp; alerts</string>
     <string name="settings_calc_method">Calculation method</string>
-    <string name="settings_asr_school">Asr juristic school</string>
-    <string name="settings_high_lat">High-latitude rule</string>
-    <string name="settings_manual_adj">Manual adjustments</string>
-    <string name="settings_clock_24h">24-hour clock format</string>
-    <string name="settings_prayer_notif">Prayer notifications</string>
-    <string name="settings_adhan_mode">Adhan alert mode</string>
+    <string name="settings_asr_school">Asr prayer time</string>
+    <string name="settings_high_lat">Extreme latitude rule</string>
+    <string name="settings_manual_adj">Fine-tune times</string>
+    <string name="settings_clock_24h">24-hour clock</string>
+    <string name="settings_prayer_notif">Prayer alerts</string>
+    <string name="settings_adhan_mode">Alert style</string>
     <string name="settings_section_reading">Reading, Qibla &amp; Tools</string>
-    <string name="settings_quran_font">Default Quran Arabic size</string>
+    <string name="settings_quran_font">Quran reading</string>
     <string name="settings_show_translation">Show translation by default</string>
     <string name="settings_show_translation_sub">Display Quran translation alongside Arabic verses</string>
     <string name="settings_qibla_unit">Qibla distance unit</string>
@@ -209,8 +209,8 @@
     <string name="settings_reset_defaults">Reset settings to defaults</string>
     <string name="settings_reset_defaults_sub">Restore appearance, prayer, reading, and reminder defaults</string>
     <string name="settings_version">Version</string>
-    <string name="settings_elder_mode">Easy Reading Mode (Elder-Friendly)</string>
-    <string name="settings_elder_mode_sub">Larger text and clear button labels</string>
+    <string name="settings_elder_mode">Larger text mode</string>
+    <string name="settings_elder_mode_sub">Bigger fonts and easy-to-tap buttons</string>
 
     <!-- Notifications & Widgets -->
     <string name="notif_channel_prayer_sound">Prayer reminders (Sound)</string>
