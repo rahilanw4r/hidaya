@@ -148,10 +148,10 @@ fun QuranRemindersScreen(
             .background(colors.background),
     ) {
         IslamicScreenHeader(
-            title = "Qur'anic Reminders",
-            subtitle = "Randomized verified verses throughout your day",
+            title = androidx.compose.ui.res.stringResource(com.rahil.islamic.R.string.quran_reminders_title),
+            subtitle = androidx.compose.ui.res.stringResource(com.rahil.islamic.R.string.quran_reminders_sub),
             navigationIcon = IslamicIcons.ArrowLeft,
-            navigationContentDescription = "Navigate back",
+            navigationContentDescription = androidx.compose.ui.res.stringResource(com.rahil.islamic.R.string.cd_back),
             onNavigationClick = onBack,
         )
 

@@ -4,7 +4,11 @@ import android.app.Activity
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rahil.islamic.data.dailyayah.DailyAyahRepository
 import com.rahil.islamic.data.monetization.MonetizationManager
+import com.rahil.islamic.core.theme.LocalizationHelper
+import com.rahil.islamic.feature.widget.DailyAyahWidgetProvider
+import com.rahil.islamic.feature.widget.PrayerTimesWidgetProvider
 import com.rahil.islamic.domain.LocationResolver
 import com.rahil.islamic.domain.model.AdhanAlertMode
 import com.rahil.islamic.domain.model.AppLanguage
@@ -41,6 +45,7 @@ class SettingsViewModel @Inject constructor(
     private val locationRepository: LocationRepository,
     private val prayerAlarmScheduler: PrayerAlarmScheduler,
     private val monetizationManager: MonetizationManager,
+    private val dailyAyahRepository: DailyAyahRepository,
 ) : ViewModel() {
 
     /** Observable Pro / Rewarded Pass / UMP Consent state. */
@@ -71,7 +76,19 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setAppLanguage(language: AppLanguage) {
-        viewModelScope.launch { preferencesRepository.setAppLanguage(language) }
+        LocalizationHelper.cacheLanguage(context, language)
+        viewModelScope.launch {
+            preferencesRepository.setAppLanguage(language)
+            runCatching { PrayerTimesWidgetProvider.refreshWidgets(context) }
+            runCatching {
+                val ayah = dailyAyahRepository.getOrCreateTodayAyah(forceNext = false)
+                if (ayah != null) {
+                    DailyAyahWidgetProvider.syncAyahAndUpdate(context, ayah)
+                } else {
+                    DailyAyahWidgetProvider.refreshWidgets(context)
+                }
+            }
+        }
     }
 
     fun setAudioQuality(quality: AudioQuality) {

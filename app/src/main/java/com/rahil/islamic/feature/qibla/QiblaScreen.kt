@@ -134,7 +134,7 @@ fun QiblaScreen(
             } else {
                 null
             },
-            actionContentDescription = "Refresh location",
+            actionContentDescription = stringResource(R.string.cd_refresh_location),
             onActionClick = if (uiState.permissionStatus == LocationPermissionStatus.GRANTED) {
                 { viewModel.refreshLocation() }
             } else {
@@ -205,8 +205,8 @@ private fun GrantedQiblaContent(
     AnimatedVisibility(visible = !uiState.hasMagnetometer) {
         StatusNoticeBanner(
             icon = IslamicIcons.AlertTriangle,
-            title = "Static bearing mode",
-            message = "This device has no magnetometer. Top of the dial is fixed to true North.",
+            title = stringResource(R.string.qibla_static_title),
+            message = stringResource(R.string.qibla_static_msg),
             accentColor = colors.goldAccent,
         )
     }
@@ -218,8 +218,8 @@ private fun GrantedQiblaContent(
     ) {
         StatusNoticeBanner(
             icon = IslamicIcons.AlertTriangle,
-            title = "Low compass accuracy",
-            message = "Calibrate by moving your phone in a figure 8 away from metal or magnets.",
+            title = stringResource(R.string.qibla_low_accuracy_title),
+            message = stringResource(R.string.qibla_low_accuracy_msg),
             accentColor = colors.goldAccent,
         )
     }
@@ -244,7 +244,7 @@ private fun GrantedQiblaContent(
                     modifier = Modifier.size(32.dp),
                 )
                 Text(
-                    text = "Finding your city coordinates",
+                    text = stringResource(R.string.qibla_finding_coords),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textMuted,
                 )
@@ -267,7 +267,9 @@ private fun GrantedQiblaContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = if (isGpsDisabled) "GPS is turned off" else "Location unavailable",
+                    text = stringResource(
+                        if (isGpsDisabled) R.string.qibla_gps_off_title else R.string.qibla_location_unavailable,
+                    ),
                     style = MaterialTheme.typography.titleLarge,
                     color = colors.textPrimary,
                 )
@@ -286,7 +288,7 @@ private fun GrantedQiblaContent(
                             ),
                             modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                         ) {
-                            Text(text = "Location settings")
+                            Text(text = stringResource(R.string.action_location_settings))
                         }
                     } else {
                         Button(
@@ -297,7 +299,7 @@ private fun GrantedQiblaContent(
                             ),
                             modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                         ) {
-                            Text(text = "Try again")
+                            Text(text = stringResource(R.string.qibla_try_again))
                         }
                     }
                     OutlinedButton(
@@ -305,7 +307,7 @@ private fun GrantedQiblaContent(
                         border = BorderStroke(1.dp, colors.outline),
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                     ) {
-                        Text(text = "Use saved city", color = colors.textPrimary)
+                        Text(text = stringResource(R.string.qibla_use_saved_city), color = colors.textPrimary)
                     }
                 }
             }
@@ -603,17 +605,15 @@ private fun LocationPermissionCard(
                     modifier = Modifier.size(22.dp),
                 )
                 Text(
-                    text = "Location for Qibla",
+                    text = stringResource(R.string.qibla_permission_title),
                     style = MaterialTheme.typography.titleLarge,
                     color = colors.textPrimary,
                 )
             }
             Text(
-                text = if (deniedPreviously) {
-                    "Location access was denied. Hidaya only uses your approximate city coordinates on-device to calculate the Qibla bearing, magnetic declination, and distance to the Kaaba."
-                } else {
-                    "Hidaya needs approximate location access to compute your direction and distance to the Kaaba on-device. Your coordinates are never tracked or shared."
-                },
+                text = stringResource(
+                    if (deniedPreviously) R.string.qibla_permission_denied_msg else R.string.qibla_permission_ask_msg,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textMuted,
             )
@@ -628,7 +628,7 @@ private fun LocationPermissionCard(
                     ),
                     modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                 ) {
-                    Text(text = "Allow location")
+                    Text(text = stringResource(R.string.allow_location))
                 }
                 if (deniedPreviously) {
                     OutlinedButton(
@@ -637,7 +637,7 @@ private fun LocationPermissionCard(
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                     ) {
                         Text(
-                            text = "App settings",
+                            text = stringResource(R.string.action_app_settings),
                             color = colors.textPrimary,
                         )
                     }
@@ -648,7 +648,7 @@ private fun LocationPermissionCard(
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                     ) {
                         Text(
-                            text = "Use saved city",
+                            text = stringResource(R.string.qibla_use_saved_city),
                             color = colors.textPrimary,
                         )
                     }

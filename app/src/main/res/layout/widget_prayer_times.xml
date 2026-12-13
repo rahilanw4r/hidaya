@@ -77,9 +77,10 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/widget_fajr_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Fajr"
+                android:text="@string/prayer_fajr"
                 android:textColor="#9AA99F"
                 android:textSize="10sp" />
 
@@ -102,9 +103,10 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/widget_dhuhr_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Dhuhr"
+                android:text="@string/prayer_dhuhr"
                 android:textColor="#9AA99F"
                 android:textSize="10sp" />
 
@@ -127,9 +129,10 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/widget_asr_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Asr"
+                android:text="@string/prayer_asr"
                 android:textColor="#9AA99F"
                 android:textSize="10sp" />
 
@@ -152,9 +155,10 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/widget_maghrib_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Maghrib"
+                android:text="@string/prayer_maghrib"
                 android:textColor="#9AA99F"
                 android:textSize="10sp" />
 
@@ -177,9 +181,10 @@
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/widget_isha_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Isha"
+                android:text="@string/prayer_isha"
                 android:textColor="#9AA99F"
                 android:textSize="10sp" />
 

@@ -1,25 +1,183 @@
 <resources>
     <string name="app_name">Hidaya</string>
     <string name="hidaya_tagline">Panduan tenang untuk ibadah harian</string>
+
+    <!-- Bottom Navigation -->
     <string name="nav_home">Beranda</string>
     <string name="nav_quran">Al-Qur\'an</string>
     <string name="nav_reciters">Qari</string>
     <string name="nav_books">Kitab</string>
     <string name="nav_qibla">Kiblat</string>
     <string name="nav_settings">Setelan</string>
+
+    <!-- Prayers & Enums -->
+    <string name="prayer_fajr">Subuh</string>
+    <string name="prayer_sunrise">Syuruq</string>
+    <string name="prayer_dhuhr">Dzuhur</string>
+    <string name="prayer_asr">Ashar</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isya</string>
+    <string name="asr_hanafi_short">Ashar Hanafi</string>
+    <string name="asr_standard_short">Ashar Standar</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_system">Sistem</string>
+    <string name="audio_standard">Standar (64 kbps)</string>
+    <string name="audio_high">Tinggi (128 kbps)</string>
+    <string name="alert_sound">Suara</string>
+    <string name="alert_vibrate">Getar</string>
+    <string name="alert_silent">Hening</string>
+
+    <!-- Home -->
     <string name="greeting_salam">Assalamu\'alaikum</string>
+    <string name="home_daily_timetable">Jadwal salat harian</string>
     <string name="next_prayer_label">Salat berikutnya</string>
     <string name="todays_prayers">Jadwal salat hari ini</string>
     <string name="quick_actions">Akses cepat</string>
+    <string name="badge_next">Berikutnya</string>
+    <string name="badge_now">Sekarang</string>
+    <string name="badge_gps">GPS</string>
+    <string name="badge_saved_gps">GPS Tersimpan</string>
+    <string name="badge_custom">Kustom</string>
+    <string name="badge_city">Kota</string>
+    <string name="badge_locating">Mencari…</string>
+    <string name="qa_compass_sub">Kompas</string>
+    <string name="qa_counter_sub">Penghitung</string>
+    <string name="qa_sukoon_title">Sukun</string>
+    <string name="qa_sukoon_sub">Doa Penenang</string>
+    <string name="qa_mosques_title">Masjid</string>
+    <string name="qa_mosques_sub">Terdekat</string>
+    <string name="qa_tools_short">Alat</string>
+    <string name="qa_tools_sub">Kalender &amp; Zakat</string>
+    <string name="continue_reading">Lanjut membaca</string>
+    <string name="read_the_quran">Baca Al-Qur\'an</string>
+    <string name="quran_begin_offline">Al-Fatihah  •  Mulai baca offline</string>
+    <string name="ayah_number_format">Ayat %1$d</string>
+
+    <!-- Daily Ayah -->
+    <string name="daily_ayah_title">Ayat Harian • آية اليوم</string>
+    <string name="daily_ayah_translation_src">Terjemahan: %1$s</string>
+    <string name="action_play">Putar</string>
+    <string name="action_pause">Jeda</string>
+    <string name="action_bookmark">Simpan</string>
+    <string name="action_bookmarked">Tersimpan</string>
+    <string name="action_share">Bagikan</string>
+    <string name="action_open_in_quran">Buka di Al-Qur\'an</string>
+    <string name="cd_config_reminders">Atur Pengingat Al-Qur\'an</string>
+    <string name="cd_another_ayah">Tampilkan ayat lain</string>
+
+    <!-- Tools -->
     <string name="tasbih_title">Tasbih</string>
     <string name="tasbih_subtitle">Penghitung zikir tenang</string>
     <string name="adhkar_title">Zikir</string>
     <string name="adhkar_full_title">Zikir &amp; Doa</string>
     <string name="tools_title">Alat Ibadah</string>
+
+    <!-- Qur'an -->
     <string name="quran_subtitle">114 Surah  •  30 Juz  •  Mushaf Utsmani Offline</string>
+    <string name="quran_preparing">Menyiapkan Al-Qur\'an offline</string>
+    <string name="quran_search_hint">Cari ayat atau surah…</string>
+    <string name="quran_tab_surahs">Surah</string>
+    <string name="quran_tab_juz">Juz</string>
+    <string name="quran_tab_favourites">Favorit</string>
+    <string name="quran_tab_bookmarks">Penanda</string>
+    <string name="empty_fav_surahs_title">Belum ada surah favorit</string>
+    <string name="empty_fav_surahs_msg">Ketuk bintang pada surah mana saja untuk menyimpannya di favorit.</string>
+    <string name="empty_bookmarks_title">Belum ada penanda tersimpan</string>
+    <string name="empty_bookmarks_msg">Tandai ayat mana saja saat membaca agar mudah kembali nanti.</string>
+    <string name="mushaf_tajweed_title">Mushaf &amp; Tajwid</string>
+    <string name="offline_packs_label">Paket Offline</string>
+    <string name="translations_title">Terjemahan</string>
+    <string name="offline_count_format">%1$d/%2$d offline</string>
+    <string name="downloads_workmanager_note">Unduhan berjalan di latar belakang dan tetap tersedia tanpa internet.</string>
+    <string name="action_download">Unduh</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_selected">Dipilih</string>
+
+    <!-- Qur'anic Reminders -->
+    <string name="quran_reminders_title">Pengingat Al-Qur\'an</string>
+    <string name="quran_reminders_sub">Ayat bermakna yang hadir dengan tenang sepanjang hari</string>
+    <string name="enable_reminders">Aktifkan pengingat</string>
+    <string name="reminders_per_day">Pengingat per hari</string>
+    <string name="preferred_start_time">Waktu mulai</string>
+    <string name="preferred_end_time">Waktu selesai</string>
+    <string name="quiet_hours_label">Jam hening</string>
+    <string name="selected_days_label">Hari pilihan</string>
+    <string name="translation_language_label">Terjemahan</string>
+    <string name="send_test_notification">Kirim notifikasi uji</string>
+    <string name="notification_preview_label">Pratinjau notifikasi</string>
+
+    <!-- Reciters -->
     <string name="reciters_subtitle">Tilawah dan audio surah offline</string>
-    <string name="books_subtitle">Kutubus Sittah dan Hadis Arbain Nawawi</string>
+    <string name="reciters_search_hint">Cari qari atau negara…</string>
+    <string name="reciter_of_the_day">Qari pilihan hari ini</string>
+    <string name="my_favourites">Favorit saya</string>
+    <string name="popular_reciters">Qari populer</string>
+    <string name="results_label">Hasil</string>
+    <string name="reciter_count_format">%1$d qari</string>
+    <string name="no_matching_reciters">Tidak ada qari yang cocok.</string>
+
+    <!-- Books & Hadith -->
+    <string name="books_subtitle">17 kitab Hadis tepercaya &amp; Hisnul Muslim</string>
+    <string name="hadith_search_hint">Cari Arab, terjemahan, perawi, atau #nomor…</string>
+    <string name="books_tab_collections">Koleksi</string>
+    <string name="books_tab_bookmarks">Penanda</string>
+    <string name="hadith_continue_reading">Lanjut Membaca</string>
+    <string name="hadith_search_title">Pencarian Hadis</string>
+    <string name="hadith_empty_bookmarks">Belum ada hadis yang disimpan</string>
+    <string name="hadith_empty_search">Tidak ada hadis yang cocok</string>
+    <string name="action_copy">Salin</string>
+
+    <!-- Qibla -->
     <string name="qibla_subtitle">Arah kiblat dan jarak menuju Ka\'bah</string>
+    <string name="qibla_bearing_label">Arah Kiblat</string>
+    <string name="qibla_distance_label">Jarak</string>
+    <string name="qibla_to_kaaba">Menuju Ka\'bah</string>
+    <string name="qibla_static_title">Mode arah statis</string>
+    <string name="qibla_static_msg">Perangkat ini tidak memiliki sensor kompas. Bagian atas menunjukkan Utara sejati.</string>
+    <string name="qibla_low_accuracy_title">Akurasi kompas rendah</string>
+    <string name="qibla_low_accuracy_msg">Kalibrasi dengan menggerakkan ponsel membentuk angka 8 jauh dari logam.</string>
+    <string name="qibla_finding_coords">Mencari koordinat kota Anda</string>
+    <string name="qibla_gps_off_title">GPS nonaktif</string>
+    <string name="qibla_location_unavailable">Lokasi tidak tersedia</string>
+    <string name="qibla_try_again">Coba lagi</string>
+    <string name="qibla_use_saved_city">Gunakan kota tersimpan</string>
+    <string name="qibla_permission_title">Lokasi untuk Kiblat</string>
+    <string name="qibla_permission_denied_msg">Akses lokasi ditolak. Hidaya hanya menggunakan koordinat kota secara lokal untuk menghitung arah Kiblat dan jarak ke Ka\'bah.</string>
+    <string name="qibla_permission_ask_msg">Hidaya membutuhkan izin lokasi perkiraan untuk menghitung arah Kiblat secara lokal tanpa pelacakan.</string>
+    <string name="cd_refresh_location">Muat ulang lokasi</string>
+
+    <!-- Location, Dialogs & Onboarding -->
+    <string name="location_picker_title">Lokasi salat &amp; Kiblat</string>
+    <string name="location_use_gps">Gunakan GPS perangkat</string>
+    <string name="location_pick_city_format">Atau pilih kota (%1$d)</string>
+    <string name="location_custom_lat_lon">Koordinat kustom</string>
+    <string name="location_hide_custom">Sembunyikan GPS kustom</string>
+    <string name="location_manual_coords">Koordinat manual</string>
+    <string name="location_latitude">Lintang</string>
+    <string name="location_longitude">Bujur</string>
+    <string name="location_area_optional">Nama area / kota (opsional)</string>
+    <string name="location_save_coords">Simpan koordinat</string>
+    <string name="location_search_city_hint">Cari kota atau negara…</string>
+    <string name="location_perm_title">Lokasi untuk waktu salat</string>
+    <string name="location_perm_body">Hidaya menggunakan koordinat kota perkiraan di perangkat untuk menghitung jadwal salat yang akurat.</string>
+    <string name="allow_location">Izinkan lokasi</string>
+    <string name="not_now">Nanti saja</string>
+    <string name="prayer_perm_title">Pengingat waktu salat</string>
+    <string name="prayer_perm_body">Izinkan notifikasi agar Hidaya dapat mengingatkan saat waktu salat tiba.</string>
+    <string name="allow_notifications">Izinkan notifikasi</string>
+    <string name="location_notice_perm">Izin lokasi nonaktif — izinkan GPS atau pilih kota secara manual.</string>
+    <string name="location_notice_gps_off">Layanan Lokasi (GPS) perangkat sedang mati.</string>
+    <string name="location_notice_timeout">Sinyal GPS tidak merespons — menampilkan lokasi tersimpan.</string>
+    <string name="action_allow_gps">Izinkan GPS</string>
+    <string name="action_location_settings">Setelan lokasi</string>
+    <string name="action_app_settings">Setelan aplikasi</string>
+    <string name="action_retry_gps">Coba GPS lagi</string>
+    <string name="action_choose_city">Pilih kota</string>
+    <string name="action_turn_on_gps">Nyalakan GPS</string>
+
+    <!-- Settings -->
     <string name="settings_theme_mode">Mode tema</string>
     <string name="settings_app_language">Bahasa aplikasi</string>
     <string name="settings_section_prayer">Jadwal salat &amp; pengingat</string>
@@ -51,6 +209,32 @@
     <string name="settings_reset_defaults">Atur ulang setelan</string>
     <string name="settings_reset_defaults_sub">Kembalikan setelan default tampilan, salat, dan bacaan</string>
     <string name="settings_version">Versi</string>
+    <string name="settings_elder_mode">Mode Baca Nyaman</string>
+    <string name="settings_elder_mode_sub">Teks lebih besar dan tombol lebih jelas</string>
+
+    <!-- Notifications & Widgets -->
+    <string name="notif_channel_prayer_sound">Pengingat salat (Suara)</string>
+    <string name="notif_channel_prayer_vibrate">Pengingat salat (Getar)</string>
+    <string name="notif_channel_prayer_silent">Pengingat salat (Hening)</string>
+    <string name="notif_prayer_title">Waktu %1$s</string>
+    <string name="notif_prayer_body">Saatnya menunaikan salat %1$s.</string>
+    <string name="notif_channel_kahf">Pengingat Surah Al-Kahfi</string>
+    <string name="notif_channel_kahf_desc">Pengingat mingguan hari Jumat untuk membaca Surah Al-Kahfi</string>
+    <string name="notif_kahf_title">Jumat Berkah</string>
+    <string name="notif_kahf_body">Pengingat untuk membaca Surah Al-Kahfi hari ini.</string>
+    <string name="notif_channel_quran">Pengingat Ayat Al-Qur\'an</string>
+    <string name="notif_channel_quran_desc">Ayat Harian dan pengingat Al-Qur\'an</string>
+    <string name="notif_quran_title">Surah %1$s (%2$d:%3$d)</string>
     <string name="daily_ayah_widget_title">AYAT HARIAN • آية اليوم</string>
     <string name="widget_refresh">Berikutnya</string>
+    <string name="widget_next_prayer_prefix">Berikutnya: %1$s</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">Kembali</string>
+    <string name="cd_search">Cari</string>
+    <string name="cd_close">Tutup</string>
+    <string name="cd_theme_light">Ganti ke tema terang</string>
+    <string name="cd_theme_dark">Ganti ke tema gelap</string>
+    <string name="cd_search_quran">Cari Al-Qur\'an</string>
+    <string name="cd_search_hadith">Cari Hadis</string>
 </resources>

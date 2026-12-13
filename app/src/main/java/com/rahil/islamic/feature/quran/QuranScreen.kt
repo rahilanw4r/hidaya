@@ -85,7 +85,7 @@ fun QuranScreen(
             title = stringResource(R.string.nav_quran),
             subtitle = stringResource(R.string.quran_subtitle),
             actionIcon = IslamicIcons.Search,
-            actionContentDescription = "Search Quran",
+            actionContentDescription = stringResource(R.string.cd_search_quran),
             onActionClick = onOpenSearch,
         )
 
@@ -100,7 +100,7 @@ fun QuranScreen(
                 ) {
                     CircularProgressIndicator(color = colors.primaryGreen)
                     Text(
-                        text = "Preparing offline Quran library",
+                        text = stringResource(R.string.quran_preparing),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textMuted,
                     )
@@ -181,8 +181,8 @@ fun QuranScreen(
                     if (uiState.favouriteSurahs.isEmpty()) {
                         item(key = "empty_favs") {
                             EmptyTabCard(
-                                title = "No favourite surahs yet",
-                                message = "Tap the star on any Surah to keep it close for quick reading.",
+                                title = stringResource(R.string.empty_fav_surahs_title),
+                                message = stringResource(R.string.empty_fav_surahs_msg),
                             )
                         }
                     } else {
@@ -200,8 +200,8 @@ fun QuranScreen(
                     if (uiState.bookmarks.isEmpty()) {
                         item(key = "empty_bookmarks") {
                             EmptyTabCard(
-                                title = "No saved bookmarks",
-                                message = "Bookmark any Ayah inside the reader to return directly to it later.",
+                                title = stringResource(R.string.empty_bookmarks_title),
+                                message = stringResource(R.string.empty_bookmarks_msg),
                             )
                         }
                     } else {
@@ -255,7 +255,7 @@ private fun QuranSearchTrigger(onClick: () -> Unit) {
                 modifier = Modifier.size(18.dp),
             )
             Text(
-                text = "Search surah, 2:255, juz, page, or words",
+                text = stringResource(R.string.quran_search_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textMuted,
                 maxLines = 1,
@@ -522,7 +522,7 @@ private fun QuranTabSelector(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Text(
-                            text = tab.label,
+                            text = stringResource(tab.labelRes),
                             style = MaterialTheme.typography.labelLarge,
                             color = if (selected) colors.goldAccent else colors.textMuted,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,

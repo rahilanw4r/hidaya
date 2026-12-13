@@ -1,25 +1,183 @@
 <resources>
     <string name="app_name">Hidaya</string>
     <string name="hidaya_tagline">Günlük ibadet için sakin rehberlik</string>
+
+    <!-- Bottom Navigation -->
     <string name="nav_home">Ana Sayfa</string>
     <string name="nav_quran">Kur\'an</string>
     <string name="nav_reciters">Kâriler</string>
     <string name="nav_books">Kitaplar</string>
     <string name="nav_qibla">Kıble</string>
     <string name="nav_settings">Ayarlar</string>
+
+    <!-- Prayers & Enums -->
+    <string name="prayer_fajr">İmsak / Sabah</string>
+    <string name="prayer_sunrise">Güneş</string>
+    <string name="prayer_dhuhr">Öğle</string>
+    <string name="prayer_asr">İkindi</string>
+    <string name="prayer_maghrib">Akşam</string>
+    <string name="prayer_isha">Yatsı</string>
+    <string name="asr_hanafi_short">Hanefi İkindi</string>
+    <string name="asr_standard_short">Standart İkindi</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_system">Sistem</string>
+    <string name="audio_standard">Standart (64 kbps)</string>
+    <string name="audio_high">Yüksek (128 kbps)</string>
+    <string name="alert_sound">Sesli</string>
+    <string name="alert_vibrate">Titreşim</string>
+    <string name="alert_silent">Sessiz</string>
+
+    <!-- Home -->
     <string name="greeting_salam">Selamün Aleyküm</string>
+    <string name="home_daily_timetable">Günlük namaz vakitleri</string>
     <string name="next_prayer_label">Sıradaki vakit</string>
     <string name="todays_prayers">Bugünün vakitleri</string>
     <string name="quick_actions">Hızlı işlemler</string>
+    <string name="badge_next">Sıradaki</string>
+    <string name="badge_now">Şimdi</string>
+    <string name="badge_gps">GPS</string>
+    <string name="badge_saved_gps">Kayıtlı GPS</string>
+    <string name="badge_custom">Özel</string>
+    <string name="badge_city">Şehir</string>
+    <string name="badge_locating">Bulunuyor…</string>
+    <string name="qa_compass_sub">Pusula</string>
+    <string name="qa_counter_sub">Sayaç</string>
+    <string name="qa_sukoon_title">Sükûn</string>
+    <string name="qa_sukoon_sub">Huzur Duaları</string>
+    <string name="qa_mosques_title">Camiler</string>
+    <string name="qa_mosques_sub">En Yakın</string>
+    <string name="qa_tools_short">Araçlar</string>
+    <string name="qa_tools_sub">Takvim ve Zekât</string>
+    <string name="continue_reading">Okumaya devam et</string>
+    <string name="read_the_quran">Kur\'an Oku</string>
+    <string name="quran_begin_offline">Fatiha  •  Çevrimdışı okumaya başla</string>
+    <string name="ayah_number_format">Ayet %1$d</string>
+
+    <!-- Daily Ayah -->
+    <string name="daily_ayah_title">Günün Ayeti • آية اليوم</string>
+    <string name="daily_ayah_translation_src">Meal: %1$s</string>
+    <string name="action_play">Dinle</string>
+    <string name="action_pause">Duraklat</string>
+    <string name="action_bookmark">Kaydet</string>
+    <string name="action_bookmarked">Kayıtlı</string>
+    <string name="action_share">Paylaş</string>
+    <string name="action_open_in_quran">Kur\'an\'da Aç</string>
+    <string name="cd_config_reminders">Kur\'an Hatırlatıcılarını Ayarla</string>
+    <string name="cd_another_ayah">Başka ayet göster</string>
+
+    <!-- Tools -->
     <string name="tasbih_title">Tesbih</string>
     <string name="tasbih_subtitle">Sakin zikir sayacı</string>
     <string name="adhkar_title">Zikirler</string>
     <string name="adhkar_full_title">Zikirler ve Dualar</string>
     <string name="tools_title">İslami Araçlar</string>
+
+    <!-- Qur'an -->
     <string name="quran_subtitle">114 Sure  •  30 Cüz  •  Çevrimdışı Osmanî Hat</string>
+    <string name="quran_preparing">Çevrimdışı Kur\'an kitaplığı hazırlanıyor</string>
+    <string name="quran_search_hint">Ayet veya sure ara…</string>
+    <string name="quran_tab_surahs">Sureler</string>
+    <string name="quran_tab_juz">Cüz</string>
+    <string name="quran_tab_favourites">Favoriler</string>
+    <string name="quran_tab_bookmarks">Yer İmleri</string>
+    <string name="empty_fav_surahs_title">Henüz favori sure yok</string>
+    <string name="empty_fav_surahs_msg">Hızlı erişim için herhangi bir suredeki yıldız simgesine dokunun.</string>
+    <string name="empty_bookmarks_title">Kayıtlı yer imi yok</string>
+    <string name="empty_bookmarks_msg">Daha sonra dönmek için okuyucudan herhangi bir ayeti kaydedin.</string>
+    <string name="mushaf_tajweed_title">Mushaf ve Tecvid</string>
+    <string name="offline_packs_label">Çevrimdışı Paketler</string>
+    <string name="translations_title">Mealler</string>
+    <string name="offline_count_format">%1$d/%2$d çevrimdışı</string>
+    <string name="downloads_workmanager_note">İndirmeler arka planda tamamlanır ve internetsiz kullanılabilir.</string>
+    <string name="action_download">İndir</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_delete">Sil</string>
+    <string name="action_selected">Seçili</string>
+
+    <!-- Qur'anic Reminders -->
+    <string name="quran_reminders_title">Kur\'an Hatırlatıcıları</string>
+    <string name="quran_reminders_sub">Gün içinde sakin bir şekilde iletilen anlamlı ayetler</string>
+    <string name="enable_reminders">Hatırlatıcıları aç</string>
+    <string name="reminders_per_day">Günlük bildirim sayısı</string>
+    <string name="preferred_start_time">Başlangıç saati</string>
+    <string name="preferred_end_time">Bitiş saati</string>
+    <string name="quiet_hours_label">Sessiz saatler</string>
+    <string name="selected_days_label">Seçili günler</string>
+    <string name="translation_language_label">Meal</string>
+    <string name="send_test_notification">Test bildirimi gönder</string>
+    <string name="notification_preview_label">Bildirim önizlemesi</string>
+
+    <!-- Reciters -->
     <string name="reciters_subtitle">Tilavet ve çevrimdışı sure sesleri</string>
-    <string name="books_subtitle">Kütüb-i Sitte ve Kırk Hadis-i Nevevi</string>
+    <string name="reciters_search_hint">Kâri veya ülke ara…</string>
+    <string name="reciter_of_the_day">Günün kârisi</string>
+    <string name="my_favourites">Favorilerim</string>
+    <string name="popular_reciters">Popüler kâriler</string>
+    <string name="results_label">Sonuçlar</string>
+    <string name="reciter_count_format">%1$d kâri</string>
+    <string name="no_matching_reciters">Eşleşen kâri bulunamadı.</string>
+
+    <!-- Books & Hadith -->
+    <string name="books_subtitle">17 sahih Hadis külliyatı ve Hisnü\'l-Müslim</string>
+    <string name="hadith_search_hint">Arapça, tercüme, ravi veya #numara ara…</string>
+    <string name="books_tab_collections">Külliyat</string>
+    <string name="books_tab_bookmarks">Kayıtlılar</string>
+    <string name="hadith_continue_reading">Okumaya Devam Et</string>
+    <string name="hadith_search_title">Hadis Arama</string>
+    <string name="hadith_empty_bookmarks">Henüz kaydedilmiş hadis yok</string>
+    <string name="hadith_empty_search">Eşleşen hadis bulunamadı</string>
+    <string name="action_copy">Kopyala</string>
+
+    <!-- Qibla -->
     <string name="qibla_subtitle">Kıble yönü ve Kabe mesafesi</string>
+    <string name="qibla_bearing_label">Kıble açısı</string>
+    <string name="qibla_distance_label">Mesafe</string>
+    <string name="qibla_to_kaaba">Kabe\'ye</string>
+    <string name="qibla_static_title">Sabit açı modu</string>
+    <string name="qibla_static_msg">Bu cihazda manyetometre yok. Ekranın üstü gerçek kuzeye sabitlendi.</string>
+    <string name="qibla_low_accuracy_title">Düşük pusula doğruluğu</string>
+    <string name="qibla_low_accuracy_msg">Telefonu metal ve mıknatıslardan uzakta 8 çizerek kalibre edin.</string>
+    <string name="qibla_finding_coords">Şehir koordinatlarınız bulunuyor</string>
+    <string name="qibla_gps_off_title">GPS kapalı</string>
+    <string name="qibla_location_unavailable">Konum alınamıyor</string>
+    <string name="qibla_try_again">Tekrar dene</string>
+    <string name="qibla_use_saved_city">Kayıtlı şehri kullan</string>
+    <string name="qibla_permission_title">Kıble için Konum</string>
+    <string name="qibla_permission_denied_msg">Konum izni reddedildi. Hidaya, Kıble açısı ve mesafeyi yalnızca cihaz üzerinde hesaplamak için yaklaşık şehir koordinatlarını kullanır.</string>
+    <string name="qibla_permission_ask_msg">Kabe yönü ve mesafesini cihaz üzerinde hesaplamak için yaklaşık konum izni gerekiyor. Verileriniz izlenmez.</string>
+    <string name="cd_refresh_location">Konumu yenile</string>
+
+    <!-- Location, Dialogs & Onboarding -->
+    <string name="location_picker_title">Namaz ve Kıble konumu</string>
+    <string name="location_use_gps">Cihaz GPS\'ini kullan</string>
+    <string name="location_pick_city_format">Veya şehir seçin (%1$d)</string>
+    <string name="location_custom_lat_lon">Özel enlem / boylam</string>
+    <string name="location_hide_custom">Özel girişi gizle</string>
+    <string name="location_manual_coords">Manuel koordinatlar</string>
+    <string name="location_latitude">Enlem</string>
+    <string name="location_longitude">Boylam</string>
+    <string name="location_area_optional">Bölge / Şehir adı (isteğe bağlı)</string>
+    <string name="location_save_coords">Koordinatları kaydet</string>
+    <string name="location_search_city_hint">Şehir veya ülke ara…</string>
+    <string name="location_perm_title">Namaz vakitleri için konum</string>
+    <string name="location_perm_body">Hidaya doğru namaz vakitleri için cihazda yaklaşık konumunuzu kullanır. Verileriniz sunuculara gönderilmez.</string>
+    <string name="allow_location">Konuma izin ver</string>
+    <string name="not_now">Şimdi değil</string>
+    <string name="prayer_perm_title">Namaz vakti hatırlatıcıları</string>
+    <string name="prayer_perm_body">Her vakit girdiğinde sakin bildirim almak için bildirimlere izin verin.</string>
+    <string name="allow_notifications">Bildirimlere izin ver</string>
+    <string name="location_notice_perm">Konum izni kapalı — GPS izni verin veya şehir seçin.</string>
+    <string name="location_notice_gps_off">Cihaz konum servisi (GPS) kapalı.</string>
+    <string name="location_notice_timeout">GPS sinyali alınamadı — kayıtlı konum gösteriliyor.</string>
+    <string name="action_allow_gps">GPS İzni Ver</string>
+    <string name="action_location_settings">Konum ayarları</string>
+    <string name="action_app_settings">Uygulama ayarları</string>
+    <string name="action_retry_gps">GPS\'i tekrar dene</string>
+    <string name="action_choose_city">Şehir seç</string>
+    <string name="action_turn_on_gps">GPS\'i aç</string>
+
+    <!-- Settings -->
     <string name="settings_theme_mode">Tema modu</string>
     <string name="settings_app_language">Uygulama dili</string>
     <string name="settings_section_prayer">Namaz vakitleri ve uyarılar</string>
@@ -51,6 +209,32 @@
     <string name="settings_reset_defaults">Ayarları sıfırla</string>
     <string name="settings_reset_defaults_sub">Görünüm, namaz, okuma ve bildirim ayarlarını sıfırla</string>
     <string name="settings_version">Sürüm</string>
+    <string name="settings_elder_mode">Kolay Okuma Modu</string>
+    <string name="settings_elder_mode_sub">Daha büyük yazı tipi ve net düğmeler</string>
+
+    <!-- Notifications & Widgets -->
+    <string name="notif_channel_prayer_sound">Namaz hatırlatıcıları (Sesli)</string>
+    <string name="notif_channel_prayer_vibrate">Namaz hatırlatıcıları (Titreşim)</string>
+    <string name="notif_channel_prayer_silent">Namaz hatırlatıcıları (Sessiz)</string>
+    <string name="notif_prayer_title">%1$s vakti</string>
+    <string name="notif_prayer_body">%1$s namazı vakti girdi.</string>
+    <string name="notif_channel_kahf">Kehf Suresi hatırlatıcısı</string>
+    <string name="notif_channel_kahf_desc">Her Cuma Kehf Suresini okuma hatırlatması</string>
+    <string name="notif_kahf_title">Hayırlı Cumalar</string>
+    <string name="notif_kahf_body">Bugün Kehf Suresini okumayı unutmayın.</string>
+    <string name="notif_channel_quran">Kur\'an Ayet Hatırlatıcıları</string>
+    <string name="notif_channel_quran_desc">Günün ayeti ve Kur\'an hatırlatıcıları</string>
+    <string name="notif_quran_title">%1$s Suresi (%2$d:%3$d)</string>
     <string name="daily_ayah_widget_title">GÜNÜN AYETİ • آية اليوم</string>
     <string name="widget_refresh">Sonraki</string>
+    <string name="widget_next_prayer_prefix">Sıradaki: %1$s</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">Geri</string>
+    <string name="cd_search">Ara</string>
+    <string name="cd_close">Kapat</string>
+    <string name="cd_theme_light">Açık temaya geç</string>
+    <string name="cd_theme_dark">Koyu temaya geç</string>
+    <string name="cd_search_quran">Kur\'an\'da ara</string>
+    <string name="cd_search_hadith">Hadis ara</string>
 </resources>

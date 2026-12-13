@@ -9,6 +9,8 @@ import android.content.Intent
 import android.widget.RemoteViews
 import com.rahil.islamic.MainActivity
 import com.rahil.islamic.R
+import com.rahil.islamic.core.theme.LocalizationHelper
+import com.rahil.islamic.core.theme.labelRes
 import com.rahil.islamic.domain.PrayerTimeProvider
 import com.rahil.islamic.domain.model.AsrMadhab
 import com.rahil.islamic.domain.model.DailyPrayerSchedule
@@ -107,6 +109,14 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             }
         }
 
+        fun refreshWidgets(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, PrayerTimesWidgetProvider::class.java))
+            if (ids.isNotEmpty()) {
+                updateWidgets(context, manager, ids)
+            }
+        }
+
         private fun buildRemoteViews(
             context: Context,
             locationLabel: String,
@@ -114,19 +124,30 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             zoneId: ZoneId,
             use24h: Boolean,
         ): RemoteViews {
+            val locContext = LocalizationHelper.localizedContextFromPrefs(context)
+            val activeLang = LocalizationHelper.getCachedLanguage(context)
+            val activeLocale = LocalizationHelper.resolveLocale(activeLang)
             val pattern = if (use24h) "HH:mm" else "h:mm a"
-            val formatter = DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH).withZone(zoneId)
+            val formatter = DateTimeFormatter.ofPattern(pattern, activeLocale).withZone(zoneId)
             val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
 
+            views.setTextViewText(R.id.widget_app_title, locContext.getString(R.string.app_name))
             views.setTextViewText(R.id.widget_location, locationLabel)
+            val nextPrayerName = locContext.getString(schedule.nextPrayer.labelRes())
             views.setTextViewText(
                 R.id.widget_next_prayer_label,
-                "Next: ${schedule.nextPrayer.displayName}",
+                locContext.getString(R.string.widget_next_prayer_prefix, nextPrayerName),
             )
             views.setTextViewText(
                 R.id.widget_next_prayer_time,
                 formatter.format(Instant.ofEpochMilli(schedule.nextPrayerTimeEpochMillis)),
             )
+
+            views.setTextViewText(R.id.widget_fajr_label, locContext.getString(R.string.prayer_fajr))
+            views.setTextViewText(R.id.widget_dhuhr_label, locContext.getString(R.string.prayer_dhuhr))
+            views.setTextViewText(R.id.widget_asr_label, locContext.getString(R.string.prayer_asr))
+            views.setTextViewText(R.id.widget_maghrib_label, locContext.getString(R.string.prayer_maghrib))
+            views.setTextViewText(R.id.widget_isha_label, locContext.getString(R.string.prayer_isha))
 
             val timesByType = schedule.entries.associateBy { it.type }
             fun timeOf(type: PrayerType): String = timesByType[type]?.let {

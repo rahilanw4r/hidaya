@@ -92,14 +92,15 @@ class QuranReminderWorker @AssistedInject constructor(
             notificationSlotSeed: Int = ayah.surahId,
         ) {
             if (!hasNotificationPermission(context)) return
+            val locContext = com.rahil.islamic.core.theme.LocalizationHelper.localizedContextFromPrefs(context)
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Qur'anic Verse Reminders",
+                locContext.getString(com.rahil.islamic.R.string.notif_channel_quran),
                 NotificationManager.IMPORTANCE_DEFAULT,
             ).apply {
-                description = "Daily Ayah and randomized Qur'anic reminders"
+                description = locContext.getString(com.rahil.islamic.R.string.notif_channel_quran_desc)
             }
             manager.createNotificationChannel(channel)
 
@@ -120,7 +121,12 @@ class QuranReminderWorker @AssistedInject constructor(
             val sourceName = ayah.localizedTranslationSource?.takeIf { it.isNotBlank() }
                 ?: "Saheeh International"
 
-            val title = "Surah ${ayah.surahNameEnglish} (${ayah.surahId}:${ayah.ayahNumber})"
+            val title = locContext.getString(
+                com.rahil.islamic.R.string.notif_quran_title,
+                ayah.surahNameEnglish,
+                ayah.surahId,
+                ayah.ayahNumber,
+            )
             val expandedText = buildString {
                 appendLine(ayah.textArabic)
                 appendLine()

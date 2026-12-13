@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
+import android.os.LocaleList
 import android.view.ContextThemeWrapper
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -32,6 +33,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rahil.islamic.core.designsystem.components.HidayaSplashOverlay
 import com.rahil.islamic.core.navigation.IslamicAppShell
 import com.rahil.islamic.core.theme.IslamicTheme
+import com.rahil.islamic.core.theme.LocalizationHelper
 import com.rahil.islamic.data.dailyayah.QuranReminderWorker
 import com.rahil.islamic.data.monetization.MonetizationManager
 import com.rahil.islamic.domain.model.AppLanguage
@@ -102,15 +104,28 @@ class MainActivity : ComponentActivity() {
 
             val activity = this@MainActivity
             val baseConfig = LocalConfiguration.current
+            LaunchedEffect(prefs.appLanguage) {
+                LocalizationHelper.cacheLanguage(activity, prefs.appLanguage)
+            }
             val (localizedContext, localizedConfig) = remember(prefs.appLanguage, baseConfig) {
+                val effectiveLocale = LocalizationHelper.resolveLocale(prefs.appLanguage)
+                Locale.setDefault(effectiveLocale)
                 val tag = prefs.appLanguage.languageTag
                 if (tag == null) {
-                    activity to baseConfig
+                    val sysConfig = Configuration(baseConfig).apply {
+                        setLocale(effectiveLocale)
+                        setLayoutDirection(effectiveLocale)
+                        setLocales(LocaleList(effectiveLocale))
+                    }
+                    val wrapped = ContextThemeWrapper(activity, R.style.Theme_Hidaya).apply {
+                        applyOverrideConfiguration(sysConfig)
+                    }
+                    wrapped to wrapped.resources.configuration
                 } else {
-                    val locale = Locale.forLanguageTag(tag)
                     val config = Configuration(baseConfig).apply {
-                        setLocale(locale)
-                        setLayoutDirection(locale)
+                        setLocale(effectiveLocale)
+                        setLayoutDirection(effectiveLocale)
+                        setLocales(LocaleList(effectiveLocale))
                     }
                     // ContextThemeWrapper keeps Activity as its baseContext so hiltViewModel,
                     // rememberLauncherForActivityResult, OnBackPressedDispatcher, and WindowManager stay intact.
@@ -120,10 +135,8 @@ class MainActivity : ComponentActivity() {
                     wrapped to wrapped.resources.configuration
                 }
             }
-            val layoutDirection = when (prefs.appLanguage) {
-                AppLanguage.ARABIC, AppLanguage.URDU, AppLanguage.PERSIAN -> LayoutDirection.Rtl
-                AppLanguage.ENGLISH, AppLanguage.TURKISH, AppLanguage.INDONESIAN -> LayoutDirection.Ltr
-                AppLanguage.SYSTEM -> LocalLayoutDirection.current
+            val layoutDirection = remember(prefs.appLanguage, baseConfig) {
+                LocalizationHelper.resolveLayoutDirection(prefs.appLanguage)
             }
 
             var showSplash by rememberSaveable { mutableStateOf(true) }

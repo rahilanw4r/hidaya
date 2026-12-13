@@ -86,6 +86,8 @@ import com.rahil.islamic.core.designsystem.components.liquidGlassBorderBrush
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.ArabicTypography
 import com.rahil.islamic.core.theme.IslamicThemeTokens
+import com.rahil.islamic.core.theme.labelRes
+import com.rahil.islamic.core.theme.shortLabelRes
 import com.rahil.islamic.domain.LocationFailureReason
 import com.rahil.islamic.domain.LocationSource
 import com.rahil.islamic.domain.model.AsrMadhab
@@ -212,22 +214,23 @@ fun HomeScreen(
         }
     }
 
+    val activeLocale = Locale.getDefault()
     val schedule = uiState.schedule
-    val timeFormatter = remember(uiState.zoneId, uiState.use24HourClock) {
+    val timeFormatter = remember(uiState.zoneId, uiState.use24HourClock, activeLocale) {
         val pattern = if (uiState.use24HourClock) "HH:mm" else "h:mm a"
-        DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH).withZone(uiState.zoneId)
+        DateTimeFormatter.ofPattern(pattern, activeLocale).withZone(uiState.zoneId)
     }
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
             title = stringResource(R.string.greeting_salam),
             subtitle = schedule?.let { "${it.hijriDateLabel}  •  ${it.gregorianDateLabel}" }
-                ?: "Daily prayer timetable",
+                ?: stringResource(R.string.home_daily_timetable),
             actionIcon = if (colors.isDark) IslamicIcons.Sun else IslamicIcons.Moon,
             actionContentDescription = if (colors.isDark) {
-                "Switch to light theme"
+                stringResource(R.string.cd_theme_light)
             } else {
-                "Switch to dark theme"
+                stringResource(R.string.cd_theme_dark)
             },
             onActionClick = { viewModel.toggleDarkTheme(colors.isDark) },
         )
@@ -287,14 +290,14 @@ fun HomeScreen(
                 QuickActionCard(
                     icon = IslamicIcons.Compass,
                     label = stringResource(R.string.nav_qibla),
-                    subtitle = "Compass",
+                    subtitle = stringResource(R.string.qa_compass_sub),
                     onClick = onNavigateToQibla,
                     modifier = Modifier.weight(1f),
                 )
                 QuickActionCard(
                     icon = IslamicIcons.Beads,
                     label = stringResource(R.string.tasbih_title),
-                    subtitle = "Counter",
+                    subtitle = stringResource(R.string.qa_counter_sub),
                     onClick = onOpenTasbih,
                     modifier = Modifier.weight(1f),
                 )
@@ -312,22 +315,22 @@ fun HomeScreen(
             ) {
                 QuickActionCard(
                     icon = IslamicIcons.Moon,
-                    label = "Sukoon",
-                    subtitle = "Heart peace",
+                    label = stringResource(R.string.qa_sukoon_title),
+                    subtitle = stringResource(R.string.qa_sukoon_sub),
                     onClick = onOpenSukoon,
                     modifier = Modifier.weight(1f),
                 )
                 QuickActionCard(
                     icon = IslamicIcons.MapPin,
-                    label = "Mosques",
-                    subtitle = "Nearest",
+                    label = stringResource(R.string.qa_mosques_title),
+                    subtitle = stringResource(R.string.qa_mosques_sub),
                     onClick = onOpenNearbyMosques,
                     modifier = Modifier.weight(1f),
                 )
                 QuickActionCard(
                     icon = IslamicIcons.Grid,
                     label = stringResource(R.string.tools_title),
-                    subtitle = "Hisnul, Zakat+",
+                    subtitle = stringResource(R.string.qa_tools_sub),
                     onClick = onOpenTools,
                     modifier = Modifier.weight(1f),
                 )
@@ -366,7 +369,7 @@ fun HomeScreen(
                 )
             }
 
-            SectionHeader(title = "Quran")
+            SectionHeader(title = stringResource(R.string.nav_quran))
             HomeContinueReadingCard(
                 progress = uiState.readingProgress,
                 onClick = {
@@ -429,12 +432,8 @@ fun HomeScreen(
             containerColor = colors.surface,
             titleContentColor = colors.textPrimary,
             textContentColor = colors.textMuted,
-            title = { Text("Location for prayer times") },
-            text = {
-                Text(
-                    "Hidaya uses your approximate city coordinates on-device to calculate accurate prayer times. Nothing is sent or stored remotely.",
-                )
-            },
+            title = { Text(stringResource(R.string.location_perm_title)) },
+            text = { Text(stringResource(R.string.location_perm_body)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -446,12 +445,12 @@ fun HomeScreen(
                         contentColor = colors.background,
                     ),
                 ) {
-                    Text("Allow location")
+                    Text(stringResource(R.string.allow_location))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLocationRationale = false }) {
-                    Text("Not now", color = colors.textMuted)
+                    Text(stringResource(R.string.not_now), color = colors.textMuted)
                 }
             },
         )
@@ -463,12 +462,8 @@ fun HomeScreen(
             containerColor = colors.surface,
             titleContentColor = colors.textPrimary,
             textContentColor = colors.textMuted,
-            title = { Text("Prayer time reminders") },
-            text = {
-                Text(
-                    "Allow notifications so Hidaya can alert you quietly when each daily prayer begins.",
-                )
-            },
+            title = { Text(stringResource(R.string.prayer_perm_title)) },
+            text = { Text(stringResource(R.string.prayer_perm_body)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -482,12 +477,12 @@ fun HomeScreen(
                         contentColor = colors.background,
                     ),
                 ) {
-                    Text("Allow notifications")
+                    Text(stringResource(R.string.allow_notifications))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showNotificationRationale = false }) {
-                    Text("Cancel", color = colors.textMuted)
+                    Text(stringResource(R.string.action_cancel), color = colors.textMuted)
                 }
             },
         )
@@ -504,11 +499,11 @@ private fun LocationSummaryBar(
 ) {
     val colors = IslamicThemeTokens.colors
     val badgeText = when {
-        isResolvingLocation -> "Locating..."
-        locationSource == LocationSource.LIVE_GPS -> "GPS"
-        locationSource == LocationSource.CACHED_GPS -> "Saved GPS"
-        locationSource == LocationSource.CUSTOM_COORDINATES -> "Custom"
-        else -> "City"
+        isResolvingLocation -> stringResource(R.string.badge_locating)
+        locationSource == LocationSource.LIVE_GPS -> stringResource(R.string.badge_gps)
+        locationSource == LocationSource.CACHED_GPS -> stringResource(R.string.badge_saved_gps)
+        locationSource == LocationSource.CUSTOM_COORDINATES -> stringResource(R.string.badge_custom)
+        else -> stringResource(R.string.badge_city)
     }
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -553,7 +548,7 @@ private fun LocationSummaryBar(
         }
 
         Text(
-            text = if (madhab == AsrMadhab.HANAFI) "Hanafi Asr" else "Standard Asr",
+            text = stringResource(madhab.shortLabelRes()),
             style = MaterialTheme.typography.labelMedium,
             color = colors.textMuted,
             modifier = Modifier.padding(start = 10.dp),
@@ -574,11 +569,11 @@ private fun HomeLocationStatusNotice(
 ) {
     val colors = IslamicThemeTokens.colors
     val message = when {
-        !hasPermission -> "Location permission is off — allow GPS or pick a city manually."
+        !hasPermission -> stringResource(R.string.location_notice_perm)
         !locationServicesEnabled || errorReason == LocationFailureReason.GPS_DISABLED ->
-            "Device Location Services (GPS) are turned off."
+            stringResource(R.string.location_notice_gps_off)
         errorReason == LocationFailureReason.TIMEOUT || errorReason == LocationFailureReason.SERVICE_UNAVAILABLE ->
-            "GPS signal timed out — showing saved location."
+            stringResource(R.string.location_notice_timeout)
         else -> null
     } ?: return
 
@@ -615,10 +610,10 @@ private fun HomeLocationStatusNotice(
                             onClick = onAllowLocation,
                             border = BorderStroke(1.dp, colors.primaryGreen),
                         ) {
-                            Text("Allow GPS", color = colors.primaryGreen)
+                            Text(stringResource(R.string.action_allow_gps), color = colors.primaryGreen)
                         }
                         TextButton(onClick = onOpenAppSettings) {
-                            Text("App settings", color = colors.textMuted)
+                            Text(stringResource(R.string.action_app_settings), color = colors.textMuted)
                         }
                     }
                     !locationServicesEnabled || errorReason == LocationFailureReason.GPS_DISABLED -> {
@@ -626,7 +621,7 @@ private fun HomeLocationStatusNotice(
                             onClick = onOpenLocationSettings,
                             border = BorderStroke(1.dp, colors.primaryGreen),
                         ) {
-                            Text("Location settings", color = colors.primaryGreen)
+                            Text(stringResource(R.string.action_location_settings), color = colors.primaryGreen)
                         }
                     }
                     else -> {
@@ -634,12 +629,12 @@ private fun HomeLocationStatusNotice(
                             onClick = onRetryGps,
                             border = BorderStroke(1.dp, colors.primaryGreen),
                         ) {
-                            Text("Retry GPS", color = colors.primaryGreen)
+                            Text(stringResource(R.string.action_retry_gps), color = colors.primaryGreen)
                         }
                     }
                 }
                 TextButton(onClick = onChooseCity) {
-                    Text("Choose city", color = colors.goldAccent)
+                    Text(stringResource(R.string.action_choose_city), color = colors.goldAccent)
                 }
             }
         }
@@ -769,12 +764,12 @@ private fun NextPrayerHeroCard(
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
-                            text = nextPrayer.displayName,
+                            text = stringResource(nextPrayer.labelRes()),
                             style = MaterialTheme.typography.displaySmall,
                             color = onCardPrimary,
                         )
                         Text(
-                            text = "Starts at $nextPrayerTimeFormatted",
+                            text = nextPrayerTimeFormatted,
                             style = MaterialTheme.typography.bodyMedium,
                             color = onCardMuted,
                         )
@@ -871,9 +866,10 @@ private fun PrayerTimetableCard(
     use24HourClock: Boolean,
 ) {
     val colors = IslamicThemeTokens.colors
-    val formatter = remember(zoneId, use24HourClock) {
+    val activeLocale = Locale.getDefault()
+    val formatter = remember(zoneId, use24HourClock, activeLocale) {
         val pattern = if (use24HourClock) "HH:mm" else "h:mm a"
-        DateTimeFormatter.ofPattern(pattern, Locale.ENGLISH).withZone(zoneId)
+        DateTimeFormatter.ofPattern(pattern, activeLocale).withZone(zoneId)
     }
 
     Surface(
@@ -949,7 +945,7 @@ private fun PrayerTimeRow(
                     modifier = Modifier.size(18.dp),
                 )
                 Text(
-                    text = entry.type.displayName,
+                    text = stringResource(entry.type.labelRes()),
                     style = MaterialTheme.typography.titleMedium,
                     color = if (entry.type.isFard) colors.textPrimary else colors.textMuted,
                     fontWeight = if (entry.isNext || entry.isCurrent) FontWeight.SemiBold else FontWeight.Medium,
@@ -960,7 +956,7 @@ private fun PrayerTimeRow(
                         color = colors.goldAccent.copy(alpha = 0.16f),
                     ) {
                         Text(
-                            text = "Next",
+                            text = stringResource(R.string.badge_next),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.goldAccent,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -972,7 +968,7 @@ private fun PrayerTimeRow(
                         color = colors.primaryGreen.copy(alpha = 0.16f),
                     ) {
                         Text(
-                            text = "Now",
+                            text = stringResource(R.string.badge_now),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.primaryGreen,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -1035,14 +1031,16 @@ private fun HomeContinueReadingCard(
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = if (progress != null) "Continue reading" else "Read the Quran",
+                        text = stringResource(
+                            if (progress != null) R.string.continue_reading else R.string.read_the_quran,
+                        ),
                         style = MaterialTheme.typography.labelLarge,
                         color = colors.textMuted,
                     )
                     Text(
                         text = progress?.let {
-                            "${it.surahNameEnglish}  •  Ayah ${it.ayahNumber}"
-                        } ?: "Al-Fatihah  •  Begin offline reading",
+                            "${it.surahNameEnglish}  •  ${stringResource(R.string.ayah_number_format, it.ayahNumber)}"
+                        } ?: stringResource(R.string.quran_begin_offline),
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.textPrimary,
                         maxLines = 1,
@@ -1093,7 +1091,7 @@ private fun DailyAyahCard(
                     modifier = Modifier.weight(1f),
                 ) {
                     Text(
-                        text = "Daily Ayah • آية اليوم",
+                        text = stringResource(R.string.daily_ayah_title),
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                         color = colors.goldAccent,
                     )
@@ -1118,7 +1116,7 @@ private fun DailyAyahCard(
                     ) {
                         Icon(
                             imageVector = IslamicIcons.Bell,
-                            contentDescription = "Configure Qur'anic Reminders",
+                            contentDescription = stringResource(R.string.cd_config_reminders),
                             tint = colors.textMuted,
                             modifier = Modifier.size(17.dp),
                         )
@@ -1129,7 +1127,7 @@ private fun DailyAyahCard(
                     ) {
                         Icon(
                             imageVector = IslamicIcons.Refresh,
-                            contentDescription = "Show another Ayah",
+                            contentDescription = stringResource(R.string.cd_another_ayah),
                             tint = colors.textMuted,
                             modifier = Modifier.size(17.dp),
                         )
@@ -1143,7 +1141,7 @@ private fun DailyAyahCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "${ayah.surahNameEnglish}  •  Ayah ${ayah.ayahNumber}",
+                    text = "${ayah.surahNameEnglish}  •  ${stringResource(R.string.ayah_number_format, ayah.ayahNumber)}",
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium),
                     color = colors.textPrimary,
                 )
@@ -1189,7 +1187,7 @@ private fun DailyAyahCard(
                     )
                     ayah.localizedTranslationSource?.takeIf { it.isNotBlank() }?.let { src ->
                         Text(
-                            text = "Translation: $src",
+                            text = stringResource(R.string.daily_ayah_translation_src, src),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.textMuted.copy(alpha = 0.8f),
                         )
@@ -1247,7 +1245,7 @@ private fun DailyAyahCard(
                         .clickable(role = Role.Button, onClick = onOpenInQuran),
                 ) {
                     Text(
-                        text = "Open in Qur'an",
+                        text = stringResource(R.string.action_open_in_quran),
                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = colors.goldAccent,
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),

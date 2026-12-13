@@ -75,6 +75,7 @@ import com.rahil.islamic.core.designsystem.components.LocationPickerSheetContent
 import com.rahil.islamic.core.designsystem.components.RubElHizbBadge
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.IslamicThemeTokens
+import com.rahil.islamic.core.theme.labelRes
 import com.rahil.islamic.domain.LocationFailureReason
 import com.rahil.islamic.domain.LocationResolver
 import com.rahil.islamic.domain.model.AdhanAlertMode
@@ -255,7 +256,7 @@ fun SettingsScreen(
             SettingsRowWithIcon(
                 icon = IslamicIcons.Moon,
                 title = stringResource(R.string.settings_theme_mode),
-                trailingValue = prefs.themeMode.label,
+                trailingValue = stringResource(prefs.themeMode.labelRes()),
                 isSelector = true,
                 onClick = { activeSheet = SettingsSheet.APPEARANCE },
             )
@@ -274,8 +275,8 @@ fun SettingsScreen(
             )
             SettingsToggleRowWithIcon(
                 icon = IslamicIcons.FileText,
-                title = "Easy Reading Mode (Elder-Friendly)",
-                subtitle = "Larger text and clear button labels",
+                title = stringResource(R.string.settings_elder_mode),
+                subtitle = stringResource(R.string.settings_elder_mode_sub),
                 checked = prefs.elderFriendlyMode,
                 onCheckedChange = viewModel::setElderFriendlyMode,
             )
@@ -284,7 +285,7 @@ fun SettingsScreen(
             SettingsRowWithIcon(
                 icon = IslamicIcons.Reciters,
                 title = stringResource(R.string.settings_audio_quality),
-                trailingValue = if (prefs.audioQuality == AudioQuality.HIGH) "High" else "Standard",
+                trailingValue = stringResource(prefs.audioQuality.labelRes()),
                 isSelector = true,
                 onClick = { activeSheet = SettingsSheet.AUDIO_QUALITY },
             )
