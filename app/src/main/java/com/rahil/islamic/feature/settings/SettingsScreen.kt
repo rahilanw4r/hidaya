@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -70,9 +71,12 @@ import com.rahil.islamic.BuildConfig
 import com.rahil.islamic.R
 import com.rahil.islamic.core.designsystem.components.IslamicGeometricMotif
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
+import com.rahil.islamic.core.designsystem.components.LocationPickerSheetContent
 import com.rahil.islamic.core.designsystem.components.RubElHizbBadge
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.IslamicThemeTokens
+import com.rahil.islamic.domain.LocationFailureReason
+import com.rahil.islamic.domain.LocationResolver
 import com.rahil.islamic.domain.model.AdhanAlertMode
 import com.rahil.islamic.domain.model.AppLanguage
 import com.rahil.islamic.domain.model.AsrMadhab
@@ -156,7 +160,18 @@ fun SettingsScreen(
     }
 
     val selectedCity = remember(prefs.manualCityId) {
-        PresetCities.ALL.firstOrNull { it.id == prefs.manualCityId } ?: PresetCities.DEFAULT
+        PresetCities.findById(prefs.manualCityId)
+    }
+    val locationSummaryValue = remember(prefs, selectedCity) {
+        val customLat = prefs.customLatitude
+        val customLon = prefs.customLongitude
+        when {
+            prefs.useDeviceLocation -> "GPS"
+            prefs.useCustomCoordinates && customLat != null && customLon != null ->
+                prefs.customLocationLabel?.takeIf { it.isNotBlank() }
+                    ?: LocationResolver.formatCoordinates(customLat, customLon)
+            else -> selectedCity.name
+        }
     }
 
     val shareHidaya: () -> Unit = {
@@ -254,7 +269,7 @@ fun SettingsScreen(
             SettingsRowWithIcon(
                 icon = IslamicIcons.MapPin,
                 title = stringResource(R.string.settings_section_location),
-                trailingValue = if (prefs.useDeviceLocation) "GPS" else selectedCity.name,
+                trailingValue = locationSummaryValue,
                 onClick = { activeSheet = SettingsSheet.LOCATION_CITY },
             )
             SettingsToggleRowWithIcon(
@@ -552,15 +567,50 @@ fun SettingsScreen(
                     onFontSizeChange = viewModel::setQuranArabicFontSizeSp,
                     onToggleTranslation = viewModel::setShowQuranTranslationByDefault,
                 )
-                SettingsSheet.LOCATION_CITY -> LocationCitySheetContent(
-                    useDeviceLocation = prefs.useDeviceLocation,
-                    selectedCityId = prefs.manualCityId,
-                    onToggleDeviceLocation = viewModel::setUseDeviceLocation,
-                    onSelectCity = { cityId ->
-                        viewModel.setManualCityId(cityId)
-                        activeSheet = null
-                    },
-                )
+                SettingsSheet.LOCATION_CITY -> {
+                    val hasLocPerm = viewModel.hasLocationPermission()
+                    val locServicesOn = viewModel.isLocationServicesEnabled()
+                    LocationPickerSheetContent(
+                        useDeviceLocation = prefs.useDeviceLocation,
+                        hasLocationPermission = hasLocPerm,
+                        isLocationServicesEnabled = locServicesOn,
+                        locationErrorReason = if (prefs.useDeviceLocation && !locServicesOn) {
+                            LocationFailureReason.GPS_DISABLED
+                        } else {
+                            null
+                        },
+                        selectedCityId = prefs.manualCityId,
+                        useCustomCoordinates = prefs.useCustomCoordinates,
+                        customLatitude = prefs.customLatitude,
+                        customLongitude = prefs.customLongitude,
+                        customLocationLabel = prefs.customLocationLabel,
+                        lastGpsLabel = prefs.lastGpsCityName,
+                        onUseDeviceLocation = {
+                            viewModel.setUseDeviceLocation(true)
+                            activeSheet = null
+                        },
+                        onSelectCity = { cityId ->
+                            viewModel.setManualCityId(cityId)
+                            activeSheet = null
+                        },
+                        onSaveCustomCoordinates = { lat, lon, label ->
+                            viewModel.saveCustomCoordinates(lat, lon, label)
+                            activeSheet = null
+                        },
+                        onOpenLocationSettings = {
+                            runCatching {
+                                context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                            }
+                        },
+                        onOpenAppSettings = {
+                            val intent = Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.fromParts("package", context.packageName, null),
+                            )
+                            runCatching { context.startActivity(intent) }
+                        },
+                    )
+                }
                 SettingsSheet.MANUAL_ADJUSTMENTS -> ManualAdjustmentsSheetContent(
                     adjustments = prefs.prayerAdjustments,
                     onUpdate = viewModel::setPrayerAdjustments,
@@ -963,101 +1013,6 @@ private fun QuranDefaultsSheetContent(
                     checkedTrackColor = colors.primaryGreen,
                 ),
             )
-        }
-    }
-}
-
-@Composable
-private fun LocationCitySheetContent(
-    useDeviceLocation: Boolean,
-    selectedCityId: String,
-    onToggleDeviceLocation: (Boolean) -> Unit,
-    onSelectCity: (String) -> Unit,
-) {
-    val colors = IslamicThemeTokens.colors
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        Text(
-            text = stringResource(R.string.settings_section_location),
-            style = MaterialTheme.typography.titleLarge,
-            color = colors.textPrimary,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.settings_use_gps),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = stringResource(R.string.settings_use_gps_sub),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textMuted,
-                )
-            }
-            Switch(
-                checked = useDeviceLocation,
-                onCheckedChange = onToggleDeviceLocation,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = colors.background,
-                    checkedTrackColor = colors.primaryGreen,
-                ),
-            )
-        }
-        HorizontalDivider(color = colors.outline)
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            items(PresetCities.ALL, key = { it.id }) { city ->
-                val selected = !useDeviceLocation && selectedCityId == city.id
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = if (selected) {
-                        colors.deepGreen.copy(alpha = if (colors.isDark) 0.5f else 0.12f)
-                    } else {
-                        colors.surfaceHigh
-                    },
-                    border = BorderStroke(1.dp, if (selected) colors.primaryGreen else colors.outline),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .defaultMinSize(minHeight = 48.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable { onSelectCity(city.id) },
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = city.displayLabel,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = colors.textPrimary,
-                        )
-                        if (selected) {
-                            Icon(
-                                imageVector = IslamicIcons.CheckCircle,
-                                contentDescription = "Selected",
-                                tint = colors.goldAccent,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
-                }
-            }
         }
     }
 }

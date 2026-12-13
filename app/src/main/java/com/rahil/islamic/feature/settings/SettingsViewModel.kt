@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rahil.islamic.data.monetization.MonetizationManager
+import com.rahil.islamic.domain.LocationResolver
 import com.rahil.islamic.domain.model.AdhanAlertMode
 import com.rahil.islamic.domain.model.AppLanguage
 import com.rahil.islamic.domain.model.AsrMadhab
@@ -17,6 +18,7 @@ import com.rahil.islamic.domain.model.PrayerManualAdjustments
 import com.rahil.islamic.domain.model.ThemeMode
 import com.rahil.islamic.domain.repository.AppPreferences
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
+import com.rahil.islamic.domain.repository.LocationRepository
 import com.rahil.islamic.domain.repository.QiblaPreferencesRepository
 import com.rahil.islamic.feature.home.KahfReminderWorker
 import com.rahil.islamic.feature.home.PrayerAlarmScheduler
@@ -36,6 +38,7 @@ class SettingsViewModel @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val preferencesRepository: AppPreferencesRepository,
     private val qiblaPreferencesRepository: QiblaPreferencesRepository,
+    private val locationRepository: LocationRepository,
     private val prayerAlarmScheduler: PrayerAlarmScheduler,
     private val monetizationManager: MonetizationManager,
 ) : ViewModel() {
@@ -120,6 +123,10 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { qiblaPreferencesRepository.setDistanceUnit(unit) }
     }
 
+    fun hasLocationPermission(): Boolean = locationRepository.hasLocationPermission()
+
+    fun isLocationServicesEnabled(): Boolean = locationRepository.isLocationServicesEnabled()
+
     fun setUseDeviceLocation(enabled: Boolean) {
         viewModelScope.launch { preferencesRepository.setUseDeviceLocation(enabled) }
     }
@@ -128,6 +135,13 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.setManualCityId(cityId)
             preferencesRepository.setUseDeviceLocation(false)
+        }
+    }
+
+    fun saveCustomCoordinates(latitude: Double, longitude: Double, label: String?) {
+        if (!LocationResolver.validateCoordinates(latitude, longitude)) return
+        viewModelScope.launch {
+            preferencesRepository.saveCustomLocation(latitude, longitude, label)
         }
     }
 

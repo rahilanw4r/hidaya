@@ -2,9 +2,15 @@ package com.rahil.islamic.feature.qibla
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rahil.islamic.domain.LocationFailureReason
+import com.rahil.islamic.domain.LocationResolver
+import com.rahil.islamic.domain.LocationSource
 import com.rahil.islamic.domain.QiblaCalculator
 import com.rahil.islamic.domain.model.CompassAccuracy
 import com.rahil.islamic.domain.model.DistanceUnit
+import com.rahil.islamic.domain.model.UserLocation
+import com.rahil.islamic.domain.repository.AppPreferences
+import com.rahil.islamic.domain.repository.AppPreferencesRepository
 import com.rahil.islamic.domain.repository.CompassRepository
 import com.rahil.islamic.domain.repository.LocationRepository
 import com.rahil.islamic.domain.repository.QiblaPreferencesRepository
@@ -30,7 +36,11 @@ class QiblaViewModel @Inject constructor(
     private val locationRepository: LocationRepository,
     private val compassRepository: CompassRepository,
     private val preferencesRepository: QiblaPreferencesRepository,
+    private val appPreferencesRepository: AppPreferencesRepository,
 ) : ViewModel() {
+
+    private var latestPrefs: AppPreferences = AppPreferences()
+    private var liveGpsLocation: UserLocation? = null
 
     private val _uiState = MutableStateFlow(
         QiblaUiState(
@@ -39,6 +49,7 @@ class QiblaViewModel @Inject constructor(
             } else {
                 LocationPermissionStatus.NEEDS_EXPLANATION
             },
+            locationServicesEnabled = locationRepository.isLocationServicesEnabled(),
             hasMagnetometer = compassRepository.isCompassSensorAvailable(),
         ),
     )
@@ -49,8 +60,26 @@ class QiblaViewModel @Inject constructor(
     init {
         observePreferences()
         observeCompassSensor()
-        if (locationRepository.hasLocationPermission()) {
+        observeAppPreferences()
+    }
+
+    /** Refreshes permission and GPS service state when returning from Android Settings. */
+    fun onResumeLifecycle() {
+        val hasPerm = locationRepository.hasLocationPermission()
+        val servicesOn = locationRepository.isLocationServicesEnabled()
+        val prev = _uiState.value
+        val becamePermitted = prev.permissionStatus != LocationPermissionStatus.GRANTED && hasPerm
+        val servicesRestored = !prev.locationServicesEnabled && servicesOn
+        _uiState.update { it.copy(locationServicesEnabled = servicesOn) }
+        if (latestPrefs.useDeviceLocation && hasPerm && (becamePermitted || servicesRestored || liveGpsLocation == null)) {
             refreshLocation()
+        }
+    }
+
+    /** Switches Qibla to use the saved manual city / custom coordinates instead of blocking on GPS. */
+    fun useManualCityFallback() {
+        viewModelScope.launch {
+            appPreferencesRepository.setUseDeviceLocation(false)
         }
     }
 
@@ -60,6 +89,7 @@ class QiblaViewModel @Inject constructor(
             _uiState.update {
                 it.copy(
                     permissionStatus = LocationPermissionStatus.GRANTED,
+                    locationFailureReason = null,
                     locationError = null,
                 )
             }
@@ -76,47 +106,137 @@ class QiblaViewModel @Inject constructor(
 
     /** Fetches current device coordinates and recalculates Qibla bearing and distance. */
     fun refreshLocation() {
+        if (!latestPrefs.useDeviceLocation) {
+            applyResolvedLocation(LocationResolver.resolve(latestPrefs))
+            return
+        }
+
         if (!locationRepository.hasLocationPermission()) {
-            _uiState.update { it.copy(permissionStatus = LocationPermissionStatus.NEEDS_EXPLANATION) }
+            _uiState.update {
+                it.copy(
+                    permissionStatus = LocationPermissionStatus.NEEDS_EXPLANATION,
+                    locationFailureReason = LocationFailureReason.PERMISSION_DENIED,
+                )
+            }
+            return
+        }
+
+        val servicesOn = locationRepository.isLocationServicesEnabled()
+        _uiState.update { it.copy(locationServicesEnabled = servicesOn) }
+        if (!servicesOn) {
+            applyGpsUnavailableState(
+                reason = LocationFailureReason.GPS_DISABLED,
+                message = "Device Location Services (GPS) are turned off.",
+            )
             return
         }
 
         viewModelScope.launch {
-            _uiState.update { it.copy(isLoadingLocation = true, locationError = null) }
+            _uiState.update {
+                it.copy(
+                    permissionStatus = LocationPermissionStatus.GRANTED,
+                    isLoadingLocation = true,
+                    locationFailureReason = null,
+                    locationError = null,
+                )
+            }
             locationRepository.getCurrentLocation()
                 .onSuccess { location ->
-                    val info = QiblaCalculator.calculate(
+                    liveGpsLocation = location
+                    appPreferencesRepository.saveLastGpsLocation(
                         latitude = location.latitude,
                         longitude = location.longitude,
+                        altitudeMeters = location.altitudeMeters,
+                        cityName = location.cityName,
                     )
-                    _uiState.update { current ->
-                        val aligned = current.hasMagnetometer && QiblaCalculator.isAligned(
-                            qiblaBearingDegrees = info.bearingDegrees,
-                            deviceAzimuthDegrees = current.deviceAzimuthDegrees,
-                        )
-                        val offset = QiblaCalculator.shortestSignedAngleDelta(
-                            fromDegrees = current.deviceAzimuthDegrees,
-                            toDegrees = info.bearingDegrees,
-                        )
-                        current.copy(
-                            permissionStatus = LocationPermissionStatus.GRANTED,
-                            isLoadingLocation = false,
-                            locationError = null,
-                            userLocation = location,
-                            qiblaInfo = info,
-                            isAligned = aligned,
-                            alignmentOffsetDegrees = offset,
-                        )
-                    }
+                    applyResolvedLocation(
+                        LocationResolver.resolve(latestPrefs, liveGps = location),
+                    )
                 }
                 .onFailure { error ->
+                    applyGpsUnavailableState(
+                        reason = LocationResolver.classifyError(error),
+                        message = error.message ?: "Could not determine your location.",
+                    )
+                }
+        }
+    }
+
+    private fun observeAppPreferences() {
+        viewModelScope.launch {
+            appPreferencesRepository.preferences.collect { prefs ->
+                latestPrefs = prefs
+                if (!prefs.useDeviceLocation) {
+                    applyResolvedLocation(LocationResolver.resolve(prefs))
+                } else if (locationRepository.hasLocationPermission()) {
+                    if (prefs.lastGpsLatitude != null && prefs.lastGpsLongitude != null && liveGpsLocation == null) {
+                        applyResolvedLocation(LocationResolver.resolve(prefs, liveGps = null))
+                    }
+                    if (liveGpsLocation == null) {
+                        refreshLocation()
+                    }
+                } else if (prefs.lastGpsLatitude != null && prefs.lastGpsLongitude != null) {
+                    // Preserve last known GPS coordinates even if permission was temporarily revoked,
+                    // while keeping permission state intact when user hasn't switched to manual.
                     _uiState.update {
-                        it.copy(
-                            isLoadingLocation = false,
-                            locationError = error.message ?: "Could not determine your location.",
-                        )
+                        it.copy(permissionStatus = LocationPermissionStatus.NEEDS_EXPLANATION)
                     }
                 }
+            }
+        }
+    }
+
+    private fun applyGpsUnavailableState(reason: LocationFailureReason, message: String) {
+        val hasCachedGps = LocationResolver.validateCoordinates(
+            latestPrefs.lastGpsLatitude,
+            latestPrefs.lastGpsLongitude,
+        )
+        if (hasCachedGps) {
+            val resolved = LocationResolver.resolve(latestPrefs, liveGps = null)
+            applyResolvedLocation(resolved)
+        }
+        _uiState.update {
+            it.copy(
+                permissionStatus = if (reason == LocationFailureReason.PERMISSION_DENIED) {
+                    LocationPermissionStatus.DENIED
+                } else {
+                    LocationPermissionStatus.GRANTED
+                },
+                isLoadingLocation = false,
+                locationServicesEnabled = locationRepository.isLocationServicesEnabled(),
+                locationFailureReason = reason,
+                locationError = message,
+            )
+        }
+    }
+
+    private fun applyResolvedLocation(resolved: com.rahil.islamic.domain.ResolvedLocation) {
+        val location = resolved.toUserLocation()
+        val info = QiblaCalculator.calculate(
+            latitude = location.latitude,
+            longitude = location.longitude,
+        )
+        _uiState.update { current ->
+            val aligned = current.hasMagnetometer && QiblaCalculator.isAligned(
+                qiblaBearingDegrees = info.bearingDegrees,
+                deviceAzimuthDegrees = current.deviceAzimuthDegrees,
+            )
+            val offset = QiblaCalculator.shortestSignedAngleDelta(
+                fromDegrees = current.deviceAzimuthDegrees,
+                toDegrees = info.bearingDegrees,
+            )
+            current.copy(
+                permissionStatus = LocationPermissionStatus.GRANTED,
+                isLoadingLocation = false,
+                locationServicesEnabled = locationRepository.isLocationServicesEnabled(),
+                locationError = null,
+                locationFailureReason = null,
+                locationSource = resolved.source,
+                userLocation = location,
+                qiblaInfo = info,
+                isAligned = aligned,
+                alignmentOffsetDegrees = offset,
+            )
         }
     }
 

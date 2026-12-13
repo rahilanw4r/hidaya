@@ -43,7 +43,7 @@ import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
 import com.rahil.islamic.core.designsystem.components.SectionHeader
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.IslamicThemeTokens
-import com.rahil.islamic.domain.model.PresetCities
+import com.rahil.islamic.domain.LocationResolver
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
 import com.rahil.islamic.domain.repository.LocationRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -72,22 +72,26 @@ class ToolsHubViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             val prefs = preferencesRepository.preferences.first()
-            if (prefs.useDeviceLocation && locationRepository.hasLocationPermission()) {
-                val loc = locationRepository.getCurrentLocation().getOrNull()
-                if (loc != null) {
-                    _uiState.value = ToolsHubUiState(
+            val liveGps = if (prefs.useDeviceLocation &&
+                locationRepository.hasLocationPermission() &&
+                locationRepository.isLocationServicesEnabled()
+            ) {
+                locationRepository.getCurrentLocation().getOrNull()?.also { loc ->
+                    preferencesRepository.saveLastGpsLocation(
                         latitude = loc.latitude,
                         longitude = loc.longitude,
-                        cityLabel = loc.cityName ?: "Current Location",
+                        altitudeMeters = loc.altitudeMeters,
+                        cityName = loc.cityName,
                     )
-                    return@launch
                 }
+            } else {
+                null
             }
-            val city = PresetCities.ALL.firstOrNull { it.id == prefs.manualCityId } ?: PresetCities.DEFAULT
+            val resolved = LocationResolver.resolve(prefs = prefs, liveGps = liveGps)
             _uiState.value = ToolsHubUiState(
-                latitude = city.latitude,
-                longitude = city.longitude,
-                cityLabel = city.displayLabel,
+                latitude = resolved.latitude,
+                longitude = resolved.longitude,
+                cityLabel = resolved.label,
             )
         }
     }

@@ -46,6 +46,7 @@ import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.data.tools.MosqueFinderRepository
 import com.rahil.islamic.data.tools.MosqueLocatorMath
+import com.rahil.islamic.domain.LocationResolver
 import com.rahil.islamic.domain.model.NearbyMosque
 import com.rahil.islamic.domain.model.PresetCities
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
@@ -86,27 +87,25 @@ class NearbyMosquesViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             val prefs = preferencesRepository.preferences.first()
-            var lat: Double
-            var lon: Double
-            var label: String
-            if (prefs.useDeviceLocation && locationRepository.hasLocationPermission()) {
-                val gps = locationRepository.getCurrentLocation().getOrNull()
-                if (gps != null) {
-                    lat = gps.latitude
-                    lon = gps.longitude
-                    label = gps.cityName ?: "GPS Coordinates"
-                } else {
-                    val city = PresetCities.ALL.firstOrNull { it.id == prefs.manualCityId } ?: PresetCities.DEFAULT
-                    lat = city.latitude
-                    lon = city.longitude
-                    label = city.displayLabel
+            val liveGps = if (prefs.useDeviceLocation &&
+                locationRepository.hasLocationPermission() &&
+                locationRepository.isLocationServicesEnabled()
+            ) {
+                locationRepository.getCurrentLocation().getOrNull()?.also { gps ->
+                    preferencesRepository.saveLastGpsLocation(
+                        latitude = gps.latitude,
+                        longitude = gps.longitude,
+                        altitudeMeters = gps.altitudeMeters,
+                        cityName = gps.cityName,
+                    )
                 }
             } else {
-                val city = PresetCities.ALL.firstOrNull { it.id == prefs.manualCityId } ?: PresetCities.DEFAULT
-                lat = city.latitude
-                lon = city.longitude
-                label = city.displayLabel
+                null
             }
+            val resolved = LocationResolver.resolve(prefs = prefs, liveGps = liveGps)
+            val lat = resolved.latitude
+            val lon = resolved.longitude
+            val label = resolved.label
 
             mosqueFinderRepository.findNearestMosques(lat, lon)
                 .onSuccess { list ->
