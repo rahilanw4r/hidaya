@@ -34,6 +34,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * Application-scoped Media3 controller managing Quran playlist playback, speed, repeat, and sleep timer.
@@ -63,28 +64,31 @@ class QuranAudioController @Inject constructor(
         if (tracks.isEmpty()) return
         scope.launch {
             runCatching {
+                val (mediaItems, startIndex) = withContext(Dispatchers.IO) {
+                    val idx = tracks.indexOfFirst { it.surahId == surahId }.coerceAtLeast(0)
+                    val items = tracks.map { track ->
+                        val uri = if (!track.localFilePath.isNullOrBlank() && File(track.localFilePath).exists()) {
+                            Uri.fromFile(File(track.localFilePath))
+                        } else {
+                            Uri.parse(track.audioUrl)
+                        }
+                        MediaItem.Builder()
+                            .setMediaId(track.trackKey)
+                            .setUri(uri)
+                            .setMediaMetadata(
+                                MediaMetadata.Builder()
+                                    .setTitle(track.surahNameEnglish)
+                                    .setSubtitle(track.surahNameArabic)
+                                    .setArtist(reciter.name)
+                                    .setAlbumTitle("Hidaya")
+                                    .build(),
+                            )
+                            .build()
+                    }
+                    items to idx
+                }
                 val controller = ensureController()
                 activeTracks = tracks
-                val startIndex = tracks.indexOfFirst { it.surahId == surahId }.coerceAtLeast(0)
-                val mediaItems = tracks.map { track ->
-                    val uri = if (!track.localFilePath.isNullOrBlank() && File(track.localFilePath).exists()) {
-                        Uri.fromFile(File(track.localFilePath))
-                    } else {
-                        Uri.parse(track.audioUrl)
-                    }
-                    MediaItem.Builder()
-                        .setMediaId(track.trackKey)
-                        .setUri(uri)
-                        .setMediaMetadata(
-                            MediaMetadata.Builder()
-                                .setTitle(track.surahNameEnglish)
-                                .setSubtitle(track.surahNameArabic)
-                                .setArtist(reciter.name)
-                                .setAlbumTitle("Hidaya")
-                                .build(),
-                        )
-                        .build()
-                }
 
                 val targetTrack = tracks[startIndex]
                 _playbackState.update {

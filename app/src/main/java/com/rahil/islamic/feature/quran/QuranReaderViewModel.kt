@@ -11,6 +11,7 @@ import com.rahil.islamic.data.quran.QuranRiwayah
 import com.rahil.islamic.domain.AudioLyricsSync
 import com.rahil.islamic.domain.model.AudioPlaybackState
 import com.rahil.islamic.domain.model.AyahInfo
+import com.rahil.islamic.domain.model.AyahTimingWindow
 import com.rahil.islamic.domain.model.MushafLine
 import com.rahil.islamic.domain.model.OfflineContentPack
 import com.rahil.islamic.domain.model.ReciterInfo
@@ -21,6 +22,7 @@ import com.rahil.islamic.domain.repository.QuranRepository
 import com.rahil.islamic.domain.repository.RecitersRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -29,8 +31,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -125,9 +130,46 @@ class QuranReaderViewModel @Inject constructor(
         audioController.playbackState.value.reciter?.id ?: ReciterCatalog.ENTRIES.first().info.id,
     )
 
-    private val mushafAyahsFlow = currentMushafPage.flatMapLatest { page ->
-        quranRepository.observeAyahsForPage(page)
-    }
+    @Volatile
+    private var cachedTimingsKey: Pair<Int, Long>? = null
+
+    @Volatile
+    private var cachedTimings: List<AyahTimingWindow> = emptyList()
+
+    private val corpusFlow = combine(
+        quranRepository.observeAllAyahs(),
+        selectedRiwayah,
+        riwayahOverrides,
+    ) { rawAyahs, riwayah, overrides ->
+        val applyOverride = riwayah != QuranRiwayah.HAFS && overrides.isNotEmpty()
+        val ayahs = if (applyOverride) {
+            rawAyahs.map { ayah ->
+                val txt = overrides[ayah.surahId]?.get(ayah.ayahNumber)
+                if (txt != null) ayah.copy(textUthmani = txt, textTajweed = null) else ayah
+            }
+        } else {
+            rawAyahs
+        }
+        IndexedQuranCorpus(
+            ayahs = ayahs,
+            bySurah = ayahs.groupBy { it.surahId },
+        )
+    }.flowOn(Dispatchers.Default)
+
+    private val mushafAyahsFlow = combine(
+        currentMushafPage.flatMapLatest { page -> quranRepository.observeAyahsForPage(page) },
+        selectedRiwayah,
+        riwayahOverrides,
+    ) { rawPageAyahs, riwayah, overrides ->
+        if (riwayah != QuranRiwayah.HAFS && overrides.isNotEmpty()) {
+            rawPageAyahs.map { ayah ->
+                val txt = overrides[ayah.surahId]?.get(ayah.ayahNumber)
+                if (txt != null) ayah.copy(textUthmani = txt, textTajweed = null) else ayah
+            }
+        } else {
+            rawPageAyahs
+        }
+    }.flowOn(Dispatchers.Default)
 
     private val mushafLinesFlow = currentMushafPage.flatMapLatest { page ->
         quranRepository.observeMushafLinesForPage(page)
@@ -198,29 +240,13 @@ class QuranReaderViewModel @Inject constructor(
 
     /** Observable continuous state for [QuranReaderScreen]. */
     val uiState: StateFlow<QuranReaderUiState> = combine(
-        quranRepository.observeAllAyahs(),
+        corpusFlow,
         mushafAyahsFlow,
         mushafLinesFlow,
         readerMetaFlow,
         overlayFlow,
-    ) { rawAyahs, rawPageAyahs, pageLines, meta, overlay ->
-        val applyOverride = overlay.riwayah != QuranRiwayah.HAFS && overlay.overridesBySurah.isNotEmpty()
-        val ayahs = if (applyOverride) {
-            rawAyahs.map { ayah ->
-                val txt = overlay.overridesBySurah[ayah.surahId]?.get(ayah.ayahNumber)
-                if (txt != null) ayah.copy(textUthmani = txt, textTajweed = null) else ayah
-            }
-        } else {
-            rawAyahs
-        }
-        val pageAyahs = if (applyOverride) {
-            rawPageAyahs.map { ayah ->
-                val txt = overlay.overridesBySurah[ayah.surahId]?.get(ayah.ayahNumber)
-                if (txt != null) ayah.copy(textUthmani = txt, textTajweed = null) else ayah
-            }
-        } else {
-            rawPageAyahs
-        }
+    ) { corpus, pageAyahs, pageLines, meta, overlay ->
+        val ayahs = corpus.ayahs
 
         val (targetSurahId, targetAyahNumber) = resolveInitialTarget(ayahs)
         val activeSurah = meta.surahMap[meta.activeSurahId]
@@ -234,8 +260,16 @@ class QuranReaderViewModel @Inject constructor(
         val isRecitingActive = overlay.activePlaybackSurahId != null && overlay.playbackReciterId != null
         val activeRecitedAyah = if (isRecitingActive && overlay.durationMs > 0L) {
             val playingSurahId = overlay.activePlaybackSurahId!!
-            val surahAyahs = ayahs.filter { it.surahId == playingSurahId }
-            val timings = AudioLyricsSync.estimateTimings(surahAyahs, overlay.durationMs)
+            val cacheKey = playingSurahId to overlay.durationMs
+            val timings = if (cachedTimingsKey == cacheKey && cachedTimings.isNotEmpty()) {
+                cachedTimings
+            } else {
+                val surahAyahs = corpus.bySurah[playingSurahId].orEmpty()
+                AudioLyricsSync.estimateTimings(surahAyahs, overlay.durationMs).also {
+                    cachedTimingsKey = cacheKey
+                    cachedTimings = it
+                }
+            }
             AudioLyricsSync.activeAyahNumber(timings, overlay.positionMs)
         } else {
             null
@@ -518,6 +552,11 @@ class QuranReaderViewModel @Inject constructor(
         }
     }
 }
+
+private data class IndexedQuranCorpus(
+    val ayahs: List<AyahInfo>,
+    val bySurah: Map<Int, List<AyahInfo>>,
+)
 
 private data class ReaderMetaSnapshot(
     val surahMap: Map<Int, SurahInfo>,

@@ -549,7 +549,7 @@ private fun HadithBookCoverCard(
     val gold = Color(0xFFE0B861)
     val onCoverPrimary = Color(0xFFF2F5F3)
     val onCoverMuted = Color(0xFFC8D3CC)
-    val formatter = NumberFormat.getIntegerInstance()
+    val formatter = remember { NumberFormat.getIntegerInstance() }
 
     Surface(
         modifier = modifier

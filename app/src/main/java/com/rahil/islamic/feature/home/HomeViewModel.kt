@@ -22,13 +22,17 @@ import com.rahil.islamic.domain.repository.RecitersRepository
 import com.rahil.islamic.feature.widget.PrayerTimesWidgetProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.time.LocalDate
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -59,6 +63,8 @@ class HomeViewModel @Inject constructor(
     private var lastGpsAttemptEpochMs: Long = 0L
     private var latestPrefs: AppPreferences = AppPreferences()
     private var lastWidgetSyncKey: String? = null
+    private var lastComputedDate: LocalDate? = null
+    private var lastComputedZoneId: ZoneId? = null
 
     init {
         observePreferences()
@@ -106,7 +112,7 @@ class HomeViewModel @Inject constructor(
     private fun observeDailyAyah() {
         viewModelScope.launch {
             combine(
-                preferencesRepository.preferences,
+                preferencesRepository.preferences.map { it.appLanguage }.distinctUntilChanged(),
                 dailyAyahRepository.reminderSettings,
                 quranRepository.observeBookmarks(),
                 quranRepository.observeTranslationPacks(),
@@ -352,9 +358,34 @@ class HomeViewModel @Inject constructor(
     private fun startCountdownTicker() {
         viewModelScope.launch {
             while (isActive) {
-                recomputeSchedule()
+                tickCountdownOnly()
                 delay(1_000L)
             }
+        }
+    }
+
+    /**
+     * Lightweight 1-second UI tick: only recalculates astronomical prayer times when crossing a
+     * prayer boundary, midnight, or timezone change; otherwise avoids Binder IPC & Adhan objects.
+     */
+    private fun tickCountdownOnly() {
+        val currentState = _uiState.value
+        val currentSchedule = currentState.schedule
+        if (currentSchedule == null) {
+            recomputeSchedule()
+            return
+        }
+        val now = System.currentTimeMillis()
+        val zone = lastComputedZoneId ?: currentState.zoneId
+        val today = java.time.Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+        if (now >= currentSchedule.nextPrayerTimeEpochMillis || today != lastComputedDate) {
+            recomputeSchedule()
+            return
+        }
+        val remaining = (currentSchedule.nextPrayerTimeEpochMillis - now).coerceAtLeast(0L)
+        val newCountdown = PrayerTimeProvider.formatCountdown(remaining)
+        if (currentState.countdownText != newCountdown) {
+            _uiState.update { it.copy(countdownText = newCountdown) }
         }
     }
 
@@ -373,6 +404,8 @@ class HomeViewModel @Inject constructor(
         val zoneId = resolved.zoneId
         val label = resolved.label
         val now = System.currentTimeMillis()
+        lastComputedDate = java.time.Instant.ofEpochMilli(now).atZone(zoneId).toLocalDate()
+        lastComputedZoneId = zoneId
 
         val schedule = PrayerTimeProvider.computeSchedule(
             latitude = lat,
