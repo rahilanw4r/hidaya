@@ -42,6 +42,7 @@ data class HadithChapterEntity(
     indices = [
         Index(value = ["collection_id", "chapter_number"]),
         Index(value = ["collection_id", "hadith_number"]),
+        Index(value = ["collection_id", "hadith_sort"]),
     ],
 )
 data class HadithEntity(

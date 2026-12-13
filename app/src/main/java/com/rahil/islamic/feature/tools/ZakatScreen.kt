@@ -455,10 +455,11 @@ private fun formatCurrencyAmount(amount: Double, symbol: String): String {
     return "$symbol ${formatAmount(amount)}"
 }
 
-private fun formatAmount(amount: Double): String {
-    val formatter = NumberFormat.getNumberInstance(Locale.US).apply {
-        minimumFractionDigits = 2
-        maximumFractionDigits = 2
-    }
-    return formatter.format(amount)
+private val ZAKAT_AMOUNT_FORMATTER: NumberFormat = NumberFormat.getNumberInstance(Locale.US).apply {
+    minimumFractionDigits = 2
+    maximumFractionDigits = 2
+}
+
+private fun formatAmount(amount: Double): String = synchronized(ZAKAT_AMOUNT_FORMATTER) {
+    ZAKAT_AMOUNT_FORMATTER.format(amount)
 }
