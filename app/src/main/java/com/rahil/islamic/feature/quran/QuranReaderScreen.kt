@@ -1283,46 +1283,56 @@ private fun AyahCard(
                 )
             }
 
-            FlowRow(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 AyahActionPill(
                     icon = if (isSurahPlaying) IslamicIcons.Pause else IslamicIcons.Play,
                     label = if (isSurahPlaying) "Pause" else "Recite",
                     highlighted = isSurahPlaying,
-                    minHeight = if (elderFriendlyMode) 48.dp else 42.dp,
+                    minHeight = if (elderFriendlyMode) 46.dp else 40.dp,
                     onClick = onPlayRecitation,
                 )
-                AyahActionPill(
-                    icon = IslamicIcons.Bookmark,
-                    label = if (ayah.isBookmarked) "Bookmarked" else "Bookmark",
-                    highlighted = ayah.isBookmarked,
-                    minHeight = if (elderFriendlyMode) 48.dp else 42.dp,
-                    onClick = onToggleBookmark,
-                )
-                AyahActionPill(
-                    icon = IslamicIcons.CheckCircle,
-                    label = "Save",
-                    highlighted = false,
-                    minHeight = if (elderFriendlyMode) 48.dp else 42.dp,
-                    onClick = onMarkRead,
-                )
-                AyahActionPill(
-                    icon = IslamicIcons.Copy,
-                    label = "Copy",
-                    highlighted = false,
-                    minHeight = if (elderFriendlyMode) 48.dp else 42.dp,
-                    onClick = onCopy,
-                )
-                AyahActionPill(
-                    icon = IslamicIcons.Share,
-                    label = "Share",
-                    highlighted = false,
-                    minHeight = if (elderFriendlyMode) 48.dp else 42.dp,
-                    onClick = onShare,
-                )
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    IconButton(onClick = onToggleBookmark, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            imageVector = IslamicIcons.Bookmark,
+                            contentDescription = if (ayah.isBookmarked) "Remove bookmark" else "Bookmark Ayah",
+                            tint = if (ayah.isBookmarked) colors.goldAccent else colors.textMuted,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    IconButton(onClick = onMarkRead, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            imageVector = IslamicIcons.CheckCircle,
+                            contentDescription = "Mark last read",
+                            tint = colors.primaryGreen,
+                            modifier = Modifier.size(19.dp),
+                        )
+                    }
+                    IconButton(onClick = onCopy, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            imageVector = IslamicIcons.Copy,
+                            contentDescription = "Copy Ayah",
+                            tint = colors.textMuted,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    IconButton(onClick = onShare, modifier = Modifier.size(40.dp)) {
+                        Icon(
+                            imageVector = IslamicIcons.Share,
+                            contentDescription = "Share Ayah",
+                            tint = colors.textMuted,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
             }
         }
     }
@@ -1339,10 +1349,10 @@ private fun AyahActionPill(
     val colors = IslamicThemeTokens.colors
     Surface(
         shape = RoundedCornerShape(50),
-        color = if (highlighted) colors.deepGreen else colors.surfaceHigh,
+        color = if (highlighted) colors.selectedTint else colors.surfaceHigh,
         border = BorderStroke(
             1.dp,
-            if (highlighted) colors.goldAccent.copy(alpha = 0.65f) else colors.outline,
+            if (highlighted) colors.primaryGreen else colors.outline,
         ),
         modifier = Modifier
             .defaultMinSize(minHeight = minHeight)
@@ -1357,7 +1367,7 @@ private fun AyahActionPill(
             Icon(
                 imageVector = icon,
                 contentDescription = label,
-                tint = if (highlighted) colors.goldAccent else colors.primaryGreen,
+                tint = if (highlighted) colors.selectedAccentText else colors.primaryGreen,
                 modifier = Modifier.size(16.dp),
             )
             Text(

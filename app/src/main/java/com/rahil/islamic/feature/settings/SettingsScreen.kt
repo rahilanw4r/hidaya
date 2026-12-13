@@ -303,20 +303,6 @@ fun SettingsScreen(
                     trailingValue = "${prefs.quranArabicFontSizeSp} sp",
                     onClick = { activeSheet = SettingsSheet.QURAN_DEFAULTS },
                 )
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
-                SettingsRowWithIcon(
-                    icon = IslamicIcons.Bell,
-                    title = stringResource(R.string.quran_reminders_title),
-                    subtitle = "Daily Ayah & quiet-hours schedule",
-                    onClick = onOpenQuranReminders,
-                )
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
-                SettingsRowWithIcon(
-                    icon = IslamicIcons.Download,
-                    title = stringResource(R.string.translations_title),
-                    subtitle = "Manage offline Qur'an scripts & packs",
-                    onClick = onOpenDownloads,
-                )
             }
 
             // 3. PRAYER
@@ -571,7 +557,7 @@ fun SettingsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 18.dp),
+                    .padding(bottom = 96.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
@@ -989,6 +975,8 @@ private fun SettingsRowWithIcon(
     onClick: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
+    val hasValue = !trailingValue.isNullOrBlank()
+    val isLongValue = hasValue && trailingValue!!.length > 14
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -1012,20 +1000,28 @@ private fun SettingsRowWithIcon(
                 modifier = Modifier.size(18.dp),
             )
         }
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.textPrimary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (!subtitle.isNullOrBlank()) {
+            if (isLongValue) {
+                Text(
+                    text = trailingValue!!,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.goldAccent,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            } else if (!subtitle.isNullOrBlank()) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -1034,14 +1030,13 @@ private fun SettingsRowWithIcon(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (!trailingValue.isNullOrBlank()) {
+            if (hasValue && !isLongValue) {
                 Text(
-                    text = trailingValue,
+                    text = trailingValue!!,
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.textMuted,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = 132.dp),
+                    softWrap = false,
                 )
             }
             Icon(
@@ -1084,12 +1079,12 @@ private fun SettingsToggleRowWithIcon(
                 modifier = Modifier.size(18.dp),
             )
         }
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
                 color = colors.textPrimary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             if (!subtitle.isNullOrBlank()) {
@@ -1097,7 +1092,7 @@ private fun SettingsToggleRowWithIcon(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = colors.textMuted,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
