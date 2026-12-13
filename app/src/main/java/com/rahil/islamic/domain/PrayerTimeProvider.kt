@@ -45,7 +45,7 @@ object PrayerTimeProvider {
         "Dhu al-Hijjah",
     )
 
-    private val GREGORIAN_FORMATTER = DateTimeFormatter.ofPattern("EEEE, d MMM yyyy", Locale.ENGLISH)
+    private val GREGORIAN_FORMATTER = DateTimeFormatter.ofPattern("EEE, d MMM yyyy", Locale.ENGLISH)
 
     /**
      * Computes prayer times for a specific [date] at ([latitude], [longitude]),

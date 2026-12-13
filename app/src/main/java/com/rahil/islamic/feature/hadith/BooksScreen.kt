@@ -370,9 +370,9 @@ fun BooksScreen(
                                     modifier = Modifier.size(18.dp),
                                 )
                                 Text(
-                                    text = "Data Sources, Licensing & Future Editions",
+                                    text = "Sources & licensing",
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = colors.textPrimary,
+                                    color = colors.textMuted,
                                 )
                             }
                             Icon(
@@ -387,7 +387,7 @@ fun BooksScreen(
             }
 
             item(key = "bottom_pad") {
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(88.dp))
             }
         }
     }
@@ -631,9 +631,10 @@ private fun HadithBookCoverCard(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "${formatter.format(collection.totalHadiths)} · ${collection.sizeLabel}",
+                                text = "${formatter.format(collection.totalHadiths)} hadiths",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = onCoverMuted,
+                                maxLines = 1,
                             )
 
                             when {
