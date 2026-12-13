@@ -34,10 +34,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rahil.islamic.R
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
 import com.rahil.islamic.core.designsystem.components.SectionHeader
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
@@ -67,10 +69,10 @@ fun OfflineDownloadsScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
-            title = "Offline downloads",
-            subtitle = "Translations, Tajweed script, and Mushaf layout",
+            title = stringResource(R.string.settings_my_downloads),
+            subtitle = "${stringResource(R.string.translations_title)} • ${stringResource(R.string.mushaf_tajweed_title)}",
             navigationIcon = IslamicIcons.ArrowLeft,
-            navigationContentDescription = "Navigate back",
+            navigationContentDescription = stringResource(R.string.cd_back),
             onNavigationClick = onBack,
         )
 
@@ -83,8 +85,8 @@ fun OfflineDownloadsScreen(
         ) {
             item(key = "study_packs_header") {
                 SectionHeader(
-                    title = "Mushaf & Tajweed",
-                    trailing = "Offline Packs",
+                    title = stringResource(R.string.mushaf_tajweed_title),
+                    trailing = stringResource(R.string.offline_packs_label),
                 )
             }
 
@@ -108,8 +110,12 @@ fun OfflineDownloadsScreen(
             item(key = "translations_header") {
                 Spacer(modifier = Modifier.height(6.dp))
                 SectionHeader(
-                    title = "Translations",
-                    trailing = "${uiState.translationPacks.count { it.isDownloaded }}/${uiState.translationPacks.size} offline",
+                    title = stringResource(R.string.translations_title),
+                    trailing = stringResource(
+                        R.string.offline_count_format,
+                        uiState.translationPacks.count { it.isDownloaded },
+                        uiState.translationPacks.size,
+                    ),
                 )
             }
 
@@ -134,7 +140,7 @@ fun OfflineDownloadsScreen(
 
             item(key = "downloads_footer") {
                 Text(
-                    text = "Downloads run in the background via WorkManager and stay available offline inside Room.",
+                    text = stringResource(R.string.downloads_workmanager_note),
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.textMuted,
                     modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
@@ -220,13 +226,13 @@ private fun StudyPackCard(
                     }
                 } else if (progress?.isRunning == true) {
                     PackActionChip(
-                        label = "Cancel",
+                        label = stringResource(R.string.action_cancel),
                         isPrimary = false,
                         onClick = onCancel,
                     )
                 } else {
                     PackActionChip(
-                        label = "Download",
+                        label = stringResource(R.string.action_download),
                         isPrimary = true,
                         onClick = onDownload,
                     )
@@ -311,7 +317,7 @@ private fun TranslationPackCard(
                 when {
                     progress?.isRunning == true -> {
                         PackActionChip(
-                            label = "Cancel",
+                            label = stringResource(R.string.action_cancel),
                             isPrimary = false,
                             onClick = onCancel,
                         )
@@ -334,7 +340,7 @@ private fun TranslationPackCard(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Text(
-                                    text = "Active",
+                                    text = stringResource(R.string.action_selected),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = colors.textPrimary,
                                     fontWeight = FontWeight.SemiBold,
@@ -368,7 +374,7 @@ private fun TranslationPackCard(
 
                     else -> {
                         PackActionChip(
-                            label = "Download",
+                            label = stringResource(R.string.action_download),
                             isPrimary = true,
                             onClick = onDownload,
                         )

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.rahil.islamic.core.theme.LocalizationHelper
 import com.rahil.islamic.domain.model.AdhanAlertMode
 import com.rahil.islamic.domain.model.AppLanguage
 import com.rahil.islamic.domain.model.AsrMadhab
@@ -96,6 +97,7 @@ class DataStoreAppPreferencesRepository @Inject constructor(
     }
 
     override suspend fun setAppLanguage(language: AppLanguage) {
+        LocalizationHelper.cacheLanguage(context, language)
         context.appPreferencesStore.edit { it[KEY_APP_LANGUAGE] = language.name }
     }
 
@@ -210,6 +212,7 @@ class DataStoreAppPreferencesRepository @Inject constructor(
     }
 
     override suspend fun resetAllToDefaults() {
+        LocalizationHelper.cacheLanguage(context, AppLanguage.SYSTEM)
         context.appPreferencesStore.edit { it.clear() }
     }
 

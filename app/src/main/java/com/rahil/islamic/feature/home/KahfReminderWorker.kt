@@ -45,14 +45,15 @@ class KahfReminderWorker @AssistedInject constructor(
             if (!granted) return Result.success()
         }
 
+        val locContext = com.rahil.islamic.core.theme.LocalizationHelper.localizedContextFromPrefs(applicationContext)
         val manager =
             applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "Surah Al-Kahf reminder",
+            locContext.getString(R.string.notif_channel_kahf),
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Weekly Friday reminder to recite Surah Al-Kahf"
+            description = locContext.getString(R.string.notif_channel_kahf_desc)
         }
         manager.createNotificationChannel(channel)
 
@@ -68,8 +69,8 @@ class KahfReminderWorker @AssistedInject constructor(
 
         val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("Jumu'ah Mubarak")
-            .setContentText("Reminder to read Surah Al-Kahf today.")
+            .setContentTitle(locContext.getString(R.string.notif_kahf_title))
+            .setContentText(locContext.getString(R.string.notif_kahf_body))
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
             .build()

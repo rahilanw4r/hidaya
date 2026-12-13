@@ -1,25 +1,183 @@
 <resources>
     <string name="app_name">Hidaya</string>
     <string name="hidaya_tagline">Calm guidance for daily worship</string>
+
+    <!-- Bottom Navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_quran">Quran</string>
     <string name="nav_reciters">Reciters</string>
     <string name="nav_books">Books</string>
     <string name="nav_qibla">Qibla</string>
     <string name="nav_settings">Settings</string>
+
+    <!-- Prayers & Enums -->
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="asr_hanafi_short">Hanafi Asr</string>
+    <string name="asr_standard_short">Standard Asr</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_system">System</string>
+    <string name="audio_standard">Standard (64 kbps)</string>
+    <string name="audio_high">High (128 kbps)</string>
+    <string name="alert_sound">Sound</string>
+    <string name="alert_vibrate">Vibrate</string>
+    <string name="alert_silent">Silent</string>
+
+    <!-- Home -->
     <string name="greeting_salam">Assalamu Alaikum</string>
+    <string name="home_daily_timetable">Daily prayer timetable</string>
     <string name="next_prayer_label">Next prayer</string>
     <string name="todays_prayers">Today\'s prayers</string>
     <string name="quick_actions">Quick actions</string>
+    <string name="badge_next">Next</string>
+    <string name="badge_now">Now</string>
+    <string name="badge_gps">GPS</string>
+    <string name="badge_saved_gps">Saved GPS</string>
+    <string name="badge_custom">Custom</string>
+    <string name="badge_city">City</string>
+    <string name="badge_locating">Locating…</string>
+    <string name="qa_compass_sub">Compass</string>
+    <string name="qa_counter_sub">Counter</string>
+    <string name="qa_sukoon_title">Sukoon</string>
+    <string name="qa_sukoon_sub">Calming Duas</string>
+    <string name="qa_mosques_title">Mosques</string>
+    <string name="qa_mosques_sub">Nearest</string>
+    <string name="qa_tools_short">Tools</string>
+    <string name="qa_tools_sub">Calendar &amp; Zakat</string>
+    <string name="continue_reading">Continue reading</string>
+    <string name="read_the_quran">Read the Quran</string>
+    <string name="quran_begin_offline">Al-Fatihah  •  Begin offline reading</string>
+    <string name="ayah_number_format">Ayah %1$d</string>
+
+    <!-- Daily Ayah -->
+    <string name="daily_ayah_title">Daily Ayah • آية اليوم</string>
+    <string name="daily_ayah_translation_src">Translation: %1$s</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_bookmark">Bookmark</string>
+    <string name="action_bookmarked">Saved</string>
+    <string name="action_share">Share</string>
+    <string name="action_open_in_quran">Open in Qur\'an</string>
+    <string name="cd_config_reminders">Configure Qur\'anic Reminders</string>
+    <string name="cd_another_ayah">Show another Ayah</string>
+
+    <!-- Tools -->
     <string name="tasbih_title">Tasbih</string>
     <string name="tasbih_subtitle">Calm dhikr counter</string>
     <string name="adhkar_title">Adhkar</string>
     <string name="adhkar_full_title">Adhkar &amp; Duas</string>
     <string name="tools_title">Islamic Tools</string>
+
+    <!-- Qur'an -->
     <string name="quran_subtitle">114 Surahs  •  30 Juz  •  Offline Uthmani</string>
+    <string name="quran_preparing">Preparing offline Quran library</string>
+    <string name="quran_search_hint">Search Quran verses or surahs…</string>
+    <string name="quran_tab_surahs">Surahs</string>
+    <string name="quran_tab_juz">Juz</string>
+    <string name="quran_tab_favourites">Favourites</string>
+    <string name="quran_tab_bookmarks">Bookmarks</string>
+    <string name="empty_fav_surahs_title">No favourite surahs yet</string>
+    <string name="empty_fav_surahs_msg">Tap the star on any Surah to keep it close for quick reading.</string>
+    <string name="empty_bookmarks_title">No saved bookmarks</string>
+    <string name="empty_bookmarks_msg">Bookmark any Ayah inside the reader to return directly to it later.</string>
+    <string name="mushaf_tajweed_title">Mushaf &amp; Tajweed</string>
+    <string name="offline_packs_label">Offline Packs</string>
+    <string name="translations_title">Translations</string>
+    <string name="offline_count_format">%1$d/%2$d offline</string>
+    <string name="downloads_workmanager_note">Downloads run in the background via WorkManager and stay available offline inside Room.</string>
+    <string name="action_download">Download</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_selected">Selected</string>
+
+    <!-- Qur'anic Reminders -->
+    <string name="quran_reminders_title">Qur\'anic Reminders</string>
+    <string name="quran_reminders_sub">Meaningful verses delivered calmly during your day</string>
+    <string name="enable_reminders">Enable reminders</string>
+    <string name="reminders_per_day">Reminders per day</string>
+    <string name="preferred_start_time">Preferred start</string>
+    <string name="preferred_end_time">Preferred end</string>
+    <string name="quiet_hours_label">Quiet hours</string>
+    <string name="selected_days_label">Selected days</string>
+    <string name="translation_language_label">Translation</string>
+    <string name="send_test_notification">Send test notification</string>
+    <string name="notification_preview_label">Notification preview</string>
+
+    <!-- Reciters -->
     <string name="reciters_subtitle">Tilawah and offline surah audio</string>
-    <string name="books_subtitle">Kutub al-Sittah and 40 Hadith Nawawi</string>
+    <string name="reciters_search_hint">Search reciters or country…</string>
+    <string name="reciter_of_the_day">Reciter of the day</string>
+    <string name="my_favourites">My favourites</string>
+    <string name="popular_reciters">Popular reciters</string>
+    <string name="results_label">Results</string>
+    <string name="reciter_count_format">%1$d reciters</string>
+    <string name="no_matching_reciters">No matching reciters found.</string>
+
+    <!-- Books & Hadith -->
+    <string name="books_subtitle">17 verified Hadith collections + Hisn al-Muslim</string>
+    <string name="hadith_search_hint">Search Arabic, translation, narrator, or #number…</string>
+    <string name="books_tab_collections">Collections</string>
+    <string name="books_tab_bookmarks">Bookmarks</string>
+    <string name="hadith_continue_reading">Continue Reading</string>
+    <string name="hadith_search_title">Hadith Search</string>
+    <string name="hadith_empty_bookmarks">No bookmarked hadith yet</string>
+    <string name="hadith_empty_search">No matching hadith found</string>
+    <string name="action_copy">Copy</string>
+
+    <!-- Qibla -->
     <string name="qibla_subtitle">Direction and distance to the Kaaba</string>
+    <string name="qibla_bearing_label">Qibla bearing</string>
+    <string name="qibla_distance_label">Distance</string>
+    <string name="qibla_to_kaaba">To the Kaaba</string>
+    <string name="qibla_static_title">Static bearing mode</string>
+    <string name="qibla_static_msg">This device has no magnetometer. Top of the dial is fixed to true North.</string>
+    <string name="qibla_low_accuracy_title">Low compass accuracy</string>
+    <string name="qibla_low_accuracy_msg">Calibrate by moving your phone in a figure 8 away from metal or magnets.</string>
+    <string name="qibla_finding_coords">Finding your city coordinates</string>
+    <string name="qibla_gps_off_title">GPS is turned off</string>
+    <string name="qibla_location_unavailable">Location unavailable</string>
+    <string name="qibla_try_again">Try again</string>
+    <string name="qibla_use_saved_city">Use saved city</string>
+    <string name="qibla_permission_title">Location for Qibla</string>
+    <string name="qibla_permission_denied_msg">Location access was denied. Hidaya only uses your approximate city coordinates on-device to calculate the Qibla bearing, magnetic declination, and distance to the Kaaba.</string>
+    <string name="qibla_permission_ask_msg">Hidaya needs approximate location access to compute your direction and distance to the Kaaba on-device. Your coordinates are never tracked or shared.</string>
+    <string name="cd_refresh_location">Refresh location</string>
+
+    <!-- Location, Dialogs & Onboarding -->
+    <string name="location_picker_title">Prayer &amp; Qibla location</string>
+    <string name="location_use_gps">Use device GPS</string>
+    <string name="location_pick_city_format">Or pick a city (%1$d)</string>
+    <string name="location_custom_lat_lon">Custom lat / lon</string>
+    <string name="location_hide_custom">Hide custom GPS</string>
+    <string name="location_manual_coords">Manual coordinates</string>
+    <string name="location_latitude">Latitude</string>
+    <string name="location_longitude">Longitude</string>
+    <string name="location_area_optional">Area / City name (optional)</string>
+    <string name="location_save_coords">Save manual coordinates</string>
+    <string name="location_search_city_hint">Search city or country (e.g. Dhaka, London, Cairo)</string>
+    <string name="location_perm_title">Location for prayer times</string>
+    <string name="location_perm_body">Hidaya uses your approximate city coordinates on-device to calculate accurate prayer times. Nothing is sent or stored remotely.</string>
+    <string name="allow_location">Allow location</string>
+    <string name="not_now">Not now</string>
+    <string name="prayer_perm_title">Prayer time reminders</string>
+    <string name="prayer_perm_body">Allow notifications so Hidaya can alert you quietly when each daily prayer begins.</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="location_notice_perm">Location permission is off — allow GPS or pick a city manually.</string>
+    <string name="location_notice_gps_off">Device Location Services (GPS) are turned off.</string>
+    <string name="location_notice_timeout">GPS signal timed out — showing saved location.</string>
+    <string name="action_allow_gps">Allow GPS</string>
+    <string name="action_location_settings">Location settings</string>
+    <string name="action_app_settings">App settings</string>
+    <string name="action_retry_gps">Retry GPS</string>
+    <string name="action_choose_city">Choose city</string>
+    <string name="action_turn_on_gps">Turn on GPS</string>
+
+    <!-- Settings -->
     <string name="settings_theme_mode">Theme mode</string>
     <string name="settings_app_language">App language</string>
     <string name="settings_section_prayer">Prayer times &amp; alerts</string>
@@ -51,6 +209,32 @@
     <string name="settings_reset_defaults">Reset settings to defaults</string>
     <string name="settings_reset_defaults_sub">Restore appearance, prayer, reading, and reminder defaults</string>
     <string name="settings_version">Version</string>
+    <string name="settings_elder_mode">Easy Reading Mode (Elder-Friendly)</string>
+    <string name="settings_elder_mode_sub">Larger text and clear button labels</string>
+
+    <!-- Notifications & Widgets -->
+    <string name="notif_channel_prayer_sound">Prayer reminders (Sound)</string>
+    <string name="notif_channel_prayer_vibrate">Prayer reminders (Vibrate)</string>
+    <string name="notif_channel_prayer_silent">Prayer reminders (Silent)</string>
+    <string name="notif_prayer_title">%1$s time</string>
+    <string name="notif_prayer_body">It is time for %1$s prayer.</string>
+    <string name="notif_channel_kahf">Surah Al-Kahf reminder</string>
+    <string name="notif_channel_kahf_desc">Weekly Friday reminder to recite Surah Al-Kahf</string>
+    <string name="notif_kahf_title">Jumu\'ah Mubarak</string>
+    <string name="notif_kahf_body">Reminder to read Surah Al-Kahf today.</string>
+    <string name="notif_channel_quran">Qur\'anic Verse Reminders</string>
+    <string name="notif_channel_quran_desc">Daily Ayah and randomized Qur\'anic reminders</string>
+    <string name="notif_quran_title">Surah %1$s (%2$d:%3$d)</string>
     <string name="daily_ayah_widget_title">DAILY AYAH • آية اليوم</string>
     <string name="widget_refresh">Next</string>
+    <string name="widget_next_prayer_prefix">Next: %1$s</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">Back</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_theme_light">Switch to light theme</string>
+    <string name="cd_theme_dark">Switch to dark theme</string>
+    <string name="cd_search_quran">Search Quran</string>
+    <string name="cd_search_hadith">Search Hadith</string>
 </resources>

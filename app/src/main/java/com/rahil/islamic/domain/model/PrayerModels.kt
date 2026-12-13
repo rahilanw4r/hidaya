@@ -58,14 +58,19 @@ enum class ThemeMode(val label: String) {
 /**
  * Supported UI localisation options.
  */
-enum class AppLanguage(val label: String, val languageTag: String?) {
-    SYSTEM("System", null),
-    ENGLISH("English", "en"),
-    ARABIC("العربية", "ar"),
-    URDU("اردو", "ur"),
-    TURKISH("Türkçe", "tr"),
-    INDONESIAN("Bahasa Indonesia", "id"),
-    PERSIAN("فارسی", "fa"),
+enum class AppLanguage(
+    val label: String,
+    val languageTag: String?,
+    val isRtl: Boolean = false,
+) {
+    SYSTEM("System", null, false),
+    ENGLISH("English", "en", false),
+    ARABIC("العربية", "ar", true),
+    BANGLA("বাংলা", "bn", false),
+    URDU("اردو", "ur", true),
+    TURKISH("Türkçe", "tr", false),
+    INDONESIAN("Bahasa Indonesia", "id", false),
+    PERSIAN("فارسی", "fa", true),
 }
 
 /**

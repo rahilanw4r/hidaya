@@ -1,25 +1,183 @@
 <resources>
     <string name="app_name">هدایه</string>
     <string name="hidaya_tagline">همراه آرامش‌بخش عبادت روزانه</string>
+
+    <!-- Bottom Navigation -->
     <string name="nav_home">خانه</string>
     <string name="nav_quran">قرآن</string>
     <string name="nav_reciters">قاریان</string>
     <string name="nav_books">کتاب‌ها</string>
     <string name="nav_qibla">قبله</string>
     <string name="nav_settings">تنظیمات</string>
+
+    <!-- Prayers & Enums -->
+    <string name="prayer_fajr">فجر</string>
+    <string name="prayer_sunrise">طلوع</string>
+    <string name="prayer_dhuhr">ظهر</string>
+    <string name="prayer_asr">عصر</string>
+    <string name="prayer_maghrib">مغرب</string>
+    <string name="prayer_isha">عشاء</string>
+    <string name="asr_hanafi_short">عصر حنفی</string>
+    <string name="asr_standard_short">عصر شافعی</string>
+    <string name="theme_dark">تیره</string>
+    <string name="theme_light">روشن</string>
+    <string name="theme_system">سیستم</string>
+    <string name="audio_standard">استاندارد (64 kbps)</string>
+    <string name="audio_high">کیفیت بالا (128 kbps)</string>
+    <string name="alert_sound">صدا</string>
+    <string name="alert_vibrate">لرزش</string>
+    <string name="alert_silent">بی‌صدا</string>
+
+    <!-- Home -->
     <string name="greeting_salam">السلام علیکم</string>
+    <string name="home_daily_timetable">اوقات نماز روزانه</string>
     <string name="next_prayer_label">نماز بعدی</string>
     <string name="todays_prayers">اوقات نماز امروز</string>
     <string name="quick_actions">دسترسی سریع</string>
+    <string name="badge_next">بعدی</string>
+    <string name="badge_now">اکنون</string>
+    <string name="badge_gps">GPS</string>
+    <string name="badge_saved_gps">GPS ذخیره</string>
+    <string name="badge_custom">دلخواه</string>
+    <string name="badge_city">شهر</string>
+    <string name="badge_locating">در حال یافتن…</string>
+    <string name="qa_compass_sub">قطب‌نما</string>
+    <string name="qa_counter_sub">ذکرشمار</string>
+    <string name="qa_sukoon_title">آرامش</string>
+    <string name="qa_sukoon_sub">دعاهای آرامش‌بخش</string>
+    <string name="qa_mosques_title">مساجد</string>
+    <string name="qa_mosques_sub">نزدیک‌ترین</string>
+    <string name="qa_tools_short">ابزارها</string>
+    <string name="qa_tools_sub">تقویم و زکات</string>
+    <string name="continue_reading">ادامه قرائت</string>
+    <string name="read_the_quran">قرائت قرآن</string>
+    <string name="quran_begin_offline">فاتحه  •  شروع قرائت آفلاین</string>
+    <string name="ayah_number_format">آیه %1$d</string>
+
+    <!-- Daily Ayah -->
+    <string name="daily_ayah_title">آیه روز • آية اليوم</string>
+    <string name="daily_ayah_translation_src">ترجمه: %1$s</string>
+    <string name="action_play">پخش</string>
+    <string name="action_pause">توقف</string>
+    <string name="action_bookmark">ذخیره</string>
+    <string name="action_bookmarked">ذخیره شد</string>
+    <string name="action_share">اشتراک</string>
+    <string name="action_open_in_quran">نمایش در قرآن</string>
+    <string name="cd_config_reminders">تنظیم یادآورهای قرآنی</string>
+    <string name="cd_another_ayah">نمایش آیه دیگر</string>
+
+    <!-- Tools -->
     <string name="tasbih_title">تسبیح</string>
     <string name="tasbih_subtitle">ذکرشمار آرام</string>
     <string name="adhkar_title">اذکار</string>
     <string name="adhkar_full_title">اذکار و دعاها</string>
     <string name="tools_title">ابزارهای اسلامی</string>
+
+    <!-- Qur'an -->
     <string name="quran_subtitle">۱۱۴ سوره  •  ۳۰ جزء  •  خط عثمانی آفلاین</string>
+    <string name="quran_preparing">آماده‌سازی قرآن آفلاین</string>
+    <string name="quran_search_hint">جستجوی آیه یا سوره…</string>
+    <string name="quran_tab_surahs">سوره‌ها</string>
+    <string name="quran_tab_juz">اجزاء</string>
+    <string name="quran_tab_favourites">برگزیده</string>
+    <string name="quran_tab_bookmarks">نشان‌شده</string>
+    <string name="empty_fav_surahs_title">هنوز سوره برگزیده‌ای ندارید</string>
+    <string name="empty_fav_surahs_msg">برای دسترسی سریع، ستاره کنار هر سوره را لمس کنید.</string>
+    <string name="empty_bookmarks_title">نشانه‌ای ذخیره نشده است</string>
+    <string name="empty_bookmarks_msg">هر آیه‌ای را در قرآن نشان‌گذاری کنید تا بعداً به‌سادگی به آن برگردید.</string>
+    <string name="mushaf_tajweed_title">مصحف و تجوید</string>
+    <string name="offline_packs_label">بسته‌های آفلاین</string>
+    <string name="translations_title">ترجمه‌ها</string>
+    <string name="offline_count_format">%1$d/%2$d آفلاین</string>
+    <string name="downloads_workmanager_note">دانلودها در پس‌زمینه انجام شده و بدون اینترنت در دسترس هستند.</string>
+    <string name="action_download">دانلود</string>
+    <string name="action_cancel">لغو</string>
+    <string name="action_delete">حذف</string>
+    <string name="action_selected">انتخاب‌شده</string>
+
+    <!-- Qur'anic Reminders -->
+    <string name="quran_reminders_title">یادآورهای قرآنی</string>
+    <string name="quran_reminders_sub">آیات الهام‌بخش در طول روز</string>
+    <string name="enable_reminders">فعال‌سازی یادآور</string>
+    <string name="reminders_per_day">تعداد در روز</string>
+    <string name="preferred_start_time">زمان شروع</string>
+    <string name="preferred_end_time">زمان پایان</string>
+    <string name="quiet_hours_label">ساعات سکوت</string>
+    <string name="selected_days_label">روزهای انتخابی</string>
+    <string name="translation_language_label">ترجمه</string>
+    <string name="send_test_notification">ارسال اعلان آزمایشی</string>
+    <string name="notification_preview_label">پیش‌نمایش اعلان</string>
+
+    <!-- Reciters -->
     <string name="reciters_subtitle">تلاوت و دانلود آفلاین سوره‌ها</string>
-    <string name="books_subtitle">صحاح سته، موطأ و اربعین</string>
+    <string name="reciters_search_hint">جستجوی قاری یا کشور…</string>
+    <string name="reciter_of_the_day">قاری روز</string>
+    <string name="my_favourites">محبوب‌های من</string>
+    <string name="popular_reciters">قاریان برجسته</string>
+    <string name="results_label">نتایج</string>
+    <string name="reciter_count_format">%1$d قاری</string>
+    <string name="no_matching_reciters">قاری مطابقی یافت نشد.</string>
+
+    <!-- Books & Hadith -->
+    <string name="books_subtitle">۱۷ مجموعه معتبر حدیث و حصن المسلم</string>
+    <string name="hadith_search_hint">جستجوی عربی، ترجمه، راوی یا #شماره…</string>
+    <string name="books_tab_collections">مجموعه‌ها</string>
+    <string name="books_tab_bookmarks">نشان‌شده</string>
+    <string name="hadith_continue_reading">ادامه مطالعه</string>
+    <string name="hadith_search_title">جستجوی حدیث</string>
+    <string name="hadith_empty_bookmarks">هنوز حدیثی ذخیره نشده است</string>
+    <string name="hadith_empty_search">حدیثی یافت نشد</string>
+    <string name="action_copy">کپی</string>
+
+    <!-- Qibla -->
     <string name="qibla_subtitle">جهت و فاصله تا کعبه مکرمه</string>
+    <string name="qibla_bearing_label">زاویه قبله</string>
+    <string name="qibla_distance_label">فاصله</string>
+    <string name="qibla_to_kaaba">تا کعبه</string>
+    <string name="qibla_static_title">حالت ثابت</string>
+    <string name="qibla_static_msg">این دستگاه حسگر قطب‌نما ندارد. بالای صفحه شمال جغرافیایی است.</string>
+    <string name="qibla_low_accuracy_title">دقت پایین قطب‌نما</string>
+    <string name="qibla_low_accuracy_msg">گوشی را دور از فلزات به شکل عدد ۸ حرکت دهید.</string>
+    <string name="qibla_finding_coords">در حال یافتن مختصات شهر شما</string>
+    <string name="qibla_gps_off_title">GPS خاموش است</string>
+    <string name="qibla_location_unavailable">موقعیت در دسترس نیست</string>
+    <string name="qibla_try_again">تلاش مجدد</string>
+    <string name="qibla_use_saved_city">استفاده از شهر ذخیره</string>
+    <string name="qibla_permission_title">موقعیت برای قبله</string>
+    <string name="qibla_permission_denied_msg">دسترسی به موقعیت رد شد. هدایه برای محاسبه قبله تنها از مختصات تقریبی روی دستگاه استفاده می‌کند.</string>
+    <string name="qibla_permission_ask_msg">برای محاسبه دقیق قبله و فاصله تا کعبه به دسترسی تقریبی نیاز است. هیچ داده‌ای ارسال نمی‌شود.</string>
+    <string name="cd_refresh_location">بروزرسانی موقعیت</string>
+
+    <!-- Location, Dialogs & Onboarding -->
+    <string name="location_picker_title">موقعیت نماز و قبله</string>
+    <string name="location_use_gps">استفاده از GPS دستگاه</string>
+    <string name="location_pick_city_format">یا انتخاب شهر (%1$d)</string>
+    <string name="location_custom_lat_lon">مختصات دلخواه</string>
+    <string name="location_hide_custom">پنهان کردن مختصات</string>
+    <string name="location_manual_coords">مختصات دستی</string>
+    <string name="location_latitude">عرض جغرافیایی</string>
+    <string name="location_longitude">طول جغرافیایی</string>
+    <string name="location_area_optional">نام منطقه / شهر (اختیاری)</string>
+    <string name="location_save_coords">ذخیره مختصات</string>
+    <string name="location_search_city_hint">جستجوی شهر یا کشور…</string>
+    <string name="location_perm_title">موقعیت برای اوقات نماز</string>
+    <string name="location_perm_body">هدایه برای محاسبه دقیق اوقات نماز از موقعیت تقریبی روی دستگاه استفاده می‌کند.</string>
+    <string name="allow_location">اجازه دسترسی</string>
+    <string name="not_now">فعلاً نه</string>
+    <string name="prayer_perm_title">یادآور اوقات نماز</string>
+    <string name="prayer_perm_body">برای دریافت هشدار هنگام آغاز هر نماز، اجازه اعلان را بدهید.</string>
+    <string name="allow_notifications">اجازه اعلان</string>
+    <string name="location_notice_perm">دسترسی موقعیت غیرفعال است — GPS را مجاز کنید یا شهر را انتخاب کنید.</string>
+    <string name="location_notice_gps_off">سرویس مکان‌یابی (GPS) دستگاه خاموش است.</string>
+    <string name="location_notice_timeout">سیگنال GPS دریافت نشد — نمایش موقعیت ذخیره‌شده.</string>
+    <string name="action_allow_gps">اجازه GPS</string>
+    <string name="action_location_settings">تنظیمات مکان</string>
+    <string name="action_app_settings">تنظیمات برنامه</string>
+    <string name="action_retry_gps">تلاش مجدد GPS</string>
+    <string name="action_choose_city">انتخاب شهر</string>
+    <string name="action_turn_on_gps">روشن کردن GPS</string>
+
+    <!-- Settings -->
     <string name="settings_theme_mode">پوسته برنامه</string>
     <string name="settings_app_language">زبان برنامه</string>
     <string name="settings_section_prayer">اوقات نماز و هشدارها</string>
@@ -51,6 +209,32 @@
     <string name="settings_reset_defaults">بازنشانی تنظیمات</string>
     <string name="settings_reset_defaults_sub">بازگردانی تنظیمات ظاهر، نماز، تلاوت و یادآورها</string>
     <string name="settings_version">نسخه</string>
+    <string name="settings_elder_mode">حالت مطالعه آسان</string>
+    <string name="settings_elder_mode_sub">قلم بزرگ‌تر و دکمه‌های واضح‌تر</string>
+
+    <!-- Notifications & Widgets -->
+    <string name="notif_channel_prayer_sound">یادآور نماز (صدا)</string>
+    <string name="notif_channel_prayer_vibrate">یادآور نماز (لرزش)</string>
+    <string name="notif_channel_prayer_silent">یادآور نماز (بی‌صدا)</string>
+    <string name="notif_prayer_title">وقت نماز %1$s</string>
+    <string name="notif_prayer_body">وقت نماز %1$s فرا رسید.</string>
+    <string name="notif_channel_kahf">یادآور سوره کهف</string>
+    <string name="notif_channel_kahf_desc">یادآوری هفتگی جمعه برای تلاوت سوره کهف</string>
+    <string name="notif_kahf_title">جمعه مبارک</string>
+    <string name="notif_kahf_body">یادآوری برای قرائت سوره کهف امروز.</string>
+    <string name="notif_channel_quran">یادآورهای قرآنی</string>
+    <string name="notif_channel_quran_desc">آیه روز و یادآورهای قرآنی</string>
+    <string name="notif_quran_title">سوره %1$s (%2$d:%3$d)</string>
     <string name="daily_ayah_widget_title">آیه روز • آية اليوم</string>
     <string name="widget_refresh">بعدی</string>
+    <string name="widget_next_prayer_prefix">بعدی: %1$s</string>
+
+    <!-- Accessibility -->
+    <string name="cd_back">بازگشت</string>
+    <string name="cd_search">جستجو</string>
+    <string name="cd_close">بستن</string>
+    <string name="cd_theme_light">تغییر به پوسته روشن</string>
+    <string name="cd_theme_dark">تغییر به پوسته تیره</string>
+    <string name="cd_search_quran">جستجو در قرآن</string>
+    <string name="cd_search_hadith">جستجوی حدیث</string>
 </resources>

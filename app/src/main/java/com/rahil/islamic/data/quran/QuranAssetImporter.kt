@@ -132,7 +132,7 @@ class QuranAssetImporter @Inject constructor(
         quranDao.getSurahCount() >= 114 && quranDao.getAyahCount() >= 6236
 
     private suspend fun isCatalogSynced(): Boolean =
-        quranDao.getOfflinePackCount() >= 2 && quranDao.getPopulatedTranslationCatalogCount() >= 8
+        quranDao.getOfflinePackCount() >= 2 && quranDao.getPopulatedTranslationCatalogCount() >= 10
 
     private fun defaultTranslationPacks(): List<TranslationPackEntity> = listOf(
         TranslationPackEntity(
@@ -211,6 +211,26 @@ class QuranAssetImporter @Inject constructor(
             name = "Hussein Taji Kal Dari",
             language = "Persian",
             author = "Hussein Taji Kal Dari",
+            isBundled = false,
+            isDownloaded = false,
+            isEnabled = false,
+        ),
+        TranslationPackEntity(
+            id = "bn_taisirul",
+            resourceId = 161,
+            name = "Taisirul Quran",
+            language = "Bengali",
+            author = "Tawheed Publication",
+            isBundled = false,
+            isDownloaded = false,
+            isEnabled = false,
+        ),
+        TranslationPackEntity(
+            id = "bn_zakaria",
+            resourceId = 213,
+            name = "Dr. Abu Bakr Muhammad Zakaria",
+            language = "Bengali",
+            author = "Dr. Abu Bakr Muhammad Zakaria",
             isBundled = false,
             isDownloaded = false,
             isEnabled = false,
