@@ -237,8 +237,8 @@ fun QuranRemindersScreen(
                                 onClick = { viewModel.setRemindersPerDay(count) },
                                 label = { Text("$count") },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = colors.deepGreen,
-                                    selectedLabelColor = colors.goldAccent,
+                                    selectedContainerColor = colors.selectedTint,
+                                    selectedLabelColor = colors.selectedAccentText,
                                 ),
                                 modifier = Modifier.weight(1f),
                             )
@@ -307,7 +307,7 @@ fun QuranRemindersScreen(
                                     .size(40.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        if (selected) colors.deepGreen else colors.surfaceHigh,
+                                        if (selected) colors.selectedTint else colors.surfaceHigh,
                                     )
                                     .clickable(role = Role.Checkbox) { viewModel.toggleDay(dayNum) },
                                 contentAlignment = Alignment.Center,
@@ -315,7 +315,7 @@ fun QuranRemindersScreen(
                                 Text(
                                     text = shortLabel,
                                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                                    color = if (selected) colors.goldAccent else colors.textMuted,
+                                    color = if (selected) colors.selectedAccentText else colors.textMuted,
                                 )
                             }
                         }

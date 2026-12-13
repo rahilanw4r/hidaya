@@ -42,7 +42,15 @@ data class IslamicColors(
     val outline: Color,
     val error: Color,
     val isDark: Boolean,
-)
+) {
+    /** High-contrast selection/highlight container tint that remains legible in both Light & Dark themes. */
+    val selectedTint: Color
+        get() = deepGreen.copy(alpha = if (isDark) 0.55f else 0.14f)
+
+    /** Accent label/icon color paired safely with [selectedTint] or surface cards in both themes. */
+    val selectedAccentText: Color
+        get() = if (isDark) goldAccent else primaryGreen
+}
 
 val DarkIslamicColors = IslamicColors(
     background = DarkBackground,
