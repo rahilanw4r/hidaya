@@ -12,12 +12,14 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,6 +30,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -49,6 +52,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -76,6 +80,7 @@ import com.rahil.islamic.core.designsystem.components.RubElHizbBadge
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.core.theme.labelRes
+import com.rahil.islamic.core.theme.shortLabelRes
 import com.rahil.islamic.domain.LocationFailureReason
 import com.rahil.islamic.domain.LocationResolver
 import com.rahil.islamic.domain.model.AdhanAlertMode
@@ -244,216 +249,323 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = 18.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            var showAdvancedPrayer by remember { mutableStateOf(false) }
+            var cacheBytes by remember { mutableLongStateOf(viewModel.measureTemporaryCacheBytes()) }
+            val cacheLabel = remember(cacheBytes) {
+                val mb = cacheBytes / (1024.0 * 1024.0)
+                if (mb < 0.1) "< 0.1 MB" else String.format(java.util.Locale.US, "%.1f MB", mb)
+            }
+
             HidayaHeroBannerCard(
                 monetizationState = monetizationState,
                 onOpenProUpgrade = onOpenProUpgrade,
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            // 1. APPEARANCE
+            SettingsGroupLabel(title = "Appearance")
+            SettingsSectionCard {
+                ThemeModeSegmentedRow(
+                    selectedMode = prefs.themeMode,
+                    onSelectMode = viewModel::setThemeMode,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Globe,
+                    title = stringResource(R.string.settings_app_language),
+                    subtitle = "App interface, notifications & widgets",
+                    trailingValue = prefs.appLanguage.label,
+                    isSelector = true,
+                    onClick = { activeSheet = SettingsSheet.LANGUAGE },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsToggleRowWithIcon(
+                    icon = IslamicIcons.FileText,
+                    title = stringResource(R.string.settings_elder_mode),
+                    subtitle = stringResource(R.string.settings_elder_mode_sub),
+                    checked = prefs.elderFriendlyMode,
+                    onCheckedChange = viewModel::setElderFriendlyMode,
+                )
+            }
 
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Moon,
-                title = stringResource(R.string.settings_theme_mode),
-                trailingValue = stringResource(prefs.themeMode.labelRes()),
-                isSelector = true,
-                onClick = { activeSheet = SettingsSheet.APPEARANCE },
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Globe,
-                title = stringResource(R.string.settings_app_language),
-                trailingValue = prefs.appLanguage.label,
-                isSelector = true,
-                onClick = { activeSheet = SettingsSheet.LANGUAGE },
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.MapPin,
-                title = stringResource(R.string.settings_section_location),
-                trailingValue = locationSummaryValue,
-                onClick = { activeSheet = SettingsSheet.LOCATION_CITY },
-            )
-            SettingsToggleRowWithIcon(
-                icon = IslamicIcons.FileText,
-                title = stringResource(R.string.settings_elder_mode),
-                subtitle = stringResource(R.string.settings_elder_mode_sub),
-                checked = prefs.elderFriendlyMode,
-                onCheckedChange = viewModel::setElderFriendlyMode,
-            )
-
-            SettingsGroupLabel(title = stringResource(R.string.settings_section_audio))
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Reciters,
-                title = stringResource(R.string.settings_audio_quality),
-                trailingValue = stringResource(prefs.audioQuality.labelRes()),
-                isSelector = true,
-                onClick = { activeSheet = SettingsSheet.AUDIO_QUALITY },
-            )
-            SettingsToggleRowWithIcon(
-                icon = IslamicIcons.Bell,
-                title = stringResource(R.string.settings_kahf_reminder),
-                subtitle = stringResource(R.string.settings_kahf_reminder_sub),
-                checked = prefs.surahKahfReminderEnabled,
-                onCheckedChange = { enabled ->
-                    if (enabled) {
-                        ensureNotificationPermissionThen {
-                            viewModel.setSurahKahfReminderEnabled(true)
-                        }
+            // 2. QUR'AN
+            SettingsGroupLabel(title = stringResource(R.string.nav_quran))
+            SettingsSectionCard {
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Quran,
+                    title = stringResource(R.string.settings_quran_font),
+                    subtitle = if (prefs.showQuranTranslationByDefault) {
+                        "Arabic & translation shown in reader"
                     } else {
-                        viewModel.setSurahKahfReminderEnabled(false)
-                    }
-                },
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Bell,
-                title = "Qur'anic Reminders",
-                trailingValue = "Daily Ayah",
-                onClick = onOpenQuranReminders,
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Download,
-                title = stringResource(R.string.settings_my_downloads),
-                onClick = onOpenDownloads,
-            )
+                        "Arabic only in reader by default"
+                    },
+                    trailingValue = "${prefs.quranArabicFontSizeSp} sp",
+                    onClick = { activeSheet = SettingsSheet.QURAN_DEFAULTS },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Bell,
+                    title = stringResource(R.string.quran_reminders_title),
+                    subtitle = "Daily Ayah & quiet-hours schedule",
+                    onClick = onOpenQuranReminders,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Download,
+                    title = stringResource(R.string.translations_title),
+                    subtitle = "Manage offline Qur'an scripts & packs",
+                    onClick = onOpenDownloads,
+                )
+            }
 
-            SettingsGroupLabel(title = stringResource(R.string.settings_section_prayer))
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Compass,
-                title = stringResource(R.string.settings_calc_method),
-                trailingValue = prefs.prayerMethod.label,
-                onClick = { activeSheet = SettingsSheet.PRAYER_METHOD },
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Sliders,
-                title = stringResource(R.string.settings_asr_school),
-                trailingValue = prefs.asrMadhab.label,
-                isSelector = true,
-                onClick = { activeSheet = SettingsSheet.ASR_MADHAB },
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Calendar,
-                title = stringResource(R.string.settings_manual_adj),
-                trailingValue = if (prefs.prayerAdjustments.hasAnyOffset) "Custom" else "0 min",
-                onClick = { activeSheet = SettingsSheet.MANUAL_ADJUSTMENTS },
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Sun,
-                title = stringResource(R.string.settings_high_lat),
-                trailingValue = prefs.highLatitudePreference.label,
-                onClick = { activeSheet = SettingsSheet.HIGH_LATITUDE },
-            )
-            SettingsToggleRowWithIcon(
-                icon = IslamicIcons.Bell,
-                title = stringResource(R.string.settings_prayer_notif),
-                checked = prefs.prayerNotificationsEnabled,
-                onCheckedChange = { enabled ->
-                    if (enabled) {
-                        ensureNotificationPermissionThen {
-                            viewModel.setPrayerNotificationsEnabled(true)
-                        }
-                    } else {
-                        viewModel.setPrayerNotificationsEnabled(false)
-                    }
-                },
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.BellOff,
-                title = stringResource(R.string.settings_adhan_mode),
-                trailingValue = prefs.adhanAlertMode.label,
-                isSelector = true,
-                onClick = { activeSheet = SettingsSheet.ADHAN_MODE },
-            )
-            SettingsToggleRowWithIcon(
-                icon = IslamicIcons.Calendar,
-                title = stringResource(R.string.settings_clock_24h),
-                checked = prefs.use24HourClock,
-                onCheckedChange = viewModel::setUse24HourClock,
-            )
-
-            SettingsGroupLabel(title = stringResource(R.string.settings_section_reading))
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Quran,
-                title = stringResource(R.string.settings_quran_font),
-                trailingValue = "${prefs.quranArabicFontSizeSp} sp",
-                onClick = { activeSheet = SettingsSheet.QURAN_DEFAULTS },
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Compass,
-                title = stringResource(R.string.settings_qibla_unit),
-                trailingValue = if (distanceUnit == DistanceUnit.KM) "km" else "miles",
-                isSelector = true,
-                onClick = { activeSheet = SettingsSheet.QIBLA_UNIT },
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Grid,
-                title = stringResource(R.string.tools_title),
-                trailingValue = "Adhkar, Zakat, Calendar",
-                onClick = onOpenTools,
-            )
-
-            SettingsGroupLabel(title = "Feedback & Support")
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Send,
-                title = "Join Telegram Channel",
-                trailingValue = "t.me/HidayaApp",
-                onClick = openTelegramChannel,
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Share,
-                title = stringResource(R.string.settings_share_app),
-                onClick = shareHidaya,
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Bug,
-                title = stringResource(R.string.settings_report_bug),
-                onClick = sendBugReportEmail,
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Lightbulb,
-                title = stringResource(R.string.settings_request_feature),
-                onClick = sendFeatureRequestEmail,
-            )
-
-            SettingsGroupLabel(title = "About")
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Star,
-                title = "Hidaya Pro & Ad-Free Pass",
-                trailingValue = when {
-                    monetizationState.isPro -> "Pro Active"
-                    monetizationState.isRewardedPassActive -> "24h Pass"
-                    else -> "₹29/mo"
-                },
-                onClick = onOpenProUpgrade,
-            )
-            if (monetizationState.privacyOptionsRequired) {
+            // 3. PRAYER
+            SettingsGroupLabel(title = "Prayer")
+            SettingsSectionCard {
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.MapPin,
+                    title = stringResource(R.string.settings_section_location),
+                    subtitle = "City, GPS, or custom coordinates",
+                    trailingValue = locationSummaryValue,
+                    onClick = { activeSheet = SettingsSheet.LOCATION_CITY },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Compass,
+                    title = stringResource(R.string.settings_calc_method),
+                    subtitle = "Regional dawn & night twilight angles",
+                    trailingValue = prefs.prayerMethod.label,
+                    onClick = { activeSheet = SettingsSheet.PRAYER_METHOD },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
                     icon = IslamicIcons.Sliders,
-                    title = "Privacy & Ad Consent",
-                    onClick = {
-                        context.findActivity()?.let(viewModel::openPrivacyOptions)
+                    title = stringResource(R.string.settings_asr_school),
+                    subtitle = "Shadow length rule for Asr time",
+                    trailingValue = stringResource(prefs.asrMadhab.shortLabelRes()),
+                    isSelector = true,
+                    onClick = { activeSheet = SettingsSheet.ASR_MADHAB },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsToggleRowWithIcon(
+                    icon = IslamicIcons.Calendar,
+                    title = stringResource(R.string.settings_clock_24h),
+                    subtitle = "Show 14:30 instead of 2:30 PM",
+                    checked = prefs.use24HourClock,
+                    onCheckedChange = viewModel::setUse24HourClock,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Sliders,
+                    title = "Advanced prayer options",
+                    subtitle = if (showAdvancedPrayer) "Tap to collapse" else "Minute offsets, high-latitude & Qibla unit",
+                    trailingValue = if (prefs.prayerAdjustments.hasAnyOffset) "Custom" else null,
+                    isSelector = true,
+                    onClick = { showAdvancedPrayer = !showAdvancedPrayer },
+                )
+                AnimatedVisibility(visible = showAdvancedPrayer) {
+                    Column {
+                        HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                        SettingsRowWithIcon(
+                            icon = IslamicIcons.Calendar,
+                            title = stringResource(R.string.settings_manual_adj),
+                            subtitle = "Shift individual prayer times by ±30 min",
+                            trailingValue = if (prefs.prayerAdjustments.hasAnyOffset) "Custom" else "0 min",
+                            onClick = { activeSheet = SettingsSheet.MANUAL_ADJUSTMENTS },
+                        )
+                        HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                        SettingsRowWithIcon(
+                            icon = IslamicIcons.Sun,
+                            title = stringResource(R.string.settings_high_lat),
+                            subtitle = "For northern/southern seasonal twilight",
+                            trailingValue = prefs.highLatitudePreference.label,
+                            onClick = { activeSheet = SettingsSheet.HIGH_LATITUDE },
+                        )
+                        HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                        SettingsRowWithIcon(
+                            icon = IslamicIcons.Compass,
+                            title = stringResource(R.string.settings_qibla_unit),
+                            subtitle = "Kilometres or miles to the Kaaba",
+                            trailingValue = if (distanceUnit == DistanceUnit.KM) "km" else "miles",
+                            isSelector = true,
+                            onClick = { activeSheet = SettingsSheet.QIBLA_UNIT },
+                        )
+                        HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                        SettingsRowWithIcon(
+                            icon = IslamicIcons.Grid,
+                            title = stringResource(R.string.tools_title),
+                            subtitle = "Adhkar, Hisnul Muslim, Calendar & Zakat",
+                            onClick = onOpenTools,
+                        )
+                    }
+                }
+            }
+
+            // 4. NOTIFICATIONS
+            SettingsGroupLabel(title = "Notifications")
+            SettingsSectionCard {
+                SettingsToggleRowWithIcon(
+                    icon = IslamicIcons.Bell,
+                    title = stringResource(R.string.settings_prayer_notif),
+                    subtitle = "Quietly alert at each daily prayer",
+                    checked = prefs.prayerNotificationsEnabled,
+                    onCheckedChange = { enabled ->
+                        if (enabled) {
+                            ensureNotificationPermissionThen {
+                                viewModel.setPrayerNotificationsEnabled(true)
+                            }
+                        } else {
+                            viewModel.setPrayerNotificationsEnabled(false)
+                        }
+                    },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.BellOff,
+                    title = stringResource(R.string.settings_adhan_mode),
+                    subtitle = "Sound, vibrate, or silent banner",
+                    trailingValue = stringResource(prefs.adhanAlertMode.labelRes()),
+                    isSelector = true,
+                    onClick = { activeSheet = SettingsSheet.ADHAN_MODE },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Bell,
+                    title = stringResource(R.string.quran_reminders_title),
+                    subtitle = "Quiet hours & daily reminder count",
+                    onClick = onOpenQuranReminders,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsToggleRowWithIcon(
+                    icon = IslamicIcons.Bell,
+                    title = stringResource(R.string.settings_kahf_reminder),
+                    subtitle = stringResource(R.string.settings_kahf_reminder_sub),
+                    checked = prefs.surahKahfReminderEnabled,
+                    onCheckedChange = { enabled ->
+                        if (enabled) {
+                            ensureNotificationPermissionThen {
+                                viewModel.setSurahKahfReminderEnabled(true)
+                            }
+                        } else {
+                            viewModel.setSurahKahfReminderEnabled(false)
+                        }
                     },
                 )
             }
-            SettingsRowWithIcon(
-                icon = IslamicIcons.ShieldCheck,
-                title = stringResource(R.string.settings_privacy_policy),
-                onClick = onOpenPrivacyPolicy,
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.FileText,
-                title = stringResource(R.string.settings_terms),
-                onClick = { activeSheet = SettingsSheet.TERMS },
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.Info,
-                title = "About ${stringResource(R.string.app_name)}",
-                onClick = { activeSheet = SettingsSheet.ABOUT_APP },
-            )
-            SettingsRowWithIcon(
-                icon = IslamicIcons.RotateCcw,
-                title = stringResource(R.string.settings_reset_defaults),
-                onClick = { showResetConfirm = true },
-            )
+
+            // 5. AUDIO
+            SettingsGroupLabel(title = "Audio")
+            SettingsSectionCard {
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Reciters,
+                    title = stringResource(R.string.settings_audio_quality),
+                    subtitle = "Balance mobile data and studio clarity",
+                    trailingValue = stringResource(prefs.audioQuality.labelRes()),
+                    isSelector = true,
+                    onClick = { activeSheet = SettingsSheet.AUDIO_QUALITY },
+                )
+            }
+
+            // 6. STORAGE
+            SettingsGroupLabel(title = "Storage")
+            SettingsSectionCard {
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Download,
+                    title = stringResource(R.string.settings_my_downloads),
+                    subtitle = "Manage offline Qur'an packs & audio",
+                    onClick = onOpenDownloads,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Trash,
+                    title = "Clear temporary cache",
+                    subtitle = "Keeps saved books, bookmarks & audio intact",
+                    trailingValue = cacheLabel,
+                    onClick = {
+                        val freed = viewModel.clearTemporaryCache()
+                        cacheBytes = viewModel.measureTemporaryCacheBytes()
+                        val freedMb = String.format(java.util.Locale.US, "%.1f MB", freed / (1024.0 * 1024.0))
+                        Toast.makeText(context, "Temporary cache cleared ($freedMb)", Toast.LENGTH_SHORT).show()
+                    },
+                )
+            }
+
+            // 7. ABOUT & SUPPORT
+            SettingsGroupLabel(title = "About & Support")
+            SettingsSectionCard {
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Star,
+                    title = "Hidaya Pro & Ad-Free Pass",
+                    subtitle = "Support development & remove download gates",
+                    trailingValue = when {
+                        monetizationState.isPro -> "Pro Active"
+                        monetizationState.isRewardedPassActive -> "24h Pass"
+                        else -> "₹29/mo"
+                    },
+                    onClick = onOpenProUpgrade,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Info,
+                    title = "About ${stringResource(R.string.app_name)}",
+                    subtitle = "Telegram channel & support details",
+                    trailingValue = "v${BuildConfig.VERSION_NAME}",
+                    onClick = { activeSheet = SettingsSheet.ABOUT_APP },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.ShieldCheck,
+                    title = stringResource(R.string.settings_privacy_policy),
+                    onClick = onOpenPrivacyPolicy,
+                )
+                if (monetizationState.privacyOptionsRequired) {
+                    HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                    SettingsRowWithIcon(
+                        icon = IslamicIcons.Sliders,
+                        title = "Privacy & Ad Consent",
+                        onClick = {
+                            context.findActivity()?.let(viewModel::openPrivacyOptions)
+                        },
+                    )
+                }
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.FileText,
+                    title = stringResource(R.string.settings_terms),
+                    onClick = { activeSheet = SettingsSheet.TERMS },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Send,
+                    title = "Join Telegram Channel",
+                    trailingValue = "t.me/HidayaApp",
+                    onClick = openTelegramChannel,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Share,
+                    title = stringResource(R.string.settings_share_app),
+                    onClick = shareHidaya,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Bug,
+                    title = stringResource(R.string.settings_report_bug),
+                    onClick = sendBugReportEmail,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Lightbulb,
+                    title = stringResource(R.string.settings_request_feature),
+                    onClick = sendFeatureRequestEmail,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.RotateCcw,
+                    title = stringResource(R.string.settings_reset_defaults),
+                    onClick = { showResetConfirm = true },
+                )
+            }
 
             Spacer(modifier = Modifier.height(14.dp))
             Column(
@@ -757,16 +869,121 @@ private fun SettingsGroupLabel(title: String) {
     val colors = IslamicThemeTokens.colors
     Text(
         text = title,
-        style = MaterialTheme.typography.labelLarge,
-        color = colors.textMuted,
-        modifier = Modifier.padding(start = 4.dp, top = 16.dp, bottom = 4.dp),
+        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+        color = colors.goldAccent,
+        modifier = Modifier.padding(start = 6.dp, top = 14.dp, bottom = 2.dp),
     )
+}
+
+@Composable
+private fun SettingsSectionCard(
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 4.dp),
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun ThemeModeSegmentedRow(
+    selectedMode: ThemeMode,
+    onSelectMode: (ThemeMode) -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .background(colors.surfaceHigh, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = if (colors.isDark) IslamicIcons.Moon else IslamicIcons.Sun,
+                    contentDescription = null,
+                    tint = colors.textPrimary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Column {
+                Text(
+                    text = stringResource(R.string.settings_theme_mode),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = "Switch between light, dark, or system default",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted,
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            listOf(ThemeMode.LIGHT, ThemeMode.DARK, ThemeMode.SYSTEM).forEach { mode ->
+                val selected = selectedMode == mode
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = if (selected) {
+                        colors.deepGreen.copy(alpha = if (colors.isDark) 0.55f else 0.14f)
+                    } else {
+                        colors.surfaceHigh
+                    },
+                    border = BorderStroke(
+                        1.dp,
+                        if (selected) colors.primaryGreen else colors.outline,
+                    ),
+                    modifier = Modifier
+                        .weight(1f)
+                        .defaultMinSize(minHeight = 42.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable(role = Role.Tab) { onSelectMode(mode) },
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = stringResource(mode.labelRes()),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (selected) {
+                                if (colors.isDark) colors.goldAccent else colors.primaryGreen
+                            } else {
+                                colors.textPrimary
+                            },
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
 private fun SettingsRowWithIcon(
     icon: ImageVector,
     title: String,
+    subtitle: String? = null,
     trailingValue: String? = null,
     isSelector: Boolean = false,
     onClick: () -> Unit,
@@ -795,14 +1012,24 @@ private fun SettingsRowWithIcon(
                 modifier = Modifier.size(18.dp),
             )
         }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            color = colors.textPrimary,
-            modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -814,6 +1041,7 @@ private fun SettingsRowWithIcon(
                     color = colors.textMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 132.dp),
                 )
             }
             Icon(

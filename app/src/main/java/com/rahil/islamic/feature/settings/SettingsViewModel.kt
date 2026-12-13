@@ -178,6 +178,27 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    /** Computes total size in bytes of temporary files inside [context.cacheDir]. */
+    fun measureTemporaryCacheBytes(): Long {
+        fun folderSize(file: java.io.File?): Long {
+            if (file == null || !file.exists()) return 0L
+            if (file.isFile) return file.length()
+            return file.listFiles()?.sumOf { folderSize(it) } ?: 0L
+        }
+        return folderSize(context.cacheDir) + folderSize(context.codeCacheDir)
+    }
+
+    /** Clears temporary app caches safely without affecting offline Quran/Hadith databases or audio downloads. */
+    fun clearTemporaryCache(): Long {
+        val before = measureTemporaryCacheBytes()
+        fun clearChildren(dir: java.io.File?) {
+            dir?.listFiles()?.forEach { child -> child.deleteRecursively() }
+        }
+        clearChildren(context.cacheDir)
+        val after = measureTemporaryCacheBytes()
+        return (before - after).coerceAtLeast(0L)
+    }
+
     fun resetAllSettings() {
         viewModelScope.launch {
             preferencesRepository.resetAllToDefaults()

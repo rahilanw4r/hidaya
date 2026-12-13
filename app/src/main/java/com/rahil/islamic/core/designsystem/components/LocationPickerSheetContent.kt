@@ -101,7 +101,11 @@ fun LocationPickerSheetContent(
 
         Surface(
             shape = RoundedCornerShape(16.dp),
-            color = if (useDeviceLocation) colors.deepGreen else colors.surfaceHigh,
+            color = if (useDeviceLocation) {
+                colors.deepGreen.copy(alpha = if (colors.isDark) 0.55f else 0.12f)
+            } else {
+                colors.surfaceHigh
+            },
             border = BorderStroke(
                 1.dp,
                 if (useDeviceLocation) colors.primaryGreen else colors.outline,
@@ -348,7 +352,11 @@ fun LocationPickerSheetContent(
                 val selected = !useDeviceLocation && !useCustomCoordinates && selectedCityId == city.id
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = if (selected) colors.deepGreen else colors.surfaceHigh,
+                    color = if (selected) {
+                        colors.deepGreen.copy(alpha = if (colors.isDark) 0.55f else 0.12f)
+                    } else {
+                        colors.surfaceHigh
+                    },
                     border = BorderStroke(
                         1.dp,
                         if (selected) colors.primaryGreen else colors.outline,
