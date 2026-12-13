@@ -1,11 +1,15 @@
 package com.rahil.islamic.feature.home
 
 import android.Manifest
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -27,8 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +43,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,20 +74,24 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rahil.islamic.R
 import com.rahil.islamic.core.designsystem.components.IslamicGeometricMotif
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
+import com.rahil.islamic.core.designsystem.components.LocationPickerSheetContent
 import com.rahil.islamic.core.designsystem.components.SectionHeader
 import com.rahil.islamic.core.designsystem.components.liquidGlassBorderBrush
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.ArabicTypography
 import com.rahil.islamic.core.theme.IslamicThemeTokens
+import com.rahil.islamic.domain.LocationFailureReason
+import com.rahil.islamic.domain.LocationSource
 import com.rahil.islamic.domain.model.AsrMadhab
 import com.rahil.islamic.domain.model.DailyAyah
 import com.rahil.islamic.domain.model.PrayerTimeEntry
 import com.rahil.islamic.domain.model.PrayerType
-import com.rahil.islamic.domain.model.PresetCities
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -116,13 +123,54 @@ fun HomeScreen(
     var showCitySheet by remember { mutableStateOf(false) }
     var showNotificationRationale by remember { mutableStateOf(false) }
     var showLocationRationale by remember { mutableStateOf(false) }
+    var hasDeniedLocationInSession by remember { mutableStateOf(false) }
+
+    val activity = context as? Activity
+    val openAppSettings: () -> Unit = {
+        val intent = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", context.packageName, null),
+        )
+        runCatching { context.startActivity(intent) }
+    }
+    val openLocationSettings: () -> Unit = {
+        runCatching { context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)) }
+    }
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        viewModel.onResumeLifecycle()
+    }
 
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
     ) { grants ->
         val granted = grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true ||
             grants[Manifest.permission.ACCESS_FINE_LOCATION] == true
+        hasDeniedLocationInSession = !granted
         viewModel.onLocationPermissionResult(granted)
+    }
+
+    val launchLocationPermissionOrSettings: () -> Unit = {
+        val permanentlyDenied = hasDeniedLocationInSession &&
+            activity != null &&
+            !ActivityCompat.shouldShowRequestPermissionRationale(
+                activity,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+            ) &&
+            !ActivityCompat.shouldShowRequestPermissionRationale(
+                activity,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+            )
+        if (permanentlyDenied) {
+            openAppSettings()
+        } else {
+            locationPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION,
+                ),
+            )
+        }
     }
 
     LaunchedEffect(uiState.shouldPromptLocationOnLaunch) {
@@ -193,10 +241,31 @@ fun HomeScreen(
         ) {
             LocationSummaryBar(
                 locationLabel = uiState.locationLabel,
-                isGps = uiState.isUsingDeviceLocation,
+                locationSource = uiState.locationSource,
+                isResolvingLocation = uiState.isResolvingLocation,
                 madhab = uiState.asrMadhab,
                 onClickLocation = { showCitySheet = true },
             )
+
+            val showLocationNotice = uiState.isGpsPreferenceEnabled && (
+                !uiState.hasLocationPermission ||
+                    !uiState.locationServicesEnabled ||
+                    uiState.locationErrorReason == LocationFailureReason.GPS_DISABLED ||
+                    uiState.locationErrorReason == LocationFailureReason.TIMEOUT ||
+                    uiState.locationErrorReason == LocationFailureReason.SERVICE_UNAVAILABLE
+                )
+            if (showLocationNotice) {
+                HomeLocationStatusNotice(
+                    hasPermission = uiState.hasLocationPermission,
+                    locationServicesEnabled = uiState.locationServicesEnabled,
+                    errorReason = uiState.locationErrorReason,
+                    onAllowLocation = { showLocationRationale = true },
+                    onOpenLocationSettings = openLocationSettings,
+                    onOpenAppSettings = openAppSettings,
+                    onRetryGps = viewModel::refreshDeviceLocation,
+                    onChooseCity = { showCitySheet = true },
+                )
+            }
 
             if (schedule != null) {
                 NextPrayerHeroCard(
@@ -320,123 +389,37 @@ fun HomeScreen(
             containerColor = colors.surface,
             contentColor = colors.textPrimary,
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = "Prayer location",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = colors.textPrimary,
-                )
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = if (uiState.isUsingDeviceLocation) colors.deepGreen else colors.surfaceHigh,
-                    border = BorderStroke(
-                        1.dp,
-                        if (uiState.isUsingDeviceLocation) colors.primaryGreen else colors.outline,
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .clickable {
-                            showCitySheet = false
-                            if (uiState.hasLocationPermission) {
-                                viewModel.useDeviceLocation()
-                            } else {
-                                showLocationRationale = true
-                            }
-                        },
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = 52.dp)
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(
-                            imageVector = IslamicIcons.MapPin,
-                            contentDescription = null,
-                            tint = colors.goldAccent,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Use device GPS",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = colors.textPrimary,
-                            )
-                            Text(
-                                text = if (uiState.hasLocationPermission) {
-                                    "Compute times for your current coordinates"
-                                } else {
-                                    "Requires approximate city-level location access"
-                                },
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.textMuted,
-                            )
-                        }
+            LocationPickerSheetContent(
+                useDeviceLocation = uiState.isGpsPreferenceEnabled,
+                hasLocationPermission = uiState.hasLocationPermission,
+                isLocationServicesEnabled = uiState.locationServicesEnabled,
+                locationErrorReason = uiState.locationErrorReason,
+                selectedCityId = uiState.manualCityId,
+                useCustomCoordinates = uiState.useCustomCoordinates,
+                customLatitude = uiState.customLatitude,
+                customLongitude = uiState.customLongitude,
+                customLocationLabel = uiState.customLocationLabel,
+                lastGpsLabel = uiState.lastGpsLabel,
+                onUseDeviceLocation = {
+                    if (uiState.hasLocationPermission) {
+                        viewModel.useDeviceLocation()
+                        showCitySheet = false
+                    } else {
+                        showCitySheet = false
+                        showLocationRationale = true
                     }
-                }
-
-                Text(
-                    text = "Or pick a city",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.textMuted,
-                )
-
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(PresetCities.ALL, key = { it.id }) { city ->
-                        val selected = !uiState.isUsingDeviceLocation &&
-                            uiState.locationLabel == city.displayLabel
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (selected) colors.deepGreen else colors.surfaceHigh,
-                            border = BorderStroke(
-                                1.dp,
-                                if (selected) colors.primaryGreen else colors.outline,
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
-                                .clickable {
-                                    viewModel.selectPresetCity(city.id)
-                                    showCitySheet = false
-                                },
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .defaultMinSize(minHeight = 48.dp)
-                                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = city.displayLabel,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = colors.textPrimary,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-                                )
-                                if (selected) {
-                                    Icon(
-                                        imageVector = IslamicIcons.CheckCircle,
-                                        contentDescription = null,
-                                        tint = colors.goldAccent,
-                                        modifier = Modifier.size(18.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+                },
+                onSelectCity = { cityId ->
+                    viewModel.selectPresetCity(cityId)
+                    showCitySheet = false
+                },
+                onSaveCustomCoordinates = { lat, lon, label ->
+                    viewModel.saveCustomCoordinates(lat, lon, label)
+                    showCitySheet = false
+                },
+                onOpenLocationSettings = openLocationSettings,
+                onOpenAppSettings = openAppSettings,
+            )
         }
     }
 
@@ -456,12 +439,7 @@ fun HomeScreen(
                 Button(
                     onClick = {
                         showLocationRationale = false
-                        locationPermissionLauncher.launch(
-                            arrayOf(
-                                Manifest.permission.ACCESS_COARSE_LOCATION,
-                                Manifest.permission.ACCESS_FINE_LOCATION,
-                            ),
-                        )
+                        launchLocationPermissionOrSettings()
                     },
                     colors = ButtonDefaults.buttonColors(
                         containerColor = colors.primaryGreen,
@@ -519,11 +497,19 @@ fun HomeScreen(
 @Composable
 private fun LocationSummaryBar(
     locationLabel: String,
-    isGps: Boolean,
+    locationSource: LocationSource,
+    isResolvingLocation: Boolean,
     madhab: AsrMadhab,
     onClickLocation: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
+    val badgeText = when {
+        isResolvingLocation -> "Locating..."
+        locationSource == LocationSource.LIVE_GPS -> "GPS"
+        locationSource == LocationSource.CACHED_GPS -> "Saved GPS"
+        locationSource == LocationSource.CUSTOM_COORDINATES -> "Custom"
+        else -> "City"
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -559,7 +545,7 @@ private fun LocationSummaryBar(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = if (isGps) "GPS" else "City",
+                    text = badgeText,
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.primaryGreen,
                 )
@@ -572,6 +558,91 @@ private fun LocationSummaryBar(
             color = colors.textMuted,
             modifier = Modifier.padding(start = 10.dp),
         )
+    }
+}
+
+@Composable
+private fun HomeLocationStatusNotice(
+    hasPermission: Boolean,
+    locationServicesEnabled: Boolean,
+    errorReason: LocationFailureReason?,
+    onAllowLocation: () -> Unit,
+    onOpenLocationSettings: () -> Unit,
+    onOpenAppSettings: () -> Unit,
+    onRetryGps: () -> Unit,
+    onChooseCity: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    val message = when {
+        !hasPermission -> "Location permission is off — allow GPS or pick a city manually."
+        !locationServicesEnabled || errorReason == LocationFailureReason.GPS_DISABLED ->
+            "Device Location Services (GPS) are turned off."
+        errorReason == LocationFailureReason.TIMEOUT || errorReason == LocationFailureReason.SERVICE_UNAVAILABLE ->
+            "GPS signal timed out — showing saved location."
+        else -> null
+    } ?: return
+
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.goldAccent.copy(alpha = 0.45f)),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = IslamicIcons.AlertTriangle,
+                    contentDescription = null,
+                    tint = colors.goldAccent,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textPrimary,
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                when {
+                    !hasPermission -> {
+                        OutlinedButton(
+                            onClick = onAllowLocation,
+                            border = BorderStroke(1.dp, colors.primaryGreen),
+                        ) {
+                            Text("Allow GPS", color = colors.primaryGreen)
+                        }
+                        TextButton(onClick = onOpenAppSettings) {
+                            Text("App settings", color = colors.textMuted)
+                        }
+                    }
+                    !locationServicesEnabled || errorReason == LocationFailureReason.GPS_DISABLED -> {
+                        OutlinedButton(
+                            onClick = onOpenLocationSettings,
+                            border = BorderStroke(1.dp, colors.primaryGreen),
+                        ) {
+                            Text("Location settings", color = colors.primaryGreen)
+                        }
+                    }
+                    else -> {
+                        OutlinedButton(
+                            onClick = onRetryGps,
+                            border = BorderStroke(1.dp, colors.primaryGreen),
+                        ) {
+                            Text("Retry GPS", color = colors.primaryGreen)
+                        }
+                    }
+                }
+                TextButton(onClick = onChooseCity) {
+                    Text("Choose city", color = colors.goldAccent)
+                }
+            }
+        }
     }
 }
 

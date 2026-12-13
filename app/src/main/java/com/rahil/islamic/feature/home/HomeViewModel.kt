@@ -7,9 +7,11 @@ import com.rahil.islamic.audio.QuranAudioController
 import com.rahil.islamic.data.audio.ReciterCatalog
 import com.rahil.islamic.data.dailyayah.DailyAyahRepository
 import com.rahil.islamic.domain.DailyAyahCatalog
+import com.rahil.islamic.domain.LocationFailureReason
+import com.rahil.islamic.domain.LocationResolver
+import com.rahil.islamic.domain.LocationSource
 import com.rahil.islamic.domain.PrayerTimeProvider
 import com.rahil.islamic.domain.model.DailyAyah
-import com.rahil.islamic.domain.model.PresetCities
 import com.rahil.islamic.domain.model.ThemeMode
 import com.rahil.islamic.domain.model.UserLocation
 import com.rahil.islamic.domain.repository.AppPreferences
@@ -20,7 +22,6 @@ import com.rahil.islamic.domain.repository.RecitersRepository
 import com.rahil.islamic.feature.widget.PrayerTimesWidgetProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -55,6 +56,7 @@ class HomeViewModel @Inject constructor(
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private var cachedGpsLocation: UserLocation? = null
+    private var lastGpsAttemptEpochMs: Long = 0L
     private var latestPrefs: AppPreferences = AppPreferences()
     private var lastWidgetSyncKey: String? = null
 
@@ -138,7 +140,13 @@ class HomeViewModel @Inject constructor(
     /** Called when location permission is granted from the Home screen banner or launch prompt. */
     fun onLocationPermissionResult(granted: Boolean) {
         val hasPerm = granted || locationRepository.hasLocationPermission()
-        _uiState.update { it.copy(hasLocationPermission = hasPerm) }
+        _uiState.update {
+            it.copy(
+                hasLocationPermission = hasPerm,
+                locationServicesEnabled = locationRepository.isLocationServicesEnabled(),
+                locationErrorReason = if (hasPerm) null else LocationFailureReason.PERMISSION_DENIED,
+            )
+        }
         if (hasPerm) {
             viewModelScope.launch {
                 preferencesRepository.setUseDeviceLocation(true)
@@ -147,11 +155,52 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** Refreshes permission, GPS status, and prayer schedule when returning from background/settings. */
+    fun onResumeLifecycle() {
+        val hasPerm = locationRepository.hasLocationPermission()
+        val servicesEnabled = locationRepository.isLocationServicesEnabled()
+        val prev = _uiState.value
+        val staleGps = (System.currentTimeMillis() - lastGpsAttemptEpochMs) > GPS_STALE_INTERVAL_MS
+        val becameAvailable = (!prev.hasLocationPermission && hasPerm) ||
+            (!prev.locationServicesEnabled && servicesEnabled)
+
+        _uiState.update {
+            it.copy(
+                hasLocationPermission = hasPerm,
+                locationServicesEnabled = servicesEnabled,
+                locationErrorReason = if (hasPerm && servicesEnabled && it.locationErrorReason == LocationFailureReason.GPS_DISABLED) {
+                    null
+                } else {
+                    it.locationErrorReason
+                },
+            )
+        }
+        recomputeSchedule()
+        if (latestPrefs.useDeviceLocation && hasPerm && servicesEnabled && (cachedGpsLocation == null || becameAvailable || staleGps)) {
+            viewModelScope.launch { fetchDeviceLocation() }
+        }
+    }
+
+    /** Manually retries device GPS fix. */
+    fun refreshDeviceLocation() {
+        viewModelScope.launch { fetchDeviceLocation() }
+    }
+
     /** Selects a preset city from the Home city sheet. */
     fun selectPresetCity(cityId: String) {
         viewModelScope.launch {
             preferencesRepository.setManualCityId(cityId)
             preferencesRepository.setUseDeviceLocation(false)
+            _uiState.update { it.copy(locationErrorReason = null) }
+        }
+    }
+
+    /** Saves manual custom latitude/longitude coordinates and optional label. */
+    fun saveCustomCoordinates(latitude: Double, longitude: Double, label: String?) {
+        if (!LocationResolver.validateCoordinates(latitude, longitude)) return
+        viewModelScope.launch {
+            preferencesRepository.saveCustomLocation(latitude, longitude, label)
+            _uiState.update { it.copy(locationErrorReason = null) }
         }
     }
 
@@ -170,6 +219,10 @@ class HomeViewModel @Inject constructor(
             preferencesRepository.setUseDeviceLocation(true)
             if (locationRepository.hasLocationPermission()) {
                 fetchDeviceLocation()
+            } else {
+                _uiState.update {
+                    it.copy(locationErrorReason = LocationFailureReason.PERMISSION_DENIED)
+                }
             }
         }
     }
@@ -202,14 +255,27 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs ->
                 val hasPerm = locationRepository.hasLocationPermission()
+                val servicesEnabled = locationRepository.isLocationServicesEnabled()
                 val shouldFetchGps = prefs.useDeviceLocation &&
                     hasPerm &&
+                    servicesEnabled &&
                     cachedGpsLocation == null
                 val shouldPrompt = prefs.useDeviceLocation &&
                     !hasPerm &&
                     !prefs.hasPromptedLocationOnLaunch
                 latestPrefs = prefs
-                _uiState.update { it.copy(shouldPromptLocationOnLaunch = shouldPrompt) }
+                _uiState.update {
+                    it.copy(
+                        shouldPromptLocationOnLaunch = shouldPrompt,
+                        locationServicesEnabled = servicesEnabled,
+                        locationErrorReason = when {
+                            !prefs.useDeviceLocation -> null
+                            prefs.useDeviceLocation && hasPerm && !servicesEnabled -> LocationFailureReason.GPS_DISABLED
+                            prefs.useDeviceLocation && hasPerm && servicesEnabled && it.locationErrorReason == LocationFailureReason.GPS_DISABLED -> null
+                            else -> it.locationErrorReason
+                        },
+                    )
+                }
                 recomputeSchedule()
                 if (shouldFetchGps) {
                     fetchDeviceLocation()
@@ -219,15 +285,67 @@ class HomeViewModel @Inject constructor(
     }
 
     private suspend fun fetchDeviceLocation() {
-        _uiState.update { it.copy(isResolvingLocation = true) }
+        lastGpsAttemptEpochMs = System.currentTimeMillis()
+        val servicesEnabled = locationRepository.isLocationServicesEnabled()
+        if (!locationRepository.hasLocationPermission()) {
+            _uiState.update {
+                it.copy(
+                    hasLocationPermission = false,
+                    locationServicesEnabled = servicesEnabled,
+                    isResolvingLocation = false,
+                    locationErrorReason = LocationFailureReason.PERMISSION_DENIED,
+                )
+            }
+            recomputeSchedule()
+            return
+        }
+        if (!servicesEnabled) {
+            _uiState.update {
+                it.copy(
+                    hasLocationPermission = true,
+                    locationServicesEnabled = false,
+                    isResolvingLocation = false,
+                    locationErrorReason = LocationFailureReason.GPS_DISABLED,
+                )
+            }
+            recomputeSchedule()
+            return
+        }
+
+        _uiState.update {
+            it.copy(
+                hasLocationPermission = true,
+                locationServicesEnabled = true,
+                isResolvingLocation = true,
+                locationErrorReason = null,
+            )
+        }
         locationRepository.getCurrentLocation()
             .onSuccess { location ->
                 cachedGpsLocation = location
-                _uiState.update { it.copy(isResolvingLocation = false) }
+                preferencesRepository.saveLastGpsLocation(
+                    latitude = location.latitude,
+                    longitude = location.longitude,
+                    altitudeMeters = location.altitudeMeters,
+                    cityName = location.cityName,
+                )
+                _uiState.update {
+                    it.copy(
+                        isResolvingLocation = false,
+                        locationErrorReason = null,
+                    )
+                }
                 recomputeSchedule()
             }
-            .onFailure {
-                _uiState.update { it.copy(isResolvingLocation = false) }
+            .onFailure { error ->
+                _uiState.update {
+                    it.copy(
+                        isResolvingLocation = false,
+                        locationServicesEnabled = locationRepository.isLocationServicesEnabled(),
+                        locationErrorReason = LocationResolver.classifyError(error),
+                    )
+                }
+                recomputeSchedule()
             }
     }
 
@@ -243,13 +361,17 @@ class HomeViewModel @Inject constructor(
     private fun recomputeSchedule() {
         val prefs = latestPrefs
         val hasPerm = locationRepository.hasLocationPermission()
-        val gps = if (prefs.useDeviceLocation && hasPerm) cachedGpsLocation else null
-        val manualCity = PresetCities.ALL.firstOrNull { it.id == prefs.manualCityId } ?: PresetCities.DEFAULT
+        val servicesEnabled = locationRepository.isLocationServicesEnabled()
+        val liveGps = if (prefs.useDeviceLocation && hasPerm) cachedGpsLocation else null
+        val resolved = LocationResolver.resolve(
+            prefs = prefs,
+            liveGps = liveGps,
+        )
 
-        val lat = gps?.latitude ?: manualCity.latitude
-        val lon = gps?.longitude ?: manualCity.longitude
-        val zoneId = if (gps != null) ZoneId.systemDefault() else ZoneId.of(manualCity.timeZoneId)
-        val label = gps?.cityName ?: manualCity.displayLabel
+        val lat = resolved.latitude
+        val lon = resolved.longitude
+        val zoneId = resolved.zoneId
+        val label = resolved.label
         val now = System.currentTimeMillis()
 
         val schedule = PrayerTimeProvider.computeSchedule(
@@ -267,8 +389,18 @@ class HomeViewModel @Inject constructor(
         _uiState.update {
             it.copy(
                 locationLabel = label,
-                isUsingDeviceLocation = gps != null,
+                locationSource = resolved.source,
+                isUsingDeviceLocation = resolved.source == LocationSource.LIVE_GPS ||
+                    resolved.source == LocationSource.CACHED_GPS,
+                isGpsPreferenceEnabled = prefs.useDeviceLocation,
                 hasLocationPermission = hasPerm,
+                locationServicesEnabled = servicesEnabled,
+                manualCityId = prefs.manualCityId,
+                useCustomCoordinates = prefs.useCustomCoordinates,
+                customLatitude = prefs.customLatitude,
+                customLongitude = prefs.customLongitude,
+                customLocationLabel = prefs.customLocationLabel,
+                lastGpsLabel = prefs.lastGpsCityName,
                 latitude = lat,
                 longitude = lon,
                 zoneId = zoneId,
@@ -301,5 +433,9 @@ class HomeViewModel @Inject constructor(
                 )
             }
         }
+    }
+
+    private companion object {
+        const val GPS_STALE_INTERVAL_MS = 15 * 60 * 1000L
     }
 }

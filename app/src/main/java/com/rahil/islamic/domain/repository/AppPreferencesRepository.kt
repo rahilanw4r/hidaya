@@ -30,6 +30,15 @@ data class AppPreferences(
     val useDeviceLocation: Boolean = true,
     val hasPromptedLocationOnLaunch: Boolean = false,
     val manualCityId: String = PresetCities.DEFAULT.id,
+    val useCustomCoordinates: Boolean = false,
+    val customLatitude: Double? = null,
+    val customLongitude: Double? = null,
+    val customLocationLabel: String? = null,
+    val lastGpsLatitude: Double? = null,
+    val lastGpsLongitude: Double? = null,
+    val lastGpsAltitudeMeters: Double? = null,
+    val lastGpsCityName: String? = null,
+    val lastGpsUpdatedEpochMillis: Long? = null,
     val prayerNotificationsEnabled: Boolean = false,
     val surahKahfReminderEnabled: Boolean = false,
 )
@@ -56,6 +65,14 @@ interface AppPreferencesRepository {
     suspend fun setUseDeviceLocation(enabled: Boolean)
     suspend fun setHasPromptedLocationOnLaunch(prompted: Boolean)
     suspend fun setManualCityId(cityId: String)
+    suspend fun saveCustomLocation(latitude: Double, longitude: Double, label: String?)
+    suspend fun saveLastGpsLocation(
+        latitude: Double,
+        longitude: Double,
+        altitudeMeters: Double?,
+        cityName: String?,
+        updatedAtMillis: Long = System.currentTimeMillis(),
+    )
     suspend fun setPrayerNotificationsEnabled(enabled: Boolean)
     suspend fun setSurahKahfReminderEnabled(enabled: Boolean)
     suspend fun resetAllToDefaults()
