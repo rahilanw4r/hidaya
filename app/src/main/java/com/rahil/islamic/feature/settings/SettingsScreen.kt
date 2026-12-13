@@ -1144,7 +1144,7 @@ private fun OptionsSheetContent(
             contentPadding = PaddingValues(vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            items(options) { option ->
+            items(options, key = { it.label }) { option ->
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = if (option.selected) {

@@ -225,6 +225,14 @@ abstract class DatabaseModule {
             }
         }
 
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_hadiths_collection_id_hadith_sort ON hadiths(collection_id, hadith_sort)",
+                )
+            }
+        }
+
         @Provides
         @Singleton
         fun provideIslamicDatabase(
@@ -235,7 +243,7 @@ abstract class DatabaseModule {
                 IslamicDatabase::class.java,
                 "islamic.db",
             )
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .build()
         }
 
