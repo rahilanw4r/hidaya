@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -33,14 +34,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -85,14 +87,6 @@ fun HidayaSplashOverlay(
             easing = FastOutSlowInEasing,
         ),
         label = "splash_halo_scale",
-    )
-    val starRotation by animateFloatAsState(
-        targetValue = if (bloomed) 0f else -12f,
-        animationSpec = tween(
-            durationMillis = if (reduceMotion) 0 else 700,
-            easing = FastOutSlowInEasing,
-        ),
-        label = "splash_star_rotation",
     )
 
     AnimatedVisibility(
@@ -156,54 +150,26 @@ fun HidayaSplashOverlay(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center,
                 ) {
-                    Canvas(
+                    Box(
                         modifier = Modifier
-                            .size(136.dp)
+                            .size(164.dp)
                             .scale(haloScale),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        val center = Offset(size.width / 2f, size.height / 2f)
-                        drawCircle(
-                            color = Color(0xFF14513A).copy(alpha = 0.55f),
-                            radius = size.minDimension * 0.48f,
-                            center = center,
-                        )
-                        drawCircle(
-                            color = DarkGoldAccent.copy(alpha = 0.30f),
-                            radius = size.minDimension * 0.48f,
-                            center = center,
-                            style = Stroke(width = 1.25.dp.toPx()),
-                        )
-
-                        val side = size.minDimension * 0.54f
-                        val topLeft = Offset((size.width - side) / 2f, (size.height - side) / 2f)
-                        val starStroke = Stroke(width = 2.4.dp.toPx())
-
-                        rotate(degrees = starRotation, pivot = center) {
-                            drawRect(
-                                color = DarkGoldAccent,
-                                topLeft = topLeft,
-                                size = Size(side, side),
-                                style = starStroke,
+                        Canvas(modifier = Modifier.fillMaxSize()) {
+                            drawCircle(
+                                color = DarkGoldAccent.copy(alpha = 0.22f),
+                                radius = size.minDimension * 0.49f,
+                                style = Stroke(width = 1.25.dp.toPx()),
                             )
                         }
-                        rotate(degrees = 45f + starRotation, pivot = center) {
-                            drawRect(
-                                color = DarkGoldAccent,
-                                topLeft = topLeft,
-                                size = Size(side, side),
-                                style = starStroke,
-                            )
-                        }
-
-                        drawCircle(
-                            color = PrimaryGreen.copy(alpha = 0.35f),
-                            radius = size.minDimension * 0.14f,
-                            center = center,
-                        )
-                        drawCircle(
-                            color = PrimaryGreen,
-                            radius = size.minDimension * 0.085f,
-                            center = center,
+                        Image(
+                            painter = painterResource(id = R.drawable.hidaya_logo_emblem),
+                            contentDescription = appTitle,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .size(144.dp)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp)),
                         )
                     }
 
