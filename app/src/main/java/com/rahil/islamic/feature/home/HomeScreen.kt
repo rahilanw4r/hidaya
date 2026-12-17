@@ -364,6 +364,7 @@ fun HomeScreen(
                 )
                 PrayerTimetableCard(
                     entries = schedule.entries,
+                    sunsetEpochMillis = schedule.sunsetEpochMillis,
                     zoneId = uiState.zoneId,
                     use24HourClock = uiState.use24HourClock,
                 )
@@ -865,6 +866,7 @@ private fun QuickActionCard(
 @Composable
 private fun PrayerTimetableCard(
     entries: List<PrayerTimeEntry>,
+    sunsetEpochMillis: Long,
     zoneId: ZoneId,
     use24HourClock: Boolean,
 ) {
@@ -883,6 +885,17 @@ private fun PrayerTimetableCard(
     ) {
         Column(modifier = Modifier.padding(vertical = 6.dp)) {
             entries.forEachIndexed { index, entry ->
+                if (entry.type == PrayerType.MAGHRIB && sunsetEpochMillis > 0L) {
+                    SolarMilestoneRow(
+                        label = stringResource(R.string.prayer_sunset),
+                        icon = IslamicIcons.Sunset,
+                        formattedTime = formatter.format(Instant.ofEpochMilli(sunsetEpochMillis)),
+                    )
+                    HorizontalDivider(
+                        color = colors.outline.copy(alpha = 0.6f),
+                        modifier = Modifier.padding(horizontal = 18.dp),
+                    )
+                }
                 PrayerTimeRow(
                     entry = entry,
                     formattedTime = formatter.format(Instant.ofEpochMilli(entry.timeEpochMillis)),
@@ -894,6 +907,57 @@ private fun PrayerTimetableCard(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun SolarMilestoneRow(
+    label: String,
+    icon: ImageVector,
+    formattedTime: String,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        color = Color.Transparent,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 48.dp)
+                .padding(horizontal = 14.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = colors.textMuted,
+                    modifier = Modifier.size(18.dp),
+                )
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textMuted,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+            Text(
+                text = formattedTime,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontFeatureSettings = "tnum",
+                ),
+                color = colors.textPrimary,
+                fontWeight = FontWeight.Medium,
+            )
         }
     }
 }

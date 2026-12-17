@@ -157,7 +157,11 @@ fun RecitersScreen(
                         }
                     }
                 } else {
-                    items(uiState.filteredReciters, key = { "filtered_${it.id}" }) { reciter ->
+                    items(
+                        items = uiState.filteredReciters,
+                        key = { "filtered_${it.id}" },
+                        contentType = { "reciter_row" },
+                    ) { reciter ->
                         ReciterListRowCard(
                             reciter = reciter,
                             onClick = { onOpenReciter(reciter.id) },
@@ -368,7 +372,11 @@ private fun ReciterHorizontalRow(
 ) {
     val colors = IslamicThemeTokens.colors
     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        items(reciters, key = { it.id }) { reciter ->
+        items(
+            items = reciters,
+            key = { it.id },
+            contentType = { "reciter_card" },
+        ) { reciter ->
             Surface(
                 modifier = Modifier
                     .width(176.dp)
@@ -522,28 +530,47 @@ fun reciterPortraitDrawableRes(reciterId: Int): Int? = when (reciterId) {
     7 -> R.drawable.reciter_afasy
     3 -> R.drawable.reciter_sudais
     10 -> R.drawable.reciter_shuraim
+    4 -> R.drawable.reciter_shatri
+    5 -> R.drawable.reciter_rifai
     97 -> R.drawable.reciter_dosari
+    161 -> R.drawable.reciter_tunaiji
     1001 -> R.drawable.reciter_muaiqly
     1002 -> R.drawable.reciter_ghamdi
     1003 -> R.drawable.reciter_hudhaify
+    1004 -> R.drawable.reciter_bukhatir
     1, 2 -> R.drawable.reciter_abdulbaset
     6, 12 -> R.drawable.reciter_husary
     8, 9 -> R.drawable.reciter_minshawi
     1005 -> R.drawable.reciter_mustafa
+    1006 -> R.drawable.reciter_noreen
     1007 -> R.drawable.reciter_zain
+    1008 -> R.drawable.reciter_qazabri
+    1009 -> R.drawable.reciter_abbad
     1010 -> R.drawable.reciter_baleela
     1011 -> R.drawable.reciter_qatami
     1012 -> R.drawable.reciter_juhany
     1013 -> R.drawable.reciter_alijaber
     1014 -> R.drawable.reciter_ayyub
     1015 -> R.drawable.reciter_ajmi
+    1016 -> R.drawable.reciter_abkr
     1017 -> R.drawable.reciter_banna
     1018 -> R.drawable.reciter_jibreel
     1019 -> R.drawable.reciter_koshi
+    1020 -> R.drawable.reciter_benkirane
+    1021 -> R.drawable.reciter_gharbi
+    1022 -> R.drawable.reciter_jazairi
+    1023 -> R.drawable.reciter_sohaib
+    1024 -> R.drawable.reciter_osman
     1025 -> R.drawable.reciter_suwayd
     1026 -> R.drawable.reciter_hawwa
     1027 -> R.drawable.reciter_raad
+    1028 -> R.drawable.reciter_taher
     1029 -> R.drawable.reciter_soufi
+    1030 -> R.drawable.reciter_dokali
+    1031 -> R.drawable.reciter_wadee
+    1032 -> R.drawable.reciter_alijon
+    1033 -> R.drawable.reciter_sanankoua
+    1034 -> R.drawable.reciter_kameny
     1035 -> R.drawable.reciter_budair
     1036 -> R.drawable.reciter_qasim
     1037 -> R.drawable.reciter_kalbani

@@ -40,6 +40,7 @@ import com.rahil.islamic.domain.model.AppLanguage
 import com.rahil.islamic.domain.model.ThemeMode
 import com.rahil.islamic.domain.repository.AppPreferences
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
+import com.rahil.islamic.feature.widget.TasbihWidgetProvider
 import dagger.hilt.android.AndroidEntryPoint
 import java.util.Locale
 import javax.inject.Inject
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity() {
     lateinit var monetizationManager: MonetizationManager
 
     private var pendingQuranTargetState by mutableStateOf<Pair<Int, Int>?>(null)
+    private var pendingRouteState by mutableStateOf<String?>(null)
 
     override fun onStart() {
         super.onStart()
@@ -63,10 +65,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        parsePendingQuranTarget(intent)
+        parsePendingTargets(intent)
     }
 
-    private fun parsePendingQuranTarget(intent: Intent?) {
+    private fun parsePendingTargets(intent: Intent?) {
         val surahId = intent?.getIntExtra(QuranReminderWorker.EXTRA_OPEN_SURAH_ID, 0) ?: 0
         val ayahNum = intent?.getIntExtra(QuranReminderWorker.EXTRA_OPEN_AYAH_NUMBER, 0) ?: 0
         if (surahId in 1..114 && ayahNum > 0) {
@@ -74,11 +76,16 @@ class MainActivity : ComponentActivity() {
             intent?.removeExtra(QuranReminderWorker.EXTRA_OPEN_SURAH_ID)
             intent?.removeExtra(QuranReminderWorker.EXTRA_OPEN_AYAH_NUMBER)
         }
+        val route = intent?.getStringExtra(TasbihWidgetProvider.EXTRA_OPEN_ROUTE)
+        if (!route.isNullOrBlank()) {
+            pendingRouteState = route
+            intent.removeExtra(TasbihWidgetProvider.EXTRA_OPEN_ROUTE)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        parsePendingQuranTarget(intent)
+        parsePendingTargets(intent)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
@@ -165,6 +172,8 @@ class MainActivity : ComponentActivity() {
                         IslamicAppShell(
                             pendingQuranTarget = pendingQuranTargetState,
                             onConsumedPendingQuranTarget = { pendingQuranTargetState = null },
+                            pendingRoute = pendingRouteState,
+                            onConsumedPendingRoute = { pendingRouteState = null },
                         )
                         HidayaSplashOverlay(
                             visible = showSplash,

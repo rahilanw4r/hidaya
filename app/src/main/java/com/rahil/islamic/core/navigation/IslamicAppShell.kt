@@ -71,6 +71,8 @@ import com.rahil.islamic.feature.tools.ZakatScreen
 fun IslamicAppShell(
     pendingQuranTarget: Pair<Int, Int>? = null,
     onConsumedPendingQuranTarget: () -> Unit = {},
+    pendingRoute: String? = null,
+    onConsumedPendingRoute: () -> Unit = {},
     modifier: Modifier = Modifier,
     audioPlayerViewModel: AudioPlayerViewModel = hiltViewModel(),
 ) {
@@ -89,6 +91,15 @@ fun IslamicAppShell(
             val (surahId, ayahNumber) = pendingQuranTarget
             navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
             onConsumedPendingQuranTarget()
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(pendingRoute) {
+        if (!pendingRoute.isNullOrBlank()) {
+            navController.navigate(pendingRoute) {
+                launchSingleTop = true
+            }
+            onConsumedPendingRoute()
         }
     }
 
