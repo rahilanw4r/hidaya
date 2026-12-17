@@ -90,6 +90,46 @@
                 android:resource="@xml/daily_ayah_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".feature.widget.NextPrayerCompactWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_next_prayer_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/next_prayer_compact_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".feature.widget.TasbihWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_tasbih_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.bootscreen.hidaya.ACTION_TASBIH_INCREMENT" />
+                <action android:name="com.bootscreen.hidaya.ACTION_TASBIH_RESET" />
+                <action android:name="com.bootscreen.hidaya.ACTION_TASBIH_NEXT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tasbih_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".feature.widget.AsmaUlHusnaWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_names_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.bootscreen.hidaya.ACTION_NEXT_ASMA_NAME" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/asma_ul_husna_widget_info" />
+        </receiver>
+
         <service
             android:name=".audio.QuranAudioService"
             android:exported="true"

@@ -63,17 +63,35 @@ class RecitersViewModel @Inject constructor(
     private val searchQuery = MutableStateFlow("")
     private val selectedCountry = MutableStateFlow(RecitersUiState.ALL_COUNTRIES)
 
+    private data class ReciterDirectoryBase(
+        val reciters: List<ReciterInfo>,
+        val countries: List<String>,
+        val reciterOfTheDay: ReciterInfo?,
+        val popularReciters: List<ReciterInfo>,
+        val favouriteReciters: List<ReciterInfo>,
+        val groupedByCountry: Map<String, List<ReciterInfo>>,
+    )
+
+    private val directoryBaseFlow = recitersRepository.observeReciters().map { reciters ->
+        ReciterDirectoryBase(
+            reciters = reciters,
+            countries = listOf(RecitersUiState.ALL_COUNTRIES) +
+                reciters.map { it.country }.distinct().sorted(),
+            reciterOfTheDay = recitersRepository.reciterOfTheDay(reciters),
+            popularReciters = reciters.filter { it.isPopular },
+            favouriteReciters = reciters.filter { it.isFavourite },
+            groupedByCountry = reciters.groupBy { it.country },
+        )
+    }
+
     /** Observable directory state for [RecitersScreen]. */
     val uiState: StateFlow<RecitersUiState> = combine(
-        recitersRepository.observeReciters(),
+        directoryBaseFlow,
         searchQuery,
         selectedCountry,
-    ) { reciters, query, country ->
-        val countries = listOf(RecitersUiState.ALL_COUNTRIES) +
-            reciters.map { it.country }.distinct().sorted()
+    ) { base, query, country ->
         val trimmed = query.trim()
-
-        val filtered = reciters.filter { reciter ->
+        val filtered = base.reciters.filter { reciter ->
             val matchesCountry = country == RecitersUiState.ALL_COUNTRIES || reciter.country == country
             val matchesQuery = trimmed.isEmpty() ||
                 reciter.name.contains(trimmed, ignoreCase = true) ||
@@ -85,11 +103,11 @@ class RecitersViewModel @Inject constructor(
         RecitersUiState(
             searchQuery = query,
             selectedCountry = country,
-            countries = countries,
-            reciterOfTheDay = recitersRepository.reciterOfTheDay(reciters),
-            popularReciters = reciters.filter { it.isPopular },
-            favouriteReciters = reciters.filter { it.isFavourite },
-            groupedByCountry = reciters.groupBy { it.country },
+            countries = base.countries,
+            reciterOfTheDay = base.reciterOfTheDay,
+            popularReciters = base.popularReciters,
+            favouriteReciters = base.favouriteReciters,
+            groupedByCountry = base.groupedByCountry,
             filteredReciters = filtered,
         )
     }.stateIn(

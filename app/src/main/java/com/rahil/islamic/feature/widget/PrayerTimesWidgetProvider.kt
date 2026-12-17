@@ -71,6 +71,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             if (ids.isNotEmpty()) {
                 updateWidgets(context, manager, ids)
             }
+            NextPrayerCompactWidgetProvider.refreshWidgets(context)
         }
 
         private fun updateWidgets(
@@ -115,6 +116,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             if (ids.isNotEmpty()) {
                 updateWidgets(context, manager, ids)
             }
+            NextPrayerCompactWidgetProvider.refreshWidgets(context)
         }
 
         private fun buildRemoteViews(
@@ -153,6 +155,17 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             fun timeOf(type: PrayerType): String = timesByType[type]?.let {
                 formatter.format(Instant.ofEpochMilli(it.timeEpochMillis))
             } ?: "--:--"
+
+            val sunriseText = timeOf(PrayerType.SUNRISE)
+            val sunsetText = if (schedule.sunsetEpochMillis > 0L) {
+                formatter.format(Instant.ofEpochMilli(schedule.sunsetEpochMillis))
+            } else {
+                timeOf(PrayerType.MAGHRIB)
+            }
+            views.setTextViewText(
+                R.id.widget_solar_line,
+                "${locContext.getString(R.string.prayer_sunrise)} $sunriseText  •  ${locContext.getString(R.string.prayer_sunset)} $sunsetText",
+            )
 
             views.setTextViewText(R.id.widget_fajr_time, timeOf(PrayerType.FAJR))
             views.setTextViewText(R.id.widget_dhuhr_time, timeOf(PrayerType.DHUHR))

@@ -121,6 +121,7 @@ data class PrayerTimeEntry(
  */
 data class DailyPrayerSchedule(
     val entries: List<PrayerTimeEntry>,
+    val sunsetEpochMillis: Long = 0L,
     val currentPrayer: PrayerType?,
     val nextPrayer: PrayerType,
     val nextPrayerTimeEpochMillis: Long,

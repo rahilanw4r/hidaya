@@ -13,6 +13,7 @@
     <!-- Prayers & Enums -->
     <string name="prayer_fajr">İmsak / Sabah</string>
     <string name="prayer_sunrise">Güneş</string>
+    <string name="prayer_sunset">Gün Batımı</string>
     <string name="prayer_dhuhr">Öğle</string>
     <string name="prayer_asr">İkindi</string>
     <string name="prayer_maghrib">Akşam</string>
@@ -228,6 +229,11 @@
     <string name="daily_ayah_widget_title">GÜNÜN AYETİ • آية اليوم</string>
     <string name="widget_refresh">Sonraki</string>
     <string name="widget_next_prayer_prefix">Sıradaki: %1$s</string>
+    <string name="widget_next_prayer_title">Sıradaki Vakit</string>
+    <string name="widget_tasbih_title">Tesbih</string>
+    <string name="widget_tasbih_tap">+1</string>
+    <string name="widget_tasbih_reset">Sıfırla</string>
+    <string name="widget_names_title">Esma-ül Hüsna</string>
 
     <!-- Accessibility -->
     <string name="cd_back">Geri</string>

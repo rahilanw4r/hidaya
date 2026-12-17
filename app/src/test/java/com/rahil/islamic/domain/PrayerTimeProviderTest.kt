@@ -30,6 +30,9 @@ class PrayerTimeProviderTest {
         assertEquals(6, schedule.entries.size)
         val times = schedule.entries.map { it.timeEpochMillis }
         assertTrue(times.zipWithNext().all { (a, b) -> a < b })
+        val asrTime = schedule.entries.first { it.type == PrayerType.ASR }.timeEpochMillis
+        val maghribTime = schedule.entries.first { it.type == PrayerType.MAGHRIB }.timeEpochMillis
+        assertTrue(schedule.sunsetEpochMillis in (asrTime + 1)..maghribTime)
         assertEquals(PrayerType.DHUHR, schedule.currentPrayer)
         assertEquals(PrayerType.ASR, schedule.nextPrayer)
     }

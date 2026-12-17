@@ -7,8 +7,11 @@ import androidx.lifecycle.viewModelScope
 import com.rahil.islamic.data.dailyayah.DailyAyahRepository
 import com.rahil.islamic.data.monetization.MonetizationManager
 import com.rahil.islamic.core.theme.LocalizationHelper
+import com.rahil.islamic.feature.widget.AsmaUlHusnaWidgetProvider
 import com.rahil.islamic.feature.widget.DailyAyahWidgetProvider
+import com.rahil.islamic.feature.widget.NextPrayerCompactWidgetProvider
 import com.rahil.islamic.feature.widget.PrayerTimesWidgetProvider
+import com.rahil.islamic.feature.widget.TasbihWidgetProvider
 import com.rahil.islamic.domain.LocationResolver
 import com.rahil.islamic.domain.model.AdhanAlertMode
 import com.rahil.islamic.domain.model.AppLanguage
@@ -80,6 +83,9 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.setAppLanguage(language)
             runCatching { PrayerTimesWidgetProvider.refreshWidgets(context) }
+            runCatching { NextPrayerCompactWidgetProvider.refreshWidgets(context) }
+            runCatching { TasbihWidgetProvider.refreshWidgets(context) }
+            runCatching { AsmaUlHusnaWidgetProvider.refreshWidgets(context) }
             runCatching {
                 val ayah = dailyAyahRepository.getOrCreateTodayAyah(forceNext = false)
                 if (ayah != null) {
