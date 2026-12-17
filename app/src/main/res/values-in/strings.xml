@@ -13,6 +13,7 @@
     <!-- Prayers & Enums -->
     <string name="prayer_fajr">Subuh</string>
     <string name="prayer_sunrise">Syuruq</string>
+    <string name="prayer_sunset">Terbenam</string>
     <string name="prayer_dhuhr">Dzuhur</string>
     <string name="prayer_asr">Ashar</string>
     <string name="prayer_maghrib">Maghrib</string>
@@ -228,6 +229,11 @@
     <string name="daily_ayah_widget_title">AYAT HARIAN • آية اليوم</string>
     <string name="widget_refresh">Berikutnya</string>
     <string name="widget_next_prayer_prefix">Berikutnya: %1$s</string>
+    <string name="widget_next_prayer_title">Shalat Berikutnya</string>
+    <string name="widget_tasbih_title">Tasbih</string>
+    <string name="widget_tasbih_tap">+1</string>
+    <string name="widget_tasbih_reset">Reset</string>
+    <string name="widget_names_title">Asmaul Husna</string>
 
     <!-- Accessibility -->
     <string name="cd_back">Kembali</string>
