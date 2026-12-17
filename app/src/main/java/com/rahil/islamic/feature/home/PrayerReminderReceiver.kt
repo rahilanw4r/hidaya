@@ -87,7 +87,7 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         )
 
         val notification = NotificationCompat.Builder(context, channelId)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(R.drawable.ic_notification_hidaya)
             .setContentTitle(locContext.getString(R.string.notif_prayer_title, localizedPrayerName))
             .setContentText(locContext.getString(R.string.notif_prayer_body, localizedPrayerName))
             .setAutoCancel(true)

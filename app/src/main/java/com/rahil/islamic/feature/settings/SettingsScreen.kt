@@ -14,6 +14,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,7 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -61,7 +61,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -76,7 +78,6 @@ import com.rahil.islamic.R
 import com.rahil.islamic.core.designsystem.components.IslamicGeometricMotif
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
 import com.rahil.islamic.core.designsystem.components.LocationPickerSheetContent
-import com.rahil.islamic.core.designsystem.components.RubElHizbBadge
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
 import com.rahil.islamic.core.theme.IslamicThemeTokens
 import com.rahil.islamic.core.theme.labelRes
@@ -726,6 +727,7 @@ fun SettingsScreen(
                 )
                 SettingsSheet.ABOUT_APP -> InfoSheetContent(
                     title = "About ${stringResource(R.string.app_name)}",
+                    headerIconRes = R.drawable.hidaya_logo_emblem,
                     paragraphs = listOf(
                         "Hidaya is an independent, offline-first Islamic worship companion. Core prayer times, Qibla, Quran reading, and Adhkar stay ad-free, supported optionally by rewarded download passes and Hidaya Pro.",
                         "Updates & announcements channel: https://t.me/HidayaApp",
@@ -802,14 +804,14 @@ private fun HidayaHeroBannerCard(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.weight(1f),
                 ) {
-                    Box(
+                    Image(
+                        painter = painterResource(id = R.drawable.hidaya_logo_emblem),
+                        contentDescription = stringResource(R.string.app_name),
+                        contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .size(42.dp)
-                            .background(Color(0xFF0F1411).copy(alpha = 0.45f), CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        RubElHizbBadge(label = "", size = 30.dp)
-                    }
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(10.dp)),
+                    )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = if (monetizationState.isPro) {
@@ -1377,6 +1379,7 @@ private fun AdjustmentStepperRow(
 private fun InfoSheetContent(
     title: String,
     paragraphs: List<String>,
+    @androidx.annotation.DrawableRes headerIconRes: Int? = null,
 ) {
     val colors = IslamicThemeTokens.colors
     Column(
@@ -1387,11 +1390,26 @@ private fun InfoSheetContent(
             .padding(bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleLarge,
-            color = colors.textPrimary,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (headerIconRes != null) {
+                Image(
+                    painter = painterResource(id = headerIconRes),
+                    contentDescription = title,
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(11.dp)),
+                )
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                color = colors.textPrimary,
+            )
+        }
         paragraphs.forEach { text ->
             Text(
                 text = text,
