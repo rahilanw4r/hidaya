@@ -2,6 +2,7 @@ package com.rahil.islamic.feature.pro
 
 import android.text.format.DateUtils
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,12 +35,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rahil.islamic.R
 import com.rahil.islamic.core.designsystem.components.IslamicGeometricMotif
 import com.rahil.islamic.core.designsystem.components.IslamicScreenHeader
 import com.rahil.islamic.core.designsystem.icons.IslamicIcons
@@ -191,19 +195,14 @@ private fun ProStatusHeroCard(state: MonetizationState) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Box(
+                    Image(
+                        painter = painterResource(id = R.drawable.hidaya_logo_emblem),
+                        contentDescription = "Hidaya",
+                        contentScale = ContentScale.Fit,
                         modifier = Modifier
-                            .size(40.dp)
-                            .background(Color(0xFF0F1411).copy(alpha = 0.45f), CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = IslamicIcons.Star,
-                            contentDescription = null,
-                            tint = Color(0xFFE0B861),
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(10.dp)),
+                    )
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(
                             text = when {
