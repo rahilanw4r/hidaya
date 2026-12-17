@@ -25,6 +25,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * ViewModel driving the Home screen prayer timetable, live countdown, and city fallback.
@@ -113,11 +115,15 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             combine(
                 preferencesRepository.preferences.map { it.appLanguage }.distinctUntilChanged(),
-                dailyAyahRepository.reminderSettings,
-                quranRepository.observeBookmarks(),
-                quranRepository.observeTranslationPacks(),
+                dailyAyahRepository.reminderSettings.map { it.translationPackId }.distinctUntilChanged(),
+                quranRepository.observeBookmarks().map { list -> list.map { it.ayahKey } }.distinctUntilChanged(),
+                quranRepository.observeTranslationPacks().map { packs ->
+                    packs.filter { it.isDownloaded }.map { it.id }
+                }.distinctUntilChanged(),
             ) { _, _, _, _ -> Unit }.collect {
-                val ayah = dailyAyahRepository.getOrCreateTodayAyah(forceNext = false)
+                val ayah = withContext(Dispatchers.IO) {
+                    dailyAyahRepository.getOrCreateTodayAyah(forceNext = false)
+                }
                 _uiState.update { it.copy(dailyAyah = ayah) }
             }
         }
@@ -453,17 +459,19 @@ class HomeViewModel @Inject constructor(
         val widgetKey = "$label|$lat|$lon|${zoneId.id}|${prefs.prayerMethod}|${prefs.asrMadhab}|${prefs.use24HourClock}"
         if (lastWidgetSyncKey != widgetKey) {
             lastWidgetSyncKey = widgetKey
-            runCatching {
-                PrayerTimesWidgetProvider.syncLocationAndUpdate(
-                    context = context,
-                    locationLabel = label,
-                    latitude = lat,
-                    longitude = lon,
-                    zoneId = zoneId,
-                    method = prefs.prayerMethod,
-                    madhab = prefs.asrMadhab,
-                    use24HourClock = prefs.use24HourClock,
-                )
+            viewModelScope.launch(Dispatchers.IO) {
+                runCatching {
+                    PrayerTimesWidgetProvider.syncLocationAndUpdate(
+                        context = context,
+                        locationLabel = label,
+                        latitude = lat,
+                        longitude = lon,
+                        zoneId = zoneId,
+                        method = prefs.prayerMethod,
+                        madhab = prefs.asrMadhab,
+                        use24HourClock = prefs.use24HourClock,
+                    )
+                }
             }
         }
     }

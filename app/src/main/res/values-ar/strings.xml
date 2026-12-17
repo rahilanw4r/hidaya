@@ -13,6 +13,7 @@
     <!-- Prayers & Enums -->
     <string name="prayer_fajr">الفجر</string>
     <string name="prayer_sunrise">الشروق</string>
+    <string name="prayer_sunset">الغروب</string>
     <string name="prayer_dhuhr">الظهر</string>
     <string name="prayer_asr">العصر</string>
     <string name="prayer_maghrib">المغرب</string>
@@ -228,6 +229,11 @@
     <string name="daily_ayah_widget_title">آية اليوم</string>
     <string name="widget_refresh">التالي</string>
     <string name="widget_next_prayer_prefix">القادمة: %1$s</string>
+    <string name="widget_next_prayer_title">الصلاة القادمة</string>
+    <string name="widget_tasbih_title">المسبحة</string>
+    <string name="widget_tasbih_tap">+١</string>
+    <string name="widget_tasbih_reset">تصفير</string>
+    <string name="widget_names_title">أسماء الله الحسنى</string>
 
     <!-- Accessibility -->
     <string name="cd_back">رجوع</string>

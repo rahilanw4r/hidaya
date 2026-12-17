@@ -8,8 +8,10 @@ import com.rahil.islamic.domain.LocationResolver
 import com.rahil.islamic.domain.PrayerTimeProvider
 import com.rahil.islamic.domain.repository.AppPreferencesRepository
 import com.rahil.islamic.domain.repository.LocationRepository
+import com.rahil.islamic.feature.widget.AsmaUlHusnaWidgetProvider
 import com.rahil.islamic.feature.widget.DailyAyahWidgetProvider
 import com.rahil.islamic.feature.widget.PrayerTimesWidgetProvider
+import com.rahil.islamic.feature.widget.TasbihWidgetProvider
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
@@ -100,6 +102,8 @@ class BootAndTimezoneReceiver : BroadcastReceiver() {
                     this.action = android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE
                 }
                 context.sendBroadcast(widgetIntent)
+                runCatching { TasbihWidgetProvider.refreshWidgets(context) }
+                runCatching { AsmaUlHusnaWidgetProvider.refreshWidgets(context) }
             } finally {
                 pendingResult.finish()
             }

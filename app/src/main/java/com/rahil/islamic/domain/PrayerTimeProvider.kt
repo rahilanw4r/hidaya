@@ -122,8 +122,14 @@ object PrayerTimeProvider {
             )
         }
 
+        val totalMaghribOffsetMinutes =
+            params.prayerAdjustments.maghrib + params.methodAdjustments.maghrib
+        val sunsetEpochMillis =
+            todayPrayers.maghrib.toEpochMilliseconds() - (totalMaghribOffsetMinutes * 60_000L)
+
         return DailyPrayerSchedule(
             entries = entries,
+            sunsetEpochMillis = sunsetEpochMillis,
             currentPrayer = currentPrayer,
             nextPrayer = nextPrayer,
             nextPrayerTimeEpochMillis = nextTimeMillis,

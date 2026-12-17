@@ -13,6 +13,7 @@
     <!-- Prayers & Enums -->
     <string name="prayer_fajr">ফজর</string>
     <string name="prayer_sunrise">সূর্যোদয়</string>
+    <string name="prayer_sunset">সূর্যাস্ত</string>
     <string name="prayer_dhuhr">যোহর</string>
     <string name="prayer_asr">আসর</string>
     <string name="prayer_maghrib">মাগরিব</string>
@@ -228,6 +229,11 @@
     <string name="daily_ayah_widget_title">দৈনিক আয়াত • آية اليوم</string>
     <string name="widget_refresh">পরবর্তী</string>
     <string name="widget_next_prayer_prefix">পরবর্তী: %1$s</string>
+    <string name="widget_next_prayer_title">পরবর্তী নামাজ</string>
+    <string name="widget_tasbih_title">তাসবিহ</string>
+    <string name="widget_tasbih_tap">+১</string>
+    <string name="widget_tasbih_reset">রিসেট</string>
+    <string name="widget_names_title">আল্লাহর ৯৯ নাম</string>
 
     <!-- Accessibility -->
     <string name="cd_back">ফিরে যান</string>
