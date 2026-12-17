@@ -1,9 +1,10 @@
 <resources>
     <style name="Theme.Hidaya" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/bg_dark</item>
+        <item name="android:windowBackground">@color/splash_emerald</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 
     <color name="bg_dark">#0F1411</color>
+    <color name="splash_emerald">#06180F</color>
 </resources>
