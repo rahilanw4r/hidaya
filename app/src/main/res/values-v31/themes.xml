@@ -1,10 +1,12 @@
 <resources>
     <style name="Theme.Hidaya" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@color/bg_dark</item>
+        <item name="android:windowBackground">@color/splash_emerald</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
-        <item name="android:windowSplashScreenBackground">@color/bg_dark</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_logo</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@color/bg_dark</item>
+        <!-- Keep the OS cold-start splash clean emerald without a duplicate shrunk icon;
+             HidayaSplashOverlay renders the single unified branded entrance immediately. -->
+        <item name="android:windowSplashScreenBackground">@color/splash_emerald</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_blank</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/splash_emerald</item>
     </style>
 </resources>
