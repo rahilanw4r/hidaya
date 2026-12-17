@@ -34,12 +34,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -53,16 +52,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rahil.islamic.R
 import com.rahil.islamic.core.theme.ArabicTypography
-import com.rahil.islamic.core.theme.DarkBackground
 import com.rahil.islamic.core.theme.DarkGoldAccent
 import com.rahil.islamic.core.theme.DarkTextMuted
 import com.rahil.islamic.core.theme.DarkTextPrimary
 import com.rahil.islamic.core.theme.IslamicThemeTokens
-import com.rahil.islamic.core.theme.PrimaryGreen
 import kotlinx.coroutines.delay
 
 /**
- * Full-screen opaque dark-green and gold geometric splash overlay shown briefly on launch.
+ * Full-screen deep emerald and gold splash overlay blended seamlessly to the Hidaya emblem.
  */
 @Composable
 fun HidayaSplashOverlay(
@@ -76,36 +73,49 @@ fun HidayaSplashOverlay(
     LaunchedEffect(visible) {
         if (!visible) return@LaunchedEffect
         bloomed = true
-        delay(if (reduceMotion) 300L else 1200L)
+        delay(if (reduceMotion) 300L else 1350L)
         onDismiss()
     }
 
-    val haloScale by animateFloatAsState(
-        targetValue = if (bloomed) 1f else 0.90f,
+    val emblemScale by animateFloatAsState(
+        targetValue = if (bloomed) 1f else 0.94f,
         animationSpec = tween(
-            durationMillis = if (reduceMotion) 0 else 700,
+            durationMillis = if (reduceMotion) 0 else 650,
             easing = FastOutSlowInEasing,
         ),
-        label = "splash_halo_scale",
+        label = "splash_emblem_scale",
+    )
+    val contentAlpha by animateFloatAsState(
+        targetValue = if (bloomed) 1f else 0f,
+        animationSpec = tween(
+            durationMillis = if (reduceMotion) 0 else 520,
+            easing = FastOutSlowInEasing,
+        ),
+        label = "splash_content_alpha",
     )
 
     AnimatedVisibility(
         visible = visible,
-        exit = fadeOut(animationSpec = tween(durationMillis = if (reduceMotion) 0 else 220)),
+        exit = fadeOut(animationSpec = tween(durationMillis = if (reduceMotion) 0 else 260)),
         modifier = modifier,
     ) {
         val appTitle = stringResource(R.string.app_name)
-        // Base solid opaque DarkBackground first so no underlying UI can ever bleed through.
+        val emeraldEdge = Color(0xFF06180F)
+        val emeraldMid = Color(0xFF0A2719)
+        val emeraldCore = Color(0xFF0D3321)
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(DarkBackground)
+                .background(emeraldEdge)
                 .background(
                     Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFF0F1411),
-                            Color(0xFF132D21),
-                            Color(0xFF0F1411),
+                            emeraldEdge,
+                            emeraldMid,
+                            emeraldCore,
+                            emeraldMid,
+                            emeraldEdge,
                         ),
                     ),
                 )
@@ -119,28 +129,30 @@ fun HidayaSplashOverlay(
                 .semantics { contentDescription = appTitle },
             contentAlignment = Alignment.Center,
         ) {
-            // Subtle architectural concentric arc geometry across the backdrop
+            // Soft ambient emerald-and-gold luminescence behind the emblem with zero harsh borders or rings
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val center = Offset(size.width / 2f, size.height * 0.44f)
-                val ringStroke = Stroke(width = 1.dp.toPx())
+                val glowCenter = Offset(size.width / 2f, size.height * 0.39f)
                 drawCircle(
-                    color = DarkGoldAccent.copy(alpha = 0.08f),
-                    radius = size.minDimension * 0.46f,
-                    center = center,
-                    style = ringStroke,
-                )
-                drawCircle(
-                    color = PrimaryGreen.copy(alpha = 0.12f),
-                    radius = size.minDimension * 0.34f,
-                    center = center,
-                    style = ringStroke,
+                    brush = Brush.radialGradient(
+                        colors = listOf(
+                            Color(0xFF134830).copy(alpha = 0.60f),
+                            DarkGoldAccent.copy(alpha = 0.08f),
+                            emeraldMid.copy(alpha = 0.25f),
+                            Color.Transparent,
+                        ),
+                        center = glowCenter,
+                        radius = size.minDimension * 0.56f,
+                    ),
+                    radius = size.minDimension * 0.56f,
+                    center = glowCenter,
                 )
             }
 
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 32.dp, vertical = 28.dp),
+                    .padding(horizontal = 32.dp, vertical = 28.dp)
+                    .alpha(contentAlpha),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -152,28 +164,34 @@ fun HidayaSplashOverlay(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(164.dp)
-                            .scale(haloScale),
+                            .size(216.dp)
+                            .scale(emblemScale),
                         contentAlignment = Alignment.Center,
                     ) {
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             drawCircle(
-                                color = DarkGoldAccent.copy(alpha = 0.22f),
-                                radius = size.minDimension * 0.49f,
-                                style = Stroke(width = 1.25.dp.toPx()),
+                                brush = Brush.radialGradient(
+                                    colors = listOf(
+                                        DarkGoldAccent.copy(alpha = 0.16f),
+                                        Color(0xFF0E3A25).copy(alpha = 0.35f),
+                                        Color.Transparent,
+                                    ),
+                                    center = center,
+                                    radius = size.minDimension * 0.50f,
+                                ),
+                                radius = size.minDimension * 0.50f,
+                                center = center,
                             )
                         }
                         Image(
                             painter = painterResource(id = R.drawable.hidaya_logo_emblem),
                             contentDescription = appTitle,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier
-                                .size(144.dp)
-                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(28.dp)),
+                            modifier = Modifier.size(164.dp),
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(26.dp))
+                    Spacer(modifier = Modifier.height(18.dp))
 
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                         Text(
@@ -184,33 +202,33 @@ fun HidayaSplashOverlay(
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         HorizontalDivider(
-                            modifier = Modifier.width(36.dp),
-                            color = DarkGoldAccent.copy(alpha = 0.4f),
+                            modifier = Modifier.width(34.dp),
+                            color = DarkGoldAccent.copy(alpha = 0.38f),
                         )
                         Box(
                             modifier = Modifier
-                                .size(5.dp)
-                                .background(DarkGoldAccent.copy(alpha = 0.7f)),
+                                .size(4.dp)
+                                .background(DarkGoldAccent.copy(alpha = 0.72f)),
                         )
                         HorizontalDivider(
-                            modifier = Modifier.width(36.dp),
-                            color = DarkGoldAccent.copy(alpha = 0.4f),
+                            modifier = Modifier.width(34.dp),
+                            color = DarkGoldAccent.copy(alpha = 0.38f),
                         )
                     }
 
-                    Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
                     Text(
                         text = appTitle,
                         style = MaterialTheme.typography.displaySmall.copy(
-                            fontSize = 36.sp,
+                            fontSize = 34.sp,
                             fontWeight = FontWeight.SemiBold,
                             letterSpacing = 0.8.sp,
                         ),
@@ -223,7 +241,7 @@ fun HidayaSplashOverlay(
                     Text(
                         text = stringResource(R.string.hidaya_tagline),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = DarkTextMuted,
+                        color = Color(0xFFB5C7BD),
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -231,7 +249,7 @@ fun HidayaSplashOverlay(
                 Text(
                     text = "Offline-first • Quran • Qibla • Prayer Times",
                     style = MaterialTheme.typography.labelSmall,
-                    color = DarkTextMuted.copy(alpha = 0.72f),
+                    color = DarkTextMuted.copy(alpha = 0.68f),
                     textAlign = TextAlign.Center,
                 )
             }
