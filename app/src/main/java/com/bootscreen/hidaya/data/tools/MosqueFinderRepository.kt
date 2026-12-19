@@ -184,7 +184,7 @@ class MosqueFinderRepository @Inject constructor() {
         val conn = (URL(url).openConnection() as HttpURLConnection).apply {
             connectTimeout = 9_000
             readTimeout = 9_000
-            setRequestProperty("User-Agent", "HidayaApp/1.0 (https://github.com/rahilanw4r/islamic)")
+            setRequestProperty("User-Agent", "HidayaApp/1.0 (https://github.com/rahilanw4r/hidaya)")
         }
         return try {
             val code = conn.responseCode

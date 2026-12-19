@@ -5,7 +5,7 @@
 **Application ID:** `com.bootscreen.hidaya`  
 **Contact / Support email:** `bootsreencircle@gmail.com`  
 **Official channel:** https://t.me/HidayaApp  
-**Source repository:** https://github.com/rahilanw4r/islamic
+**Source repository:** https://github.com/rahilanw4r/hidaya
 
 ## 1. Account-Free & Worship First
 Hidaya requires **no account, login, email registration, or phone number**. Core daily worship tools — including Prayer Times, Qibla Compass, Quran Uthmani reading, Adhkar, Hisnul Muslim, Tasbih, Zakat, and the Hijri Calendar — work offline-first and remain free of forced interstitial or banner ads.
