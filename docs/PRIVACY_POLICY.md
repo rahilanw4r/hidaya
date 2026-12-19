@@ -2,7 +2,6 @@
 
 **Effective date:** December 19, 2026  
 **Developer:** BootScreen  
-**Application ID:** `com.bootscreen.hidaya`  
 **Contact / Support email:** `bootsreencircle@gmail.com`  
 **Official channel:** https://t.me/HidayaApp  
 **Source repository:** https://github.com/rahilanw4r/hidaya
