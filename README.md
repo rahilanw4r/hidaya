@@ -1,190 +1,159 @@
+<div align="center">
+
+<img src="docs/play_store_icon_512.png" alt="Hidaya App Icon" width="112" height="112" />
+
 # Hidaya
 
-**Hidaya** is a minimal, beautiful, offline-first Islamic app for Android (Kotlin + Jetpack Compose). It covers what a Muslim needs daily: Quran, reciters, Hadith, prayer times, Qibla compass with distance to the Kaaba, and more.
+**Calm, offline-first Islamic worship companion for Android.**  
+Developed by **BootScreen**
 
-> **Note to AI agents:** Read this whole file first. It is the source of truth for scope, architecture, design and build order. Build step by step, commit after each milestone, and keep the app compiling at all times.
+[![Android](https://img.shields.io/badge/Android-API%2026%2B-2E9E6B?style=flat-square&logo=android&logoColor=white)](https://github.com/rahilanw4r/hidaya/releases)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
+[![Release](https://img.shields.io/github/v/release/rahilanw4r/hidaya?style=flat-square&color=E0B861&label=Release)](https://github.com/rahilanw4r/hidaya/releases)
+[![Telegram](https://img.shields.io/badge/Telegram-@HidayaApp-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/HidayaApp)
 
-**App name:** Hidaya ("Hidaya" means guidance).
-**Developer:** BootScreen
-**Package & Application ID:** `com.bootscreen.hidaya` (aligned across Gradle namespace, Kotlin packages, and Play Store listing).
+[Download APK](https://github.com/rahilanw4r/hidaya/releases) • [Privacy Policy](docs/PRIVACY_POLICY.md) • [Telegram Channel](https://t.me/HidayaApp) • [Support](mailto:bootsreencircle@gmail.com)
+
+<br />
+
+<img src="docs/play_store_feature_graphic_1024x500.png" alt="Hidaya Feature Graphic" width="100%" />
+
+</div>
 
 ---
 
-## 1. Goals
+## About Hidaya
 
-- Clean, calm, premium-feeling UI. No clutter, no gimmicks, no generic "AI slop" look.
-- Works offline once content is downloaded.
-- Fast, battery-friendly, respectful of privacy (no tracking, no unnecessary permissions).
-- Original branding, original icons and original code. Take only the *concept* from reference apps, never their name, logo, artwork or assets.
+**Hidaya** (meaning *guidance*) is a clean, minimal, privacy-respecting Islamic app built with Kotlin and Jetpack Compose. It requires **no account, login, or tracking** — core daily worship tools work offline and on-device.
 
-## 2. Tech stack
+- **Developer:** BootScreen
+- **Package / Application ID:** `com.bootscreen.hidaya`
+- **Minimum Android Version:** Android 8.0 (API 26)
+- **Target / Compile SDK:** API 36
 
-| Area | Choice |
-|---|---|
+---
+
+## Features
+
+### Prayer Times & Qibla
+- **On-device prayer calculations** powered by `adhan-kotlin` (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Sunset, and Isha) with live countdown.
+- Configurable calculation methods, Asr madhab, high-latitude adjustment, manual minute offsets, and notification alerts.
+- **Live Qibla compass** using the device rotation vector sensor with magnetic declination correction, bearing in degrees, distance to the Kaaba (km / miles), and haptic tick within 3° alignment.
+- Automatic approximate/precise GPS detection with manual city search and coordinate entry fallback.
+
+### Qur'an & Daily Reminders
+- Complete **114 Surahs & 30 Juz** offline Uthmani text with Ayah and Mushaf-style reading modes.
+- Search by surah, juz, page, reference (e.g. `2:255`), Arabic, or translation text.
+- Bookmarks, favourites, reading progress, and daily Khatam goal tracking.
+- **Daily Ayah (آية اليوم)** card on Home with Arabic text, translation, recitation playback, bookmarking, and formatted sharing.
+- **Qur'anic Reminders** via WorkManager with randomized daily windows, quiet hours, selected days, and duplicate prevention.
+
+### Audio Recitations
+- **50 reciters** with avatar images, filtering, favourites, and surah playlists.
+- Background playback powered by **Media3 ExoPlayer & MediaSession** with lockscreen/notification controls, sleep timer, synced ayah view, and offline downloads.
+
+### Hadith Library
+- Scalable Room-backed collection library with search, collection filters, bookmarks, chapter navigation, and offline downloads.
+- Includes classical collections such as Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami' at-Tirmidhi, Sunan an-Nasa'i, Sunan Ibn Majah, Riyad as-Salihin, and An-Nawawi's 40 Hadith.
+
+### Daily Tools
+- **Tasbih** digital counter with haptic feedback
+- **Adhkar** (morning & evening) and **Hisnul Muslim**
+- **Sukoon** supplications for calm and emotional reflection
+- **99 Names of Allah (Asma ul-Husna)**
+- **Zakat calculator** with live currency rates and offline fallback
+- **Hijri calendar** & **Ramadan timetable**
+- **Nearby Mosques** finder
+
+### Home-Screen Widgets
+Five responsive Android widgets:
+- **Prayer Times** (full daily schedule with sunrise/sunset)
+- **Next Prayer Compact**
+- **Daily Ayah**
+- **Tasbih Counter**
+- **99 Names of Allah**
+
+### Themes & Localization
+- **Dark, Light, and System Default** themes with Hidaya's emerald and gold palette.
+- Multi-language support including **English, Arabic (RTL), Urdu, Turkish, Indonesian, Persian, and Bangla**.
+
+---
+
+## Privacy & Monetization
+
+- **No account required** — bookmarks, preferences, downloads, and progress stay locally on your device.
+- **Location stays on-device** — coordinates are used locally for prayer times and Qibla calculations and never sent to BootScreen servers.
+- **Optional rewarded ads & Pro tier** — core worship remains usable offline; optional offline pack passes use Google AdMob with UMP consent controls, and **Hidaya Pro** is available via Google Play Billing.
+- Read the full [Privacy Policy](docs/PRIVACY_POLICY.md) (HTML version: [docs/privacy-policy.html](docs/privacy-policy.html)).
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
 | Language | Kotlin |
-| UI | Jetpack Compose + Material 3 (heavily customised theme) |
-| Architecture | MVVM + Clean-ish layers (ui / domain / data), unidirectional data flow |
-| DI | Hilt (or Koin) |
-| Navigation | Navigation Compose, bottom bar with 5 tabs |
-| Local DB | Room (Quran text, translations, hadith, bookmarks, favourites, reading progress) |
-| Settings | DataStore |
-| Network | Retrofit/Ktor + kotlinx.serialization |
-| Audio | Media3 ExoPlayer + MediaSession (background playback, notification controls) |
-| Downloads | WorkManager |
-| Location | Fused Location Provider (city-level is enough) |
-| Prayer times | `batoulapps/adhan-kotlin` library |
-| Compass | Rotation vector sensor (SensorManager) with low-pass filter |
+| UI | Jetpack Compose + Material 3 |
+| Architecture | MVVM + Clean layering (`core` / `data` / `domain` / `feature`) |
+| DI | Hilt |
+| Persistence | Room + Jetpack DataStore |
+| Audio | Media3 ExoPlayer + MediaSession |
+| Background Work | WorkManager |
+| Prayer Math | `batoulapps/adhan-kotlin` |
+| Location & Sensors | Fused Location Provider + `SensorManager` (`TYPE_ROTATION_VECTOR`) |
 | Images | Coil |
-| Min SDK | 26 |
+| CI/CD | GitHub Actions (unit tests, lint, APK/AAB build & GitHub Releases) |
 
-iOS: if needed later, migrate shared logic to Kotlin Multiplatform + Compose Multiplatform. Start Android-only.
+---
 
-## 3. Screens (bottom navigation)
+## Project Structure
 
-### Home
-- Greeting, Hijri + Gregorian date.
-- Next prayer card with live countdown.
-- Today's five prayer times (+ sunrise), current prayer highlighted.
-- Quick actions: Qibla, Tasbih, Dua, Zakat.
-- Continue reading (last Quran position).
-- Daily ayah / daily hadith.
-
-### Quran
-- Search bar: surah name, juz, page number, or `2:255` style reference. Plus full-text search of Arabic / English / Urdu words (separate search screen).
-- "Continue reading" hero card with progress.
-- Khatam goal (daily pages target, progress ring).
-- Offline downloads card.
-- Tabs: Surahs | Juz | Favourites | Bookmarks.
-- Surah list item: number in an 8-point star badge, English name, meaning, Makki/Madani, ayah count, Arabic name, favourite star.
-- Reader modes:
-  - **Ayah mode:** Arabic (Uthmani script, optional tajweed colours) with translations underneath.
-  - **Mushaf mode:** page-by-page 604-page Madani mushaf (downloadable pack).
-- Translations: English, Urdu, Hindi, Roman Urdu (downloadable packs). Make the translation list data-driven so more can be added.
-- Per-ayah actions: play, bookmark, copy, share, tafsir (later).
-
-### Reciters
-- Search, filter chips by country.
-- Reciter of the day, Most popular, My favourites, grouped by country (horizontal rows with "See all").
-- Reciter screen: surah list, play, download, repeat, speed.
-- Mini player + full player (seek, next/prev, sleep timer).
-
-### Books (Hadith library)
-- Cards styled like book covers (own original design, colour per collection).
-- Collections: Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, Jami at-Tirmidhi, Sunan an-Nasa'i, Sunan Ibn Majah (+ Riyad as-Salihin, 40 Nawawi later).
-- Jump to hadith by number, browse by chapter, bookmarks, download for offline.
-
-### Qibla (key feature)
-- Live compass dial that rotates with the device. A clear arrow/needle points to the Kaaba.
-- Shows: **bearing in degrees**, **distance to the Kaaba in km** (and miles toggle), current city.
-- Haptic tick + colour change when the phone is aligned within about 3 degrees.
-- Accuracy warning and "calibrate by moving phone in a figure 8" hint when the sensor is unreliable.
-- Fallback to a static map/bearing if no magnetometer.
-
-### Settings
-- Appearance (Night / Light / System), app language.
-- Audio quality, surah reminders, my downloads.
-- Prayer settings: calculation method, madhab (Asr), high-latitude rule, manual adjustments, adhan sound and notifications.
-- Location (auto / manual city).
-- Feedback: report a bug, request a feature.
-- About: privacy policy, terms, version.
-
-### Extra utilities (after the core is stable)
-Tasbih counter, daily adhkar (morning/evening), dua collection, 99 Names of Allah, Hijri calendar with Islamic events, Zakat calculator, nearby mosques (map intent), Ramadan timetable.
-
-## 4. Qibla and distance math
-
-Kaaba coordinates: `lat = 21.4225`, `lon = 39.8262`.
-
-Bearing from user (phi1, lambda1) to Kaaba (phi2, lambda2), in radians:
-
-```
-dLon = lambda2 - lambda1
-y = sin(dLon) * cos(phi2)
-x = cos(phi1) * sin(phi2) - sin(phi1) * cos(phi2) * cos(dLon)
-qiblaBearing = (toDegrees(atan2(y, x)) + 360) % 360
-```
-
-Distance (haversine, R = 6371 km):
-
-```
-a = sin^2((phi2 - phi1)/2) + cos(phi1) * cos(phi2) * sin^2((lambda2 - lambda1)/2)
-distanceKm = 2 * R * asin(sqrt(a))
-```
-
-Compass: use `TYPE_ROTATION_VECTOR` -> rotation matrix -> azimuth. Apply a low-pass filter, and correct for magnetic declination using `GeomagneticField`. Needle angle = `qiblaBearing - deviceAzimuth`. Handle the 359 to 0 wraparound when animating.
-
-Put this in a pure Kotlin `QiblaCalculator` with unit tests (e.g. from Mumbai about 2,800 km, bearing about 277 degrees; sanity check against a known reference).
-
-## 5. Data sources (check licences before shipping)
-
-- Quran text, translations, tajweed: Tanzil, Quran.com API v4, or quran-json datasets. Bundle or download into Room.
-- Mushaf page images: use a source whose licence allows redistribution (e.g. the Quran.com / KFGQPC resources). Do **not** scrape.
-- Audio: Quran.com API recitations or EveryAyah. Respect each reciter's terms. Reciter photos must be licensed, so use initials/avatar placeholders until licensed images exist.
-- Hadith: sunnah.com API or the open `hadith-api` datasets (fawazahmed0). Show collection, book, hadith number and grading.
-- Prayer times: computed on-device with Adhan (no network needed).
-
-Keep every data source behind a repository interface so it can be swapped.
-
-## 6. Design system
-
-**Feel:** calm, dark-green and gold, generous spacing, soft depth. Think premium reading app, not a template.
-
-- **Colours (dark default):** background `#0F1411`, surface `#1A201C`, surface-high `#232B26`, primary green `#2E9E6B`, deep green `#14513A`, gold accent `#E0B861`, text `#F2F5F3`, muted text `#9AA6A0`. Provide a matching light theme.
-- **Typography:** Inter (UI), Amiri Quran or KFGQPC Uthmani Hafs (Arabic, large with generous line height). Big bold screen titles, quiet secondary text.
-- **Shape:** 20-28dp rounded cards, pill chips, circular icon buttons.
-- **Icons:** one consistent line-icon set (Phosphor or Lucide). No emoji in the UI. Custom 8-point star badge for surah numbers.
-- **Motion:** subtle only (shared-element on hero card, smooth compass needle, press states). Respect "reduce motion".
-- **Layout:** floating pill bottom navigation, large collapsing titles, header gradients that fade into the background.
-- **Accessibility:** text scaling, 48dp touch targets, contrast AA, TalkBack labels, RTL support for Arabic/Urdu.
-- **Anti-slop rules:** no stock gradients everywhere, no random glassmorphism, no placeholder lorem ipsum, no mismatched icon styles, no cluttered home screen. Every element must earn its place.
-
-## 7. Project structure
-
-```
+```text
 app/
   src/main/java/com/bootscreen/hidaya/
-    core/        (theme, design system, utils, di)
-    data/        (room, datastore, network, repositories)
-    domain/      (models, use cases, QiblaCalculator, PrayerTimeProvider)
-    feature/
-      home/
-      quran/
-      reciters/
-      hadith/
-      qibla/
-      settings/
-      tools/     (tasbih, adhkar, zakat, calendar)
-    audio/       (player service, media session)
+    audio/         # Media3 ExoPlayer service & notification controls
+    core/          # Theme, design system, localization, DI, utilities
+    data/          # Room DB, DataStore, networking, asset importers, repositories
+    domain/        # Pure Kotlin models, QiblaCalculator, PrayerTimeProvider
+    feature/       # home, quran, reciters, hadith, qibla, tools, widget, settings
     MainActivity.kt
+  src/test/java/com/bootscreen/hidaya/
 ```
 
-## 8. Build order (milestones)
+---
 
-1. **Scaffold:** Gradle setup, Hilt, theme, navigation shell with 5 tabs and empty screens.
-2. **Qibla:** location permission flow, calculator + tests, compass UI. (Small, high value, build early.)
-3. **Prayer times:** Adhan integration, Home screen cards, notifications and adhan alarms.
-4. **Quran data:** Room schema, import, surah/juz lists, search, ayah-mode reader, bookmarks, favourites, progress.
-5. **Downloads:** packs for translations and mushaf via WorkManager.
-6. **Audio:** reciters list, player service, background playback, downloads.
-7. **Hadith library:** collections, chapters, jump-to-number, offline.
-8. **Settings and polish:** all options, light theme, localisation, accessibility.
-9. **Extras:** tasbih, adhkar, calendar, zakat.
-10. **Release prep:** icons, Play Store listing, privacy policy, R8, tests.
+## Build From Source
 
-## 9. Permissions (keep minimal)
+Requirements: **JDK 17** and **Android SDK (API 36)**.
 
-`ACCESS_COARSE_LOCATION` (fine optional), `POST_NOTIFICATIONS`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `INTERNET`, `SCHEDULE_EXACT_ALARM` (for adhan, with fallback). Explain each permission in-app before requesting.
+```bash
+# Run unit tests
+./gradlew testDebugUnitTest
 
-## 10. Rules for AI agents working on this repo
+# Run Android lint
+./gradlew lintDebug
 
-- Keep the app building after every change; run `./gradlew assembleDebug` and unit tests.
-- Small, focused commits with clear messages.
-- Do not invent Quran text, hadith or translations. Always load from the verified data sources above.
-- Do not copy any other app's name, logo, illustrations or code.
-- Ask before adding a new dependency that is not listed here.
-- Prefer simple, readable code over clever code. Add KDoc to public APIs.
-- Religious content must be accurate; flag anything uncertain instead of guessing.
+# Build debug APK
+./gradlew assembleDebug
 
-## 11. Definition of done (v1)
+# Build release APK & Play Store AAB
+./gradlew assembleRelease bundleRelease
+```
 
-Qibla compass with bearing + km distance, accurate prayer times with notifications, full Quran with search/bookmarks/progress and translations, reciters with background audio, Hadith library, polished dark/light themes, works offline after downloads.
+> Release signing reads from a local untracked `keystore.properties` file and `keystore/` directory. Never commit keystores or passwords to Git.
+
+---
+
+## Releases & Community
+
+- **Latest Downloads:** [GitHub Releases](https://github.com/rahilanw4r/hidaya/releases)
+- **Announcements & Updates:** [t.me/HidayaApp](https://t.me/HidayaApp)
+- **Bug Reports & Feature Requests:** [bootsreencircle@gmail.com](mailto:bootsreencircle@gmail.com)
+
+---
+
+<div align="center">
+
+Developed by **BootScreen** · © 2026 Hidaya
+
+</div>
