@@ -5,7 +5,8 @@
 > **Note to AI agents:** Read this whole file first. It is the source of truth for scope, architecture, design and build order. Build step by step, commit after each milestone, and keep the app compiling at all times.
 
 **App name:** Hidaya ("Hidaya" means guidance).
-**Note:** the code package and applicationId are currently `com.rahil.islamic`. Changing it is optional and should be done once, before the first Play Store release, because the applicationId cannot change after publishing.
+**Developer:** BootScreen
+**Package & Application ID:** `com.bootscreen.hidaya` (aligned across Gradle namespace, Kotlin packages, and Play Store listing).
 
 ---
 
@@ -141,7 +142,7 @@ Keep every data source behind a repository interface so it can be swapped.
 
 ```
 app/
-  src/main/java/com/rahil/islamic/
+  src/main/java/com/bootscreen/hidaya/
     core/        (theme, design system, utils, di)
     data/        (room, datastore, network, repositories)
     domain/      (models, use cases, QiblaCalculator, PrayerTimeProvider)

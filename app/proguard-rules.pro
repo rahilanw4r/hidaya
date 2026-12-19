@@ -8,11 +8,11 @@
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
 # kotlinx.serialization runtime & generated serializers
--keep,includedescriptorclasses class com.rahil.islamic.**$$serializer { *; }
--keepclassmembers class com.rahil.islamic.** {
+-keep,includedescriptorclasses class com.bootscreen.hidaya.**$$serializer { *; }
+-keepclassmembers class com.bootscreen.hidaya.** {
     *** Companion;
 }
--keepclasseswithmembers class com.rahil.islamic.** {
+-keepclasseswithmembers class com.bootscreen.hidaya.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 -if @kotlinx.serialization.Serializable class **
@@ -34,7 +34,7 @@
 
 # Media3 & MediaSessionService
 -keep class androidx.media3.session.** { *; }
--keep class com.rahil.islamic.audio.** { *; }
+-keep class com.bootscreen.hidaya.audio.** { *; }
 
 # Adhan2 & kotlinx-datetime
 -dontwarn kotlinx.datetime.**
