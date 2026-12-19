@@ -39,11 +39,11 @@ jobs:
           if [ -n "$HIDAYA_KEYSTORE_BASE64" ]; then
             mkdir -p keystore
             echo "$HIDAYA_KEYSTORE_BASE64" | base64 --decode > keystore/hidaya-upload.jks
+            echo "HIDAYA_KEYSTORE_PATH=keystore/hidaya-upload.jks" >> "$GITHUB_ENV"
           fi
 
       - name: Run unit tests, lint, and build debug + release APK & AAB
         env:
-          HIDAYA_KEYSTORE_PATH: ${{ secrets.HIDAYA_KEYSTORE_BASE64 != '' && 'keystore/hidaya-upload.jks' || '' }}
           HIDAYA_KEYSTORE_PASSWORD: ${{ secrets.HIDAYA_KEYSTORE_PASSWORD }}
           HIDAYA_KEY_ALIAS: ${{ secrets.HIDAYA_KEY_ALIAS }}
           HIDAYA_KEY_PASSWORD: ${{ secrets.HIDAYA_KEY_PASSWORD }}
