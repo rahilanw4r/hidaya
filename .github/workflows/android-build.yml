@@ -3,13 +3,17 @@ name: Android CI
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
-    name: Test, Lint & Build APKs
+    name: Test, Lint, Build & Release
     runs-on: ubuntu-latest
 
     steps:
@@ -28,7 +32,21 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Restore optional release keystore from secrets
+        env:
+          HIDAYA_KEYSTORE_BASE64: ${{ secrets.HIDAYA_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$HIDAYA_KEYSTORE_BASE64" ]; then
+            mkdir -p keystore
+            echo "$HIDAYA_KEYSTORE_BASE64" | base64 --decode > keystore/hidaya-upload.jks
+          fi
+
       - name: Run unit tests, lint, and build debug + release APK & AAB
+        env:
+          HIDAYA_KEYSTORE_PATH: ${{ secrets.HIDAYA_KEYSTORE_BASE64 != '' && 'keystore/hidaya-upload.jks' || '' }}
+          HIDAYA_KEYSTORE_PASSWORD: ${{ secrets.HIDAYA_KEYSTORE_PASSWORD }}
+          HIDAYA_KEY_ALIAS: ${{ secrets.HIDAYA_KEY_ALIAS }}
+          HIDAYA_KEY_PASSWORD: ${{ secrets.HIDAYA_KEY_PASSWORD }}
         run: ./gradlew testDebugUnitTest lintDebug assembleDebug assembleRelease bundleRelease
 
       - name: Upload debug APK
@@ -59,3 +77,45 @@ jobs:
           name: unit-test-results
           path: app/build/reports/tests/testDebugUnitTest/
           if-no-files-found: ignore
+
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          mkdir -p release_assets
+          cp app/build/outputs/apk/debug/app-debug.apk "release_assets/Hidaya-${TAG}.apk"
+          for f in app/build/outputs/apk/release/*.apk; do
+            base="$(basename "$f")"
+            if [[ "$base" == *unsigned* ]]; then
+              cp "$f" "release_assets/Hidaya-${TAG}-release-unsigned.apk"
+            else
+              cp "$f" "release_assets/Hidaya-${TAG}-release.apk"
+            fi
+          done
+          for f in app/build/outputs/bundle/release/*.aab; do
+            cp "$f" "release_assets/Hidaya-${TAG}-playstore.aab"
+          done
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release_assets/* --clobber
+          else
+            cat > release_notes.md <<EOF
+          Initial public launch release of **Hidaya** (\`com.bootscreen.hidaya\`) by **BootScreen**.
+
+          ### Downloads
+          - \`Hidaya-${TAG}.apk\` — Ready-to-install Android APK (sideloadable).
+          - \`Hidaya-${TAG}-release*.apk\` — Shrunk R8 release APK (if suffixed \`-unsigned\`, sign with your upload key or configure \`HIDAYA_KEYSTORE_BASE64\` in repo secrets).
+          - \`Hidaya-${TAG}-playstore.aab\` — Android App Bundle for Google Play Console.
+
+          ### Links
+          - Telegram Channel: https://t.me/HidayaApp
+          - Support: bootsreencircle@gmail.com
+          - Privacy Policy: https://github.com/rahilanw4r/hidaya/blob/main/docs/PRIVACY_POLICY.md
+          EOF
+            sed -i 's/^          //' release_notes.md
+            gh release create "$TAG" release_assets/* \
+              --title "Hidaya ${TAG}" \
+              --notes-file release_notes.md \
+              --latest
+          fi
