@@ -1,91 +1,200 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy — Hidaya</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8f6">
+  <meta name="description" content="Privacy Policy for Hidaya, an Islamic worship and learning app by BootScreen Circle.">
+  <title>Privacy Policy | Hidaya</title>
   <style>
     :root {
-      --bg: #081810;
-      --card: #0e2418;
-      --border: #1e422e;
-      --gold: #e0b861;
-      --green: #2e9e6b;
-      --text: #f4f7f4;
-      --muted: #b6c8be;
+      color-scheme: light;
+      --page: #f5f7f5;
+      --surface: #ffffff;
+      --ink: #17231d;
+      --muted: #59665f;
+      --line: #e3e9e4;
+      --accent: #246b4b;
+      --accent-soft: #edf5ef;
+      --link: #205f9a;
+      --shadow: 0 18px 55px rgba(24, 48, 34, .07);
     }
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      padding: 32px 16px 64px;
+      padding: 48px 18px 64px;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
-    .container {
-      max-width: 780px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 32px;
+    .page { max-width: 860px; margin: 0 auto; }
+    .topline {
+      display: flex; align-items: center; gap: 10px;
+      margin: 0 0 18px; color: var(--accent);
+      font-size: .78rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
     }
-    h1 { color: var(--gold); margin-top: 0; font-size: 1.9rem; }
-    h2 { color: var(--green); margin-top: 28px; font-size: 1.2rem; }
-    p, li { color: var(--muted); }
-    strong, code { color: var(--text); }
-    a { color: var(--gold); }
+    .topline:before { content: ""; width: 25px; height: 2px; background: var(--accent); }
+    header { padding: 0 4px 28px; }
+    h1 { margin: 0; font-size: clamp(2.1rem, 6vw, 3.25rem); line-height: 1.12; letter-spacing: -.045em; font-weight: 720; }
+    .intro { max-width: 680px; margin: 16px 0 0; color: var(--muted); font-size: 1.06rem; }
+    .document {
+      padding: clamp(24px, 5vw, 52px);
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 20px; box-shadow: var(--shadow);
+    }
     .meta {
-      background: rgba(11, 46, 29, 0.7);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin: 18px 0 24px;
-      font-size: 0.95rem;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+      margin: 0 0 34px; padding: 20px 22px;
+      background: var(--accent-soft); border: 1px solid #dceade; border-radius: 13px;
+    }
+    .meta-item { min-width: 0; }
+    .meta-label { display: block; margin-bottom: 3px; color: var(--muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .meta-value { overflow-wrap: anywhere; font-size: .94rem; font-weight: 600; }
+    h2 { margin: 36px 0 10px; font-size: 1.22rem; line-height: 1.35; letter-spacing: -.015em; }
+    h2:first-of-type { margin-top: 0; }
+    p { margin: 10px 0; color: #3f4c44; }
+    ul { margin: 10px 0 14px; padding-left: 23px; color: #3f4c44; }
+    li { margin: 8px 0; padding-left: 3px; }
+    strong { color: var(--ink); }
+    a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    a:hover { text-decoration-thickness: 2px; }
+    code { padding: 2px 5px; border-radius: 5px; background: #f0f3f1; color: #34443a; font-size: .88em; overflow-wrap: anywhere; }
+    .note { margin: 22px 0; padding: 15px 18px; border-left: 3px solid var(--accent); background: #f5f8f5; color: #435248; border-radius: 0 9px 9px 0; }
+    footer { margin: 22px 4px 0; color: var(--muted); font-size: .88rem; text-align: center; }
+    @media (max-width: 560px) {
+      body { padding: 30px 12px 42px; }
+      .meta { grid-template-columns: 1fr; gap: 12px; }
+      .document { border-radius: 15px; }
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark; --page: #101713; --surface: #17211b; --ink: #edf4ef;
+        --muted: #aab8ae; --line: #2b3930; --accent: #83c69d; --accent-soft: #1d3025;
+        --link: #9bc8ef; --shadow: 0 18px 55px rgba(0,0,0,.18);
+      }
+      p, ul { color: #c4d0c8; }
+      strong { color: #f2f6f3; }
+      code { background: #26342b; color: #dce9df; }
+      .meta { border-color: #304b39; }
+      .note { background: #1d2b22; color: #c4d0c8; }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <h1>Privacy Policy — Hidaya</h1>
-    <div class="meta">
-      <div><strong>Effective Date:</strong> December 19, 2026</div>
-      <div><strong>Application ID:</strong> <code>com.bootscreen.hidaya</code></div>
-      <div><strong>Developer / Support:</strong> <a href="mailto:bootsreencircle@gmail.com">bootsreencircle@gmail.com</a></div>
-      <div><strong>Official Channel:</strong> <a href="https://t.me/HidayaApp">https://t.me/HidayaApp</a></div>
-    </div>
+  <div class="page">
+    <header>
+      <div class="topline">BootScreen Circle · Hidaya</div>
+      <h1>Privacy Policy</h1>
+      <p class="intro">This Privacy Policy explains what information may be processed when you use Hidaya, how it is used, and the choices available to you. We aim to keep your worship experience private and transparent.</p>
+    </header>
 
-    <h2>1. Account-Free &amp; Worship First</h2>
-    <p>Hidaya requires <strong>no account, login, email registration, or phone number</strong>. Core daily worship tools — including Prayer Times, Qibla Compass, Quran Uthmani reading, Adhkar, Hisnul Muslim, Tasbih, Zakat, and the Hijri Calendar — work offline-first and remain free of forced interstitial or banner ads.</p>
+    <main class="document">
+      <section class="meta" aria-label="Policy information">
+        <div class="meta-item">
+          <span class="meta-label">Effective date</span>
+          <span class="meta-value">19 December 2026</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Application</span>
+          <span class="meta-value">Hidaya · <code>com.bootscreen.hidaya</code></span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Developer</span>
+          <span class="meta-value">BootScreen Circle</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Privacy contact</span>
+          <span class="meta-value"><a href="mailto:bootsreencircle@gmail.com">bootsreencircle@gmail.com</a></span>
+        </div>
+      </section>
 
-    <h2>2. Optional Rewarded Ads &amp; Google Play Billing</h2>
-    <ul>
-      <li><strong>Google AdMob &amp; User Messaging Platform (UMP):</strong> If you choose the free tier or opt in to watch rewarded video ads to unlock offline pack downloads (or a 24-hour ad-free download pass after 3 completed videos), Google AdMob and the Google UMP Consent SDK process the Advertising ID (<code>com.google.android.gms.permission.AD_ID</code>), coarse IP-derived region, and ad interaction diagnostics strictly in accordance with your consent selection.</li>
-      <li><strong>Google Play Billing:</strong> If you subscribe to Hidaya Pro Monthly (<code>hidaya_pro_monthly</code>), Yearly (<code>hidaya_pro_yearly</code>), or purchase Lifetime Pro (<code>hidaya_pro_lifetime</code>), payment processing and entitlement verification are handled exclusively by Google Play Billing. Hidaya never receives or stores your card or bank details.</li>
-    </ul>
+      <h2>1. About Hidaya</h2>
+      <p>Hidaya is an Islamic worship, Quran reading, and learning application. It provides features such as prayer-time calculations, Qibla direction, Quran content and audio, Hadith, Adhkar, reminders, and related tools.</p>
+      <p>Hidaya does not require you to create an account or provide a name, email address, or phone number to use its core features. We do not operate a Hidaya account-registration service.</p>
 
-    <h2>3. Location &amp; Sensors (On-Device Only)</h2>
-    <ul>
-      <li>If you grant <code>ACCESS_COARSE_LOCATION</code> or optional <code>ACCESS_FINE_LOCATION</code>, your coordinates are processed <strong>strictly on your device</strong> to calculate prayer times, Ramadan timetables, Qibla bearing, Kaaba distance, and magnetic declination.</li>
-      <li>Your coordinates are never transmitted to Hidaya servers. You may choose a preset or custom city offline at any time.</li>
-      <li>Tapping <strong>Nearby Mosques</strong> opens your chosen maps or browser app with a mosque search query.</li>
-    </ul>
+      <h2>2. Information stored on your device</h2>
+      <p>To provide app features, Hidaya may store information locally on your device, including:</p>
+      <ul>
+        <li>Bookmarks, reading progress, and Quran completion goals;</li>
+        <li>Your app preferences, selected language, calculation settings, and reminder preferences;</li>
+        <li>Downloaded Quran audio, translations, reading resources, and Hadith content; and</li>
+        <li>Other settings or information needed for features you choose to use.</li>
+      </ul>
+      <p>This information is used to operate and personalise the app. It is stored locally using Android storage technologies and is not sent to a Hidaya-operated account or synchronisation server.</p>
 
-    <h2>4. Local Storage &amp; Optional Network Requests</h2>
-    <ul>
-      <li>Bookmarks, reading progress, Khatam goals, downloaded Surah audio, Quran translations/Tajweed/Mushaf packs, and Hadith books are stored locally on your device via Android Room and Jetpack DataStore.</li>
-      <li>Internet access (<code>INTERNET</code>) is used when you stream audio recitations, optionally download offline packs, refresh live currency exchange rates in the Zakat calculator, or load rewarded ads / Play Store billing.</li>
-    </ul>
+      <h2>3. Location information</h2>
+      <p>If you grant location permission, Hidaya uses your approximate or precise device location, depending on the permission granted and your device settings, to calculate or display location-based features such as prayer times, Qibla direction, Ramadan timings, distance to the Kaaba, and related calculations.</p>
+      <p>These location calculations are performed on your device. Hidaya does not transmit your device coordinates to a Hidaya-operated server. You can instead choose a city or enter a location manually where the app provides that option.</p>
+      <p>If you use a feature such as Nearby Mosques, your device may open a third-party maps or browser application with a search query. That application or service will process information according to its own privacy policy.</p>
 
-    <h2>5. Notifications, Exact Alarms &amp; Media Playback</h2>
-    <ul>
-      <li><code>POST_NOTIFICATIONS</code> and optional <code>SCHEDULE_EXACT_ALARM</code> are used solely for prayer alerts, randomized Qur'anic verse reminders, and weekly Friday Surah Al-Kahf reminders when enabled by you.</li>
-      <li><code>FOREGROUND_SERVICE_MEDIA_PLAYBACK</code> is used exclusively for lockscreen and notification playback controls while playing Quran audio recitations.</li>
-    </ul>
+      <h2>4. Internet access and online content</h2>
+      <p>Some features require an internet connection. Depending on the features you use, Hidaya may connect to online services to:</p>
+      <ul>
+        <li>Stream Quran recitations or other audio;</li>
+        <li>Download Quran, translation, Hadith, or other optional content packs;</li>
+        <li>Retrieve live currency exchange rates for relevant calculations;</li>
+        <li>Load and display optional rewarded advertisements; and</li>
+        <li>Verify purchases and subscription entitlements through Google Play.</li>
+      </ul>
+      <p>When your device connects to these services, the relevant service provider may receive technical information such as your IP address, device or app information, and request details. The provider's own privacy terms apply to that processing.</p>
 
-    <h2>6. Data Control &amp; Deletion</h2>
-    <p>You can update your ad privacy consent in <strong>Settings &rarr; Privacy consent</strong> (where required by regional law), remove downloaded packs in <strong>Settings &rarr; My downloads</strong>, or erase all local app data at any time through Android <strong>App info &rarr; Storage &rarr; Clear storage</strong> or by uninstalling Hidaya. For questions, contact <a href="mailto:bootsreencircle@gmail.com">bootsreencircle@gmail.com</a>.</p>
-  </main>
+      <h2>5. Advertising and consent</h2>
+      <p>Hidaya may offer optional rewarded advertisements through Google AdMob. If you choose to view an advertisement, Google and its advertising services may process information such as an advertising identifier, IP address or approximate region, device information, and ad interaction or diagnostic data. The information processed and the purposes for which it is used depend on your location, applicable requirements, your consent choices, and Google's settings.</p>
+      <p>Where required, Hidaya uses Google's User Messaging Platform (UMP) to present privacy and advertising choices. You can review available consent choices in the app's <strong>Settings → Privacy consent</strong> section, where provided. Declining personalised advertising does not necessarily mean that no advertising-related data will be processed; limited data may still be used for non-personalised ads, security, fraud prevention, or legal compliance.</p>
+      <p>For more information, review <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a> and <a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener noreferrer">information about how Google uses information from apps that use its services</a>.</p>
+
+      <h2>6. In-app purchases and subscriptions</h2>
+      <p>Hidaya may offer paid subscriptions or a one-time purchase through Google Play Billing, including monthly, yearly, or lifetime access where available. Google Play processes payments and provides purchase information needed to verify your entitlement.</p>
+      <p>Hidaya does not collect or store your full payment card or bank account details. Payment information is handled by Google under its own terms and privacy policy. We may receive purchase or entitlement status needed to unlock the content or features you purchased.</p>
+      <p>For details, see <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a> and the terms presented by Google Play at the time of purchase.</p>
+
+      <h2>7. Notifications, alarms, and audio playback</h2>
+      <p>If you enable reminders and grant the relevant permissions, Hidaya may schedule notifications or alarms for prayer alerts, Quranic reminders, and Friday Surah Al-Kahf reminders. Notification content and schedules are used to deliver the reminders you configure.</p>
+      <p>When Quran audio is playing, Android foreground media playback functionality may be used to support playback controls in the notification area or on the lock screen. You can manage notification permissions through your device settings.</p>
+
+      <h2>8. How information is shared</h2>
+      <p>Hidaya does not sell your personal information. We do not provide locally stored bookmarks, reading progress, preferences, or device location to a Hidaya-operated server.</p>
+      <p>Information may be processed by third-party providers when you use their services, including:</p>
+      <ul>
+        <li><strong>Google AdMob and Google UMP</strong> for optional advertising and consent management; and</li>
+        <li><strong>Google Play Billing</strong> for purchases, subscriptions, and purchase verification.</li>
+      </ul>
+      <p>External maps, browser, audio, or content services may also process information when you choose to open or use them. These providers operate under their own privacy policies. Hidaya does not control their independent data practices.</p>
+
+      <h2>9. Data retention and deletion</h2>
+      <p>Information stored locally by Hidaya generally remains on your device until you delete it, clear the app's storage, or uninstall the app. You can remove downloaded content through the app's download-management settings where available.</p>
+      <p>Information processed by Google or another third-party provider is retained and deleted according to that provider's policies and settings. Hidaya does not control the retention periods of independent providers.</p>
+
+      <h2>10. Security</h2>
+      <p>Hidaya is designed to keep core app information on your device and does not provide a Hidaya-operated account or cloud-sync service. We take reasonable steps within the app's design to limit unnecessary data handling. However, no device, operating system, storage method, or internet transmission can be guaranteed to be completely secure. You are responsible for protecting access to your device and keeping it up to date.</p>
+
+      <h2>11. Children's privacy</h2>
+      <p>Hidaya is a general-purpose religious and educational application and is not designed to collect personal information from children. Because the app does not require account registration, it does not ask users to submit personal details to create an account. Advertising and third-party services, where enabled, remain subject to their own age-related requirements and controls.</p>
+
+      <h2>12. Your choices and permissions</h2>
+      <p>You can control your use of Hidaya in several ways:</p>
+      <ul>
+        <li>Grant, deny, or revoke location and notification permissions through Android settings;</li>
+        <li>Choose a manual city or location where supported;</li>
+        <li>Manage available advertising consent choices in <strong>Settings → Privacy consent</strong>;</li>
+        <li>Remove downloaded content through the app's download settings; and</li>
+        <li>Clear Hidaya's local app data or uninstall the app to remove information stored on your device.</li>
+      </ul>
+      <div class="note">Clearing app storage or uninstalling Hidaya may permanently delete locally stored bookmarks, progress, preferences, downloads, and other app data. Export or back up anything you want to keep before doing so, if an export or backup option is available.</div>
+
+      <h2>13. Changes to this Privacy Policy</h2>
+      <p>We may update this Privacy Policy when Hidaya's features, third-party services, or applicable requirements change. The revised policy will be published at this same URL. The effective date at the top of the page indicates when the current version took effect. Please review this page periodically.</p>
+
+      <h2>14. Contact</h2>
+      <p>If you have questions, concerns, or a privacy-related request regarding Hidaya, contact the developer:</p>
+      <p><strong>BootScreen Circle</strong><br>
+        Email: <a href="mailto:bootsreencircle@gmail.com">bootsreencircle@gmail.com</a><br>
+        Official Telegram channel: <a href="https://t.me/HidayaApp" target="_blank" rel="noopener noreferrer">t.me/HidayaApp</a>
+      </p>
+    </main>
+    <footer>© 2026 BootScreen Circle · Hidaya</footer>
+  </div>
 </body>
 </html>
