@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-    namespace = "com.rahil.islamic"
+    namespace = "com.bootscreen.hidaya"
     compileSdk = 36
 
     defaultConfig {
