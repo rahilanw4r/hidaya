@@ -32,17 +32,17 @@ android {
     }
 
     signingConfigs {
-        val storePath = keystoreProps.getProperty("storeFile")
-            ?: System.getenv("HIDAYA_KEYSTORE_PATH")
-        val storePass = keystoreProps.getProperty("storePassword")
-            ?: System.getenv("HIDAYA_KEYSTORE_PASSWORD")
-        val alias = keystoreProps.getProperty("keyAlias")
-            ?: System.getenv("HIDAYA_KEY_ALIAS")
-        val keyPass = keystoreProps.getProperty("keyPassword")
-            ?: System.getenv("HIDAYA_KEY_PASSWORD")
+        val storePath = (keystoreProps.getProperty("storeFile")
+            ?: System.getenv("HIDAYA_KEYSTORE_PATH"))?.takeIf { it.isNotBlank() }
+        val storePass = (keystoreProps.getProperty("storePassword")
+            ?: System.getenv("HIDAYA_KEYSTORE_PASSWORD"))?.takeIf { it.isNotBlank() }
+        val alias = (keystoreProps.getProperty("keyAlias")
+            ?: System.getenv("HIDAYA_KEY_ALIAS"))?.takeIf { it.isNotBlank() }
+        val keyPass = (keystoreProps.getProperty("keyPassword")
+            ?: System.getenv("HIDAYA_KEY_PASSWORD"))?.takeIf { it.isNotBlank() }
         val resolvedStore = storePath?.let { rootProject.file(it) }
-        if (resolvedStore != null && resolvedStore.exists() &&
-            !storePass.isNullOrBlank() && !alias.isNullOrBlank() && !keyPass.isNullOrBlank()
+        if (resolvedStore != null && resolvedStore.isFile &&
+            storePass != null && alias != null && keyPass != null
         ) {
             create("release") {
                 storeFile = resolvedStore
