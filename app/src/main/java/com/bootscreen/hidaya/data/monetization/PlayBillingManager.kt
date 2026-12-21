@@ -31,7 +31,7 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
 
 /**
- * Google Play Billing v7 client managing Hidaya Pro subscriptions (`hidaya_pro_monthly`,
+ * Google Play Billing v8 client managing Hidaya Pro subscriptions (`hidaya_pro_monthly`,
  * `hidaya_pro_yearly`), lifetime purchase (`hidaya_pro_lifetime`), purchase acknowledgement,
  * and cross-launch restore.
  */
@@ -62,6 +62,7 @@ class PlayBillingManager @Inject constructor(
                     .enablePrepaidPlans()
                     .build(),
             )
+            .enableAutoServiceReconnection()
             .build()
     }
 
@@ -236,9 +237,9 @@ class PlayBillingManager @Inject constructor(
             .build()
 
         suspendCancellableCoroutine { cont ->
-            billingClient.queryProductDetailsAsync(params) { result, detailsList ->
+            billingClient.queryProductDetailsAsync(params) { result, queryProductDetailsResult ->
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                    detailsList.forEach { details ->
+                    queryProductDetailsResult.productDetailsList.forEach { details ->
                         productDetailsMap[details.productId] = details
                     }
                 }
