@@ -10,9 +10,9 @@ Developed by **BootScreen**
 [![Android](https://img.shields.io/badge/Android-API%2026%2B-2E9E6B?style=flat-square&logo=android&logoColor=white)](https://github.com/rahilanw4r/hidaya/releases)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Release](https://img.shields.io/github/v/release/rahilanw4r/hidaya?style=flat-square&color=E0B861&label=Release)](https://github.com/rahilanw4r/hidaya/releases)
-[![Telegram](https://img.shields.io/badge/Telegram-@HidayaApp-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/HidayaApp)
+[![Telegram](https://img.shields.io/badge/Telegram-@BootScreenLabs-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/BootScreenLabs)
 
-[Download APK](https://github.com/rahilanw4r/hidaya/releases) • [Privacy Policy](docs/PRIVACY_POLICY.md) • [Telegram Channel](https://t.me/HidayaApp) • [Support](mailto:bootsreencircle@gmail.com)
+[Download APK](https://github.com/rahilanw4r/hidaya/releases) • [Privacy Policy](docs/PRIVACY_POLICY.md) • [Telegram Channel](https://t.me/BootScreenLabs) • [Support](mailto:bootsreencircle@gmail.com)
 
 <br />
 
@@ -147,7 +147,7 @@ Requirements: **JDK 17** and **Android SDK (API 36)**.
 ## Releases & Community
 
 - **Latest Downloads:** [GitHub Releases](https://github.com/rahilanw4r/hidaya/releases)
-- **Announcements & Updates:** [t.me/HidayaApp](https://t.me/HidayaApp)
+- **Announcements & Updates:** [t.me/BootScreenLabs](https://t.me/BootScreenLabs)
 - **Bug Reports & Feature Requests:** [bootsreencircle@gmail.com](mailto:bootsreencircle@gmail.com)
 
 ---

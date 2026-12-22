@@ -186,20 +186,20 @@ fun SettingsScreen(
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Hidaya — Calm, offline-first Quran, Qibla, Prayer Times, Hadith, and Adhkar app: https://t.me/HidayaApp",
+                "Hidaya — Calm, offline-first Quran, Qibla, Prayer Times, Hadith, and Adhkar app: https://t.me/BootScreenLabs",
             )
         }
         context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.settings_share_app)))
     }
 
     val openTelegramChannel: () -> Unit = {
-        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/HidayaApp"))
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/BootScreenLabs"))
         runCatching {
             context.startActivity(intent)
         }.onFailure {
             android.widget.Toast.makeText(
                 context,
-                "Open https://t.me/HidayaApp to join our channel",
+                "Open https://t.me/BootScreenLabs to join our channel",
                 android.widget.Toast.LENGTH_LONG,
             ).show()
         }
@@ -525,7 +525,7 @@ fun SettingsScreen(
                 SettingsRowWithIcon(
                     icon = IslamicIcons.Send,
                     title = "Join Telegram Channel",
-                    trailingValue = "t.me/HidayaApp",
+                    trailingValue = "t.me/BootScreenLabs",
                     onClick = openTelegramChannel,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
@@ -737,7 +737,7 @@ fun SettingsScreen(
                     paragraphs = listOf(
                         "${stringResource(R.string.app_name)} — Developed by BootScreen.",
                         "Hidaya is an independent, offline-first Islamic worship companion. Core prayer times, Qibla, Quran reading, and Adhkar stay ad-free, supported optionally by rewarded download passes and Hidaya Pro.",
-                        "Updates & announcements channel: https://t.me/HidayaApp",
+                        "Updates & announcements channel: https://t.me/BootScreenLabs",
                         "Support, bug reports & feature requests: $SUPPORT_EMAIL",
                         "Version ${BuildConfig.VERSION_NAME} • Package ${BuildConfig.APPLICATION_ID}",
                     ),
