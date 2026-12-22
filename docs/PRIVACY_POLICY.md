@@ -3,7 +3,7 @@
 **Effective date:** December 19, 2026  
 **Developer:** BootScreen  
 **Contact / Support email:** `bootsreencircle@gmail.com`  
-**Official channel:** https://t.me/HidayaApp  
+**Official channel:** https://t.me/BootScreenLabs  
 **Source repository:** https://github.com/rahilanw4r/hidaya
 
 ## 1. Account-Free & Worship First
