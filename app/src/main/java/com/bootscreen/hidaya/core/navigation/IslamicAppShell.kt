@@ -11,11 +11,13 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +34,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.bootscreen.hidaya.core.designsystem.components.FloatingNavPill
+import com.bootscreen.hidaya.core.designsystem.components.LocalScaffoldBottomPadding
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
 import com.bootscreen.hidaya.feature.hadith.BooksScreen
 import com.bootscreen.hidaya.feature.hadith.HadithChapterReaderScreen
@@ -116,6 +119,7 @@ fun IslamicAppShell(
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = IslamicThemeTokens.colors.background,
+        contentWindowInsets = WindowInsets(0),
         bottomBar = {
             if (showBottomBar || playbackState.hasActiveTrack) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -161,12 +165,23 @@ fun IslamicAppShell(
             }
         },
     ) { innerPadding ->
-        NavHost(
-            navController = navController,
-            startDestination = BottomNavDestination.HOME.route,
-            modifier = Modifier
+        val navHostModifier = if (!showBottomBar && playbackState.hasActiveTrack) {
+            Modifier
                 .fillMaxSize()
-                .padding(bottom = innerPadding.calculateBottomPadding()),
+                .padding(bottom = innerPadding.calculateBottomPadding())
+        } else {
+            Modifier.fillMaxSize()
+        }
+        val contentBottomPadding = if (showBottomBar) {
+            innerPadding.calculateBottomPadding()
+        } else {
+            0.dp
+        }
+        CompositionLocalProvider(LocalScaffoldBottomPadding provides contentBottomPadding) {
+            NavHost(
+                navController = navController,
+                startDestination = BottomNavDestination.HOME.route,
+                modifier = navHostModifier,
             enterTransition = {
                 if (reduceMotion) {
                     EnterTransition.None
@@ -420,6 +435,7 @@ fun IslamicAppShell(
                     onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                 )
             }
+        }
         }
     }
 
