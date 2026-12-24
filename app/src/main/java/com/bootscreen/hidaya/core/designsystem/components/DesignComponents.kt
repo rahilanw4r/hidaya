@@ -45,10 +45,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bootscreen.hidaya.BuildConfig
+import com.bootscreen.hidaya.R
 import com.bootscreen.hidaya.core.navigation.BottomNavDestination
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
 
@@ -406,5 +409,48 @@ fun SectionHeader(
                 color = colors.textMuted,
             )
         }
+    }
+}
+
+/**
+ * Consistent app attribution footer shown at the bottom of main tabs above the floating nav bar.
+ */
+@Composable
+fun HidayaBrandFooter(
+    bottomPadding: Dp = 96.dp,
+    modifier: Modifier = Modifier,
+) {
+    val colors = IslamicThemeTokens.colors
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(top = 14.dp, bottom = bottomPadding),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.titleSmall,
+            color = colors.textMuted,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = "Developed by Rahil Anwar",
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.goldAccent.copy(alpha = 0.9f),
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = "BootScreen",
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.textMuted.copy(alpha = 0.85f),
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = "${stringResource(R.string.settings_version)} ${BuildConfig.VERSION_NAME}",
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.textMuted.copy(alpha = 0.7f),
+            textAlign = TextAlign.Center,
+        )
     }
 }

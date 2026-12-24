@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
 import com.bootscreen.hidaya.core.designsystem.components.IslamicGeometricMotif
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.components.RubElHizbBadge
@@ -223,7 +224,7 @@ fun QuranScreen(
             }
 
             item(key = "bottom_spacer") {
-                Spacer(modifier = Modifier.height(88.dp))
+                HidayaBrandFooter()
             }
         }
     }
