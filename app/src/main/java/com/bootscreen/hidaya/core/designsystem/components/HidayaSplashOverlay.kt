@@ -100,9 +100,9 @@ fun HidayaSplashOverlay(
         modifier = modifier,
     ) {
         val appTitle = stringResource(R.string.app_name)
-        val emeraldEdge = Color(0xFF06180F)
-        val emeraldMid = Color(0xFF0A2719)
-        val emeraldCore = Color(0xFF0D3321)
+        val emeraldEdge = Color(0xFF0C3623)
+        val emeraldMid = Color(0xFF0C3623)
+        val emeraldCore = Color(0xFF0F402A)
 
         Box(
             modifier = Modifier
@@ -168,26 +168,11 @@ fun HidayaSplashOverlay(
                             .scale(emblemScale),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            drawCircle(
-                                brush = Brush.radialGradient(
-                                    colors = listOf(
-                                        DarkGoldAccent.copy(alpha = 0.16f),
-                                        Color(0xFF0E3A25).copy(alpha = 0.35f),
-                                        Color.Transparent,
-                                    ),
-                                    center = center,
-                                    radius = size.minDimension * 0.50f,
-                                ),
-                                radius = size.minDimension * 0.50f,
-                                center = center,
-                            )
-                        }
                         Image(
                             painter = painterResource(id = R.drawable.hidaya_logo_emblem),
                             contentDescription = appTitle,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier.size(164.dp),
+                            modifier = Modifier.size(196.dp),
                         )
                     }
 
