@@ -847,6 +847,57 @@ object IslamicIcons {
         }
     }
 
+    val User: ImageVector by lazy {
+        lineIcon("User") {
+            strokePath {
+                moveTo(20f, 21f)
+                verticalLineTo(19f)
+                arcTo(4f, 4f, 0f, false, false, 16f, 15f)
+                horizontalLineTo(8f)
+                arcTo(4f, 4f, 0f, false, false, 4f, 19f)
+                verticalLineTo(21f)
+            }
+            strokePath {
+                moveTo(12f, 11f)
+                arcTo(4f, 4f, 0f, true, false, 12f, 3f)
+                arcTo(4f, 4f, 0f, true, false, 12f, 11f)
+                close()
+            }
+        }
+    }
+
+    val Coffee: ImageVector by lazy {
+        lineIcon("Coffee") {
+            strokePath {
+                moveTo(17f, 8f)
+                horizontalLineTo(18f)
+                arcTo(4f, 4f, 0f, false, true, 18f, 16f)
+                horizontalLineTo(17f)
+            }
+            strokePath {
+                moveTo(3f, 8f)
+                horizontalLineTo(17f)
+                verticalLineTo(17f)
+                arcTo(4f, 4f, 0f, false, true, 13f, 21f)
+                horizontalLineTo(7f)
+                arcTo(4f, 4f, 0f, false, true, 3f, 17f)
+                close()
+            }
+            strokePath {
+                moveTo(6f, 2f)
+                verticalLineTo(4f)
+            }
+            strokePath {
+                moveTo(10f, 2f)
+                verticalLineTo(4f)
+            }
+            strokePath {
+                moveTo(14f, 2f)
+                verticalLineTo(4f)
+            }
+        }
+    }
+
     private fun lineIcon(
         name: String,
         content: ImageVector.Builder.() -> Unit,
