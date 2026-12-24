@@ -741,10 +741,9 @@ fun SettingsScreen(
                     title = "About ${stringResource(R.string.app_name)}",
                     headerIconRes = R.drawable.hidaya_logo_emblem,
                     paragraphs = listOf(
-                        "${stringResource(R.string.app_name)} by BootScreen.",
-                        "Hidaya is an independent, offline-first Islamic worship companion. Core prayer times, Qibla, Quran reading, and Adhkar stay ad-free, supported optionally by rewarded download passes and Hidaya Pro.",
-                        "Official channel: https://t.me/BootScreenLabs",
-                        "Support & feedback: $SUPPORT_EMAIL",
+                        stringResource(R.string.app_name),
+                        "Developed by Rahil Anwar",
+                        "BootScreen Labs",
                         "Version ${BuildConfig.VERSION_NAME}",
                     ),
                 )
