@@ -81,6 +81,7 @@ import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.components.LocationPickerSheetContent
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
+import com.bootscreen.hidaya.core.update.InAppUpdateDialog
 import com.bootscreen.hidaya.core.theme.labelRes
 import com.bootscreen.hidaya.core.theme.shortLabelRes
 import com.bootscreen.hidaya.domain.LocationFailureReason
@@ -140,6 +141,7 @@ fun SettingsScreen(
     var activeSheet by remember { mutableStateOf<SettingsSheet?>(null) }
     var pendingNotificationAction by remember { mutableStateOf<(() -> Unit)?>(null) }
     var showResetConfirm by remember { mutableStateOf(false) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
 
     val notificationLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -210,13 +212,6 @@ fun SettingsScreen(
         openExternalUrl(
             "https://t.me/BootScreenLabs",
             "Open https://t.me/BootScreenLabs to join our channel",
-        )
-    }
-
-    val openDeveloperContact: () -> Unit = {
-        openExternalUrl(
-            "https://t.me/RahilAnw4r",
-            "Contact the developer at https://t.me/RahilAnw4r",
         )
     }
 
@@ -545,6 +540,13 @@ fun SettingsScreen(
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
+                    icon = IslamicIcons.Refresh,
+                    title = "Check for updates",
+                    subtitle = "Version ${BuildConfig.VERSION_NAME}",
+                    onClick = { showUpdateDialog = true },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
                     icon = IslamicIcons.Send,
                     title = "Join Telegram Channel",
                     trailingValue = "t.me/BootScreenLabs",
@@ -552,17 +554,9 @@ fun SettingsScreen(
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
-                    icon = IslamicIcons.User,
-                    title = "Developer Contact",
-                    subtitle = "Rahil Anwar",
-                    trailingValue = "t.me/RahilAnw4r",
-                    onClick = openDeveloperContact,
-                )
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
-                SettingsRowWithIcon(
                     icon = IslamicIcons.Coffee,
-                    title = "Buy Me a Coffee",
-                    subtitle = "Support independent development",
+                    title = "Support Development",
+                    subtitle = "Optional contribution",
                     trailingValue = "Support",
                     onClick = openBuyMeACoffee,
                 )
@@ -747,17 +741,19 @@ fun SettingsScreen(
                     title = "About ${stringResource(R.string.app_name)}",
                     headerIconRes = R.drawable.hidaya_logo_emblem,
                     paragraphs = listOf(
-                        "${stringResource(R.string.app_name)} — Developed by Rahil Anwar at BootScreen.",
-                        "Hidaya is an independent, offline-first Islamic worship companion. Core prayer times, Qibla, Quran reading, and Adhkar stay ad-free, supported optionally by rewarded download passes, Hidaya Pro, and community donations.",
-                        "Developer contact: https://t.me/RahilAnw4r",
-                        "Updates & announcements channel: https://t.me/BootScreenLabs",
-                        "Support development (Buy Me a Coffee): https://buymeacoffee.com/RahilAnwar",
-                        "Support, bug reports & feature requests: $SUPPORT_EMAIL",
-                        "Version ${BuildConfig.VERSION_NAME} • Package ${BuildConfig.APPLICATION_ID}",
+                        "${stringResource(R.string.app_name)} by BootScreen.",
+                        "Hidaya is an independent, offline-first Islamic worship companion. Core prayer times, Qibla, Quran reading, and Adhkar stay ad-free, supported optionally by rewarded download passes and Hidaya Pro.",
+                        "Official channel: https://t.me/BootScreenLabs",
+                        "Support & feedback: $SUPPORT_EMAIL",
+                        "Version ${BuildConfig.VERSION_NAME}",
                     ),
                 )
             }
         }
+    }
+
+    if (showUpdateDialog) {
+        InAppUpdateDialog(onDismiss = { showUpdateDialog = false })
     }
 
     if (showResetConfirm) {
