@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -530,26 +531,32 @@ private fun ReaderControlsBar(
             Surface(
                 shape = RoundedCornerShape(50),
                 color = if (isAudioPlaying) colors.primaryGreen else colors.deepGreen,
-                border = BorderStroke(1.dp, colors.goldAccent.copy(alpha = 0.65f)),
+                border = BorderStroke(
+                    1.dp,
+                    if (colors.isDark) colors.onHeroGold.copy(alpha = 0.5f) else colors.deepGreen,
+                ),
                 modifier = Modifier
+                    .defaultMinSize(minHeight = 38.dp)
                     .clip(RoundedCornerShape(50))
                     .clickable(onClick = onTogglePlayRecitation),
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
                     Icon(
                         imageVector = if (isAudioPlaying) IslamicIcons.Pause else IslamicIcons.Play,
                         contentDescription = if (isAudioPlaying) "Pause recitation" else "Play recitation",
-                        tint = if (isAudioPlaying) colors.background else colors.goldAccent,
+                        tint = colors.onHeroPrimary,
                         modifier = Modifier.size(14.dp),
                     )
                     Text(
                         text = if (isAudioPlaying) "Pause" else "Recite",
                         style = MaterialTheme.typography.labelLarge,
-                        color = if (isAudioPlaying) colors.background else colors.goldAccent,
+                        color = colors.onHeroPrimary,
+                        maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
@@ -896,15 +903,22 @@ private fun ControlChip(
             if (selected) colors.primaryGreen else colors.outline,
         ),
         modifier = Modifier
+            .defaultMinSize(minHeight = 38.dp)
             .clip(RoundedCornerShape(50))
             .clickable(onClick = onClick),
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) colors.goldAccent else colors.textPrimary,
+        Box(
+            contentAlignment = Alignment.Center,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-        )
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) colors.onHeroPrimary else colors.textPrimary,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 

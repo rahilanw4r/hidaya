@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -94,6 +96,7 @@ import com.bootscreen.hidaya.domain.model.AsrMadhab
 import com.bootscreen.hidaya.domain.model.DailyAyah
 import com.bootscreen.hidaya.domain.model.PrayerTimeEntry
 import com.bootscreen.hidaya.domain.model.PrayerType
+import com.bootscreen.hidaya.domain.model.ThemeMode
 import com.bootscreen.hidaya.feature.pro.findActivity
 import java.time.Instant
 import java.time.ZoneId
@@ -116,6 +119,9 @@ fun HomeScreen(
     onOpenTools: () -> Unit,
     onOpenQuranReader: (surahId: Int, ayahNumber: Int?) -> Unit,
     onOpenQuranReminders: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+    onOpenDownloads: () -> Unit = {},
+    onOpenProUpgrade: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -124,6 +130,7 @@ fun HomeScreen(
     val context = LocalContext.current
 
     var showCitySheet by remember { mutableStateOf(false) }
+    var showMenuSheet by remember { mutableStateOf(false) }
     var showNotificationRationale by remember { mutableStateOf(false) }
     var showLocationRationale by remember { mutableStateOf(false) }
     var hasDeniedLocationInSession by remember { mutableStateOf(false) }
@@ -223,17 +230,11 @@ fun HomeScreen(
     }
 
     Column(modifier = modifier.fillMaxSize()) {
-        IslamicScreenHeader(
-            title = stringResource(R.string.greeting_salam),
-            subtitle = schedule?.let { "${it.hijriDateLabel}  •  ${it.gregorianDateLabel}" }
-                ?: stringResource(R.string.home_daily_timetable),
-            actionIcon = if (colors.isDark) IslamicIcons.Sun else IslamicIcons.Moon,
-            actionContentDescription = if (colors.isDark) {
-                stringResource(R.string.cd_theme_light)
-            } else {
-                stringResource(R.string.cd_theme_dark)
-            },
-            onActionClick = { viewModel.toggleDarkTheme(colors.isDark) },
+        HomeLocationTopBar(
+            locationLabel = uiState.locationLabel,
+            isResolvingLocation = uiState.isResolvingLocation,
+            onClickLocation = { showCitySheet = true },
+            onClickMenu = { showMenuSheet = true },
         )
 
         Column(
@@ -243,13 +244,22 @@ fun HomeScreen(
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            LocationSummaryBar(
-                locationLabel = uiState.locationLabel,
-                locationSource = uiState.locationSource,
-                isResolvingLocation = uiState.isResolvingLocation,
-                madhab = uiState.asrMadhab,
-                onClickLocation = { showCitySheet = true },
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(
+                    text = stringResource(R.string.greeting_salam),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = schedule?.let { "${it.hijriDateLabel}  •  ${it.gregorianDateLabel}" }
+                        ?: stringResource(R.string.home_daily_timetable),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
 
             val showLocationNotice = uiState.isGpsPreferenceEnabled && (
                 !uiState.hasLocationPermission ||
@@ -388,6 +398,51 @@ fun HomeScreen(
         }
     }
 
+    if (showMenuSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showMenuSheet = false },
+            containerColor = colors.surface,
+            contentColor = colors.textPrimary,
+        ) {
+            HomeMenuSheetContent(
+                themeMode = uiState.themeMode,
+                onSelectTheme = { mode -> viewModel.setThemeMode(mode) },
+                onOpenSettings = {
+                    showMenuSheet = false
+                    onOpenSettings()
+                },
+                onOpenReminders = {
+                    showMenuSheet = false
+                    onOpenQuranReminders()
+                },
+                onOpenDownloads = {
+                    showMenuSheet = false
+                    onOpenDownloads()
+                },
+                onOpenProUpgrade = {
+                    showMenuSheet = false
+                    onOpenProUpgrade()
+                },
+                onOpenTelegram = {
+                    showMenuSheet = false
+                    runCatching {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/BootScreenLabs")),
+                        )
+                    }
+                },
+                onOpenBuyMeACoffee = {
+                    showMenuSheet = false
+                    runCatching {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://buymeacoffee.com/RahilAnwar")),
+                        )
+                    }
+                },
+            )
+        }
+    }
+
     if (showCitySheet) {
         ModalBottomSheet(
             onDismissRequest = { showCitySheet = false },
@@ -492,71 +547,262 @@ fun HomeScreen(
 }
 
 @Composable
-private fun LocationSummaryBar(
+private fun HomeLocationTopBar(
     locationLabel: String,
-    locationSource: LocationSource,
     isResolvingLocation: Boolean,
-    madhab: AsrMadhab,
     onClickLocation: () -> Unit,
+    onClickMenu: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
-    val badgeText = when {
-        isResolvingLocation -> stringResource(R.string.badge_locating)
-        locationSource == LocationSource.LIVE_GPS -> stringResource(R.string.badge_gps)
-        locationSource == LocationSource.CACHED_GPS -> stringResource(R.string.badge_saved_gps)
-        locationSource == LocationSource.CUSTOM_COORDINATES -> stringResource(R.string.badge_custom)
-        else -> stringResource(R.string.badge_city)
+    val primaryName = remember(locationLabel) {
+        locationLabel.substringBefore(",").trim().ifBlank { locationLabel }
     }
+    val detailedAddress = remember(locationLabel, isResolvingLocation) {
+        when {
+            isResolvingLocation -> "Detecting location…"
+            locationLabel.contains(",") -> locationLabel.substringAfter(",").trim()
+            else -> "Tap to change location"
+        }
+    }
+
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.background)
+            .statusBarsPadding()
+            .padding(start = 20.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Surface(
-            shape = RoundedCornerShape(50),
-            color = colors.surface,
-            border = BorderStroke(1.dp, colors.outline),
+        Row(
             modifier = Modifier
-                .weight(1f, fill = false)
-                .clip(RoundedCornerShape(50))
-                .clickable(role = Role.Button, onClick = onClickLocation),
+                .weight(1f)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button, onClick = onClickLocation)
+                .padding(vertical = 4.dp, horizontal = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Row(
-                modifier = Modifier
-                    .defaultMinSize(minHeight = 40.dp)
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Icon(
+                imageVector = IslamicIcons.MapPin,
+                contentDescription = null,
+                tint = colors.primaryGreen,
+                modifier = Modifier.size(20.dp),
+            )
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(1.dp),
             ) {
-                Icon(
-                    imageVector = IslamicIcons.MapPin,
-                    contentDescription = null,
-                    tint = colors.goldAccent,
-                    modifier = Modifier.size(16.dp),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = primaryName,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    Icon(
+                        imageVector = IslamicIcons.ChevronDown,
+                        contentDescription = "Change location",
+                        tint = colors.textPrimary,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
                 Text(
-                    text = locationLabel,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = colors.textPrimary,
+                    text = detailedAddress,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                Text(
-                    text = badgeText,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.primaryGreen,
-                    maxLines = 1,
-                    softWrap = false,
                 )
             }
         }
 
+        IconButton(
+            onClick = onClickMenu,
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .size(48.dp),
+        ) {
+            Icon(
+                imageVector = IslamicIcons.Menu,
+                contentDescription = "Open menu",
+                tint = colors.textPrimary,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeMenuSheetContent(
+    themeMode: ThemeMode,
+    onSelectTheme: (ThemeMode) -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenReminders: () -> Unit,
+    onOpenDownloads: () -> Unit,
+    onOpenProUpgrade: () -> Unit,
+    onOpenTelegram: () -> Unit,
+    onOpenBuyMeACoffee: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
         Text(
-            text = stringResource(madhab.shortLabelRes()),
-            style = MaterialTheme.typography.labelMedium,
-            color = colors.textMuted,
-            modifier = Modifier.padding(start = 10.dp),
+            text = stringResource(R.string.app_name),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            color = colors.textPrimary,
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = "Appearance",
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.textMuted,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                listOf(
+                    ThemeMode.LIGHT to "Light",
+                    ThemeMode.DARK to "Dark",
+                    ThemeMode.SYSTEM to "System",
+                ).forEach { (mode, label) ->
+                    val selected = themeMode == mode
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = if (selected) colors.primaryGreen else colors.surfaceHigh,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) colors.primaryGreen else colors.outline,
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .defaultMinSize(minHeight = 42.dp)
+                            .clip(RoundedCornerShape(50))
+                            .clickable { onSelectTheme(mode) },
+                    ) {
+                        Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp)) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (selected) colors.onHeroPrimary else colors.textPrimary,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = colors.surfaceHigh.copy(alpha = 0.55f),
+            border = BorderStroke(1.dp, colors.outline),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column {
+                HomeMenuRow(
+                    icon = IslamicIcons.Settings,
+                    title = stringResource(R.string.nav_settings),
+                    subtitle = "Prayer times, language, audio & more",
+                    onClick = onOpenSettings,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
+                    icon = IslamicIcons.Bell,
+                    title = "Daily Ayah Reminders",
+                    subtitle = "Random Qur'anic verse notifications",
+                    onClick = onOpenReminders,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
+                    icon = IslamicIcons.Download,
+                    title = "Offline Downloads",
+                    subtitle = "Translations, Tajweed & audio packs",
+                    onClick = onOpenDownloads,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
+                    icon = IslamicIcons.Star,
+                    title = "Hidaya Pro",
+                    subtitle = "Unlock all offline packs ad-free",
+                    onClick = onOpenProUpgrade,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
+                    icon = IslamicIcons.Send,
+                    title = "Telegram Channel",
+                    subtitle = "t.me/BootScreenLabs",
+                    onClick = onOpenTelegram,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
+                    icon = IslamicIcons.Coffee,
+                    title = "Buy Me a Coffee",
+                    subtitle = "Support independent development",
+                    onClick = onOpenBuyMeACoffee,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeMenuRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = colors.primaryGreen,
+            modifier = Modifier.size(20.dp),
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = colors.textPrimary,
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Icon(
+            imageVector = IslamicIcons.ChevronRight,
+            contentDescription = null,
+            tint = colors.textMuted,
+            modifier = Modifier.size(16.dp),
         )
     }
 }
@@ -676,23 +922,25 @@ private fun NextPrayerHeroCard(
         ).value
     }
 
+    val cardShape = MaterialTheme.shapes.extraLarge
     Surface(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(cardShape)
             .animateContentSize(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = cardBg.copy(alpha = if (colors.isDark) 0.90f else 0.96f),
+        shape = cardShape,
+        color = cardBg,
         border = BorderStroke(
             width = 1.dp,
-            brush = liquidGlassBorderBrush(
-                accentColor = gold,
-                outlineColor = colors.primaryGreen,
-                isDark = colors.isDark,
-            ),
+            color = if (colors.isDark) gold.copy(alpha = 0.28f) else colors.primaryGreen.copy(alpha = 0.18f),
         ),
-        shadowElevation = 8.dp,
+        shadowElevation = 0.dp,
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(cardShape),
+        ) {
             IslamicGeometricMotif(
                 modifier = Modifier.matchParentSize(),
                 accentColor = gold,
@@ -757,6 +1005,8 @@ private fun NextPrayerHeroCard(
                                 text = if (notificationsEnabled) "Reminders on" else "Notify me",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = if (notificationsEnabled) onCardPrimary else onCardMuted,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
                     }
@@ -814,20 +1064,13 @@ private fun QuickActionCard(
             .clip(MaterialTheme.shapes.large)
             .clickable(role = Role.Button, onClick = onClick),
         shape = MaterialTheme.shapes.large,
-        color = colors.surface.copy(alpha = if (colors.isDark) 0.86f else 0.94f),
-        border = BorderStroke(
-            width = 1.dp,
-            brush = liquidGlassBorderBrush(
-                accentColor = colors.primaryGreen,
-                outlineColor = colors.outline,
-                isDark = colors.isDark,
-            ),
-        ),
-        shadowElevation = 2.dp,
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+        shadowElevation = 0.dp,
     ) {
         Column(
             modifier = Modifier
-                .defaultMinSize(minHeight = 48.dp)
+                .defaultMinSize(minHeight = 104.dp)
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
