@@ -75,6 +75,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bootscreen.hidaya.BuildConfig
 import com.bootscreen.hidaya.R
+import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
 import com.bootscreen.hidaya.core.designsystem.components.IslamicGeometricMotif
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.components.LocationPickerSheetContent
@@ -591,39 +592,7 @@ fun SettingsScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 96.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = colors.textMuted,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = "Developed by Rahil Anwar",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.goldAccent.copy(alpha = 0.9f),
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = "BootScreen",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.textMuted.copy(alpha = 0.85f),
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = "${stringResource(R.string.settings_version)} ${BuildConfig.VERSION_NAME}",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.textMuted.copy(alpha = 0.7f),
-                    textAlign = TextAlign.Center,
-                )
-            }
+            HidayaBrandFooter()
         }
     }
 
