@@ -898,6 +898,33 @@ object IslamicIcons {
         }
     }
 
+    val Menu: ImageVector by lazy {
+        lineIcon("Menu") {
+            strokePath {
+                moveTo(4f, 6f)
+                horizontalLineTo(20f)
+            }
+            strokePath {
+                moveTo(4f, 12f)
+                horizontalLineTo(20f)
+            }
+            strokePath {
+                moveTo(4f, 18f)
+                horizontalLineTo(20f)
+            }
+        }
+    }
+
+    val ChevronDown: ImageVector by lazy {
+        lineIcon("ChevronDown") {
+            strokePath {
+                moveTo(6f, 9f)
+                lineTo(12f, 15f)
+                lineTo(18f, 9f)
+            }
+        }
+    }
+
     private fun lineIcon(
         name: String,
         content: ImageVector.Builder.() -> Unit,

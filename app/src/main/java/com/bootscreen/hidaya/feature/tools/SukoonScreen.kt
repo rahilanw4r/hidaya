@@ -145,10 +145,16 @@ fun SukoonScreen(
                     FilterChip(
                         selected = selected,
                         onClick = { viewModel.selectEmotion(group.emotionId) },
-                        label = { Text(group.emotion) },
+                        label = {
+                            Text(
+                                text = group.emotion,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = colors.deepGreen,
-                            selectedLabelColor = colors.goldAccent,
+                            selectedLabelColor = colors.onHeroPrimary,
                             containerColor = colors.surface,
                             labelColor = colors.textMuted,
                         ),
@@ -156,7 +162,7 @@ fun SukoonScreen(
                             enabled = true,
                             selected = selected,
                             borderColor = colors.outline,
-                            selectedBorderColor = colors.goldAccent.copy(alpha = 0.65f),
+                            selectedBorderColor = colors.deepGreen,
                         ),
                     )
                 }
@@ -170,32 +176,45 @@ fun SukoonScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     item(key = "emotion_banner") {
+                        val bannerShape = RoundedCornerShape(20.dp)
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = bannerShape,
                             color = colors.deepGreen,
-                            border = BorderStroke(1.dp, colors.goldAccent.copy(alpha = 0.45f)),
-                            modifier = Modifier.fillMaxWidth(),
+                            border = BorderStroke(
+                                1.dp,
+                                if (colors.isDark) colors.onHeroGold.copy(alpha = 0.35f) else colors.primaryGreen.copy(alpha = 0.25f),
+                            ),
+                            shadowElevation = 0.dp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(bannerShape),
                         ) {
-                            Box(modifier = Modifier.fillMaxWidth()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(bannerShape),
+                            ) {
                                 IslamicGeometricMotif(
-                                    accentColor = colors.goldAccent.copy(alpha = 0.08f),
+                                    accentColor = colors.onHeroGold.copy(alpha = 0.14f),
                                     modifier = Modifier
                                         .size(110.dp)
                                         .align(Alignment.TopEnd),
                                 )
                                 Column(
-                                    modifier = Modifier.padding(18.dp),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 20.dp, vertical = 18.dp),
                                     verticalArrangement = Arrangement.spacedBy(6.dp),
                                 ) {
                                     Text(
                                         text = "Feeling ${group.emotion}",
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                        color = colors.goldAccent,
+                                        color = colors.onHeroGold,
                                     )
                                     Text(
                                         text = group.subtitle,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = colors.textPrimary,
+                                        color = colors.onHeroPrimary,
                                     )
                                 }
                             }
