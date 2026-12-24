@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
@@ -29,7 +30,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.rememberDrawerState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.res.painterResource
+import com.bootscreen.hidaya.core.update.InAppUpdateDialog
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -78,6 +88,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bootscreen.hidaya.BuildConfig
 import com.bootscreen.hidaya.R
 import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
 import com.bootscreen.hidaya.core.designsystem.components.IslamicGeometricMotif
@@ -130,8 +141,12 @@ fun HomeScreen(
     val context = LocalContext.current
 
     var showCitySheet by remember { mutableStateOf(false) }
-    var showMenuSheet by remember { mutableStateOf(false) }
     var showLanguageSheet by remember { mutableStateOf(false) }
+    var showUpdateDialog by remember { mutableStateOf(false) }
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
+    val drawerScope = rememberCoroutineScope()
+    val closeDrawer: () -> Unit = { drawerScope.launch { drawerState.close() } }
+    BackHandler(enabled = drawerState.isOpen) { closeDrawer() }
     var showNotificationRationale by remember { mutableStateOf(false) }
     var showLocationRationale by remember { mutableStateOf(false) }
     var hasDeniedLocationInSession by remember { mutableStateOf(false) }
@@ -230,13 +245,77 @@ fun HomeScreen(
         DateTimeFormatter.ofPattern(pattern, activeLocale).withZone(uiState.zoneId)
     }
 
-    Column(modifier = modifier.fillMaxSize()) {
-        HomeLocationTopBar(
-            locationLabel = uiState.locationLabel,
-            isResolvingLocation = uiState.isResolvingLocation,
-            onClickLocation = { showCitySheet = true },
-            onClickMenu = { showMenuSheet = true },
-        )
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        scrimColor = Color.Black.copy(alpha = if (colors.isDark) 0.56f else 0.34f),
+        drawerContent = {
+            ModalDrawerSheet(
+                drawerContainerColor = if (colors.isDark) {
+                    Color(0xFF15221C).copy(alpha = 0.96f)
+                } else {
+                    Color(0xFFFAFBF9).copy(alpha = 0.97f)
+                },
+                drawerContentColor = colors.textPrimary,
+                drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+                modifier = Modifier
+                    .fillMaxWidth(0.84f)
+                    .widthIn(max = 330.dp),
+            ) {
+                HomeMenuSheetContent(
+                    themeMode = uiState.themeMode,
+                    currentLanguageLabel = uiState.appLanguage.label,
+                    onSelectTheme = { mode -> viewModel.setThemeMode(mode) },
+                    onOpenLanguage = {
+                        closeDrawer()
+                        showLanguageSheet = true
+                    },
+                    onOpenSettings = {
+                        closeDrawer()
+                        onOpenSettings()
+                    },
+                    onOpenReminders = {
+                        closeDrawer()
+                        onOpenQuranReminders()
+                    },
+                    onOpenDownloads = {
+                        closeDrawer()
+                        onOpenDownloads()
+                    },
+                    onOpenProUpgrade = {
+                        closeDrawer()
+                        onOpenProUpgrade()
+                    },
+                    onCheckUpdates = {
+                        closeDrawer()
+                        showUpdateDialog = true
+                    },
+                    onOpenTelegram = {
+                        closeDrawer()
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/BootScreenLabs")),
+                            )
+                        }
+                    },
+                    onOpenSupport = {
+                        closeDrawer()
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://buymeacoffee.com/RahilAnwar")),
+                            )
+                        }
+                    },
+                )
+            }
+        },
+    ) {
+        Column(modifier = modifier.fillMaxSize()) {
+            HomeLocationTopBar(
+                locationLabel = uiState.locationLabel,
+                isResolvingLocation = uiState.isResolvingLocation,
+                onClickLocation = { showCitySheet = true },
+                onClickMenu = { drawerScope.launch { drawerState.open() } },
+            )
 
         Column(
             modifier = Modifier
@@ -397,64 +476,11 @@ fun HomeScreen(
 
             HidayaBrandFooter()
         }
+        }
     }
 
-    if (showMenuSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { showMenuSheet = false },
-            containerColor = colors.surface,
-            contentColor = colors.textPrimary,
-        ) {
-            HomeMenuSheetContent(
-                themeMode = uiState.themeMode,
-                currentLanguageLabel = uiState.appLanguage.label,
-                onSelectTheme = { mode -> viewModel.setThemeMode(mode) },
-                onOpenLanguage = {
-                    showMenuSheet = false
-                    showLanguageSheet = true
-                },
-                onOpenSettings = {
-                    showMenuSheet = false
-                    onOpenSettings()
-                },
-                onOpenReminders = {
-                    showMenuSheet = false
-                    onOpenQuranReminders()
-                },
-                onOpenDownloads = {
-                    showMenuSheet = false
-                    onOpenDownloads()
-                },
-                onOpenProUpgrade = {
-                    showMenuSheet = false
-                    onOpenProUpgrade()
-                },
-                onOpenDeveloperContact = {
-                    showMenuSheet = false
-                    runCatching {
-                        context.startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/RahilAnw4r")),
-                        )
-                    }
-                },
-                onOpenTelegram = {
-                    showMenuSheet = false
-                    runCatching {
-                        context.startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/BootScreenLabs")),
-                        )
-                    }
-                },
-                onOpenBuyMeACoffee = {
-                    showMenuSheet = false
-                    runCatching {
-                        context.startActivity(
-                            Intent(Intent.ACTION_VIEW, Uri.parse("https://buymeacoffee.com/RahilAnwar")),
-                        )
-                    }
-                },
-            )
-        }
+    if (showUpdateDialog) {
+        InAppUpdateDialog(onDismiss = { showUpdateDialog = false })
     }
 
     if (showLanguageSheet) {
@@ -727,25 +753,51 @@ private fun HomeMenuSheetContent(
     onOpenReminders: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenProUpgrade: () -> Unit,
-    onOpenDeveloperContact: () -> Unit,
+    onCheckUpdates: () -> Unit,
     onOpenTelegram: () -> Unit,
-    onOpenBuyMeACoffee: () -> Unit,
+    onOpenSupport: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
     Column(
         modifier = Modifier
-            .fillMaxWidth()
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 20.dp)
-            .padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(horizontal = 18.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-            color = colors.textPrimary,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(14.dp),
+                color = Color(0xFF0C3623),
+                modifier = Modifier.size(44.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    androidx.compose.foundation.Image(
+                        painter = painterResource(id = R.drawable.hidaya_logo_emblem),
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+            }
+            Column {
+                Text(
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = "BootScreen",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.selectedAccentText,
+                )
+            }
+        }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -772,7 +824,7 @@ private fun HomeMenuSheetContent(
                         ),
                         modifier = Modifier
                             .weight(1f)
-                            .defaultMinSize(minHeight = 42.dp)
+                            .defaultMinSize(minHeight = 40.dp)
                             .clip(RoundedCornerShape(50))
                             .clickable { onSelectTheme(mode) },
                     ) {
@@ -832,10 +884,10 @@ private fun HomeMenuSheetContent(
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
-                    icon = IslamicIcons.User,
-                    title = "Developer Contact",
-                    subtitle = "Rahil Anwar • t.me/RahilAnw4r",
-                    onClick = onOpenDeveloperContact,
+                    icon = IslamicIcons.Refresh,
+                    title = "Check for updates",
+                    subtitle = "Version ${BuildConfig.VERSION_NAME}",
+                    onClick = onCheckUpdates,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
@@ -847,9 +899,9 @@ private fun HomeMenuSheetContent(
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
                     icon = IslamicIcons.Coffee,
-                    title = "Buy Me a Coffee",
-                    subtitle = "Support independent development",
-                    onClick = onOpenBuyMeACoffee,
+                    title = "Support Development",
+                    subtitle = "Optional contribution",
+                    onClick = onOpenSupport,
                 )
             }
         }
