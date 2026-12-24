@@ -34,12 +34,15 @@ enum class BooksTab(val label: String) {
 data class BooksUiState(
     val selectedTab: BooksTab = BooksTab.COLLECTIONS,
     val selectedCategory: String = ALL_CATEGORIES,
+    val selectedCategories: Set<String> = emptySet(),
     val categories: List<String> = listOf(ALL_CATEGORIES),
     val collections: List<HadithCollectionInfo> = emptyList(),
     val bookmarks: List<HadithItem> = emptyList(),
     val readingHistory: HadithReadingHistory? = null,
     val activeDownloads: Map<String, PackDownloadProgress> = emptyMap(),
 ) {
+    val activeFilterCount: Int get() = selectedCategories.size
+
     companion object {
         const val ALL_CATEGORIES = "All"
     }
@@ -55,18 +58,19 @@ class BooksViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val selectedTab = MutableStateFlow(BooksTab.COLLECTIONS)
-    private val selectedCategory = MutableStateFlow(BooksUiState.ALL_CATEGORIES)
+    private val selectedCategories = MutableStateFlow<Set<String>>(emptySet())
 
     val uiState: StateFlow<BooksUiState> = combine(
         selectedTab,
-        selectedCategory,
+        selectedCategories,
         hadithRepository.observeCollections(),
         hadithRepository.observeBookmarks(),
         hadithRepository.observeReadingHistory(),
         packScheduler.observeDownloads(),
     ) { values ->
         val tab = values[0] as BooksTab
-        val category = values[1] as String
+        @Suppress("UNCHECKED_CAST")
+        val activeFilters = values[1] as Set<String>
         @Suppress("UNCHECKED_CAST")
         val collections = values[2] as List<HadithCollectionInfo>
         @Suppress("UNCHECKED_CAST")
@@ -76,16 +80,17 @@ class BooksViewModel @Inject constructor(
         val downloads = values[5] as Map<String, PackDownloadProgress>
 
         val availableCategories = listOf(BooksUiState.ALL_CATEGORIES) +
-            collections.map { it.category }.distinct()
-        val visibleCollections = if (category == BooksUiState.ALL_CATEGORIES) {
+            collections.map { it.category }.distinct().sorted()
+        val visibleCollections = if (activeFilters.isEmpty()) {
             collections
         } else {
-            collections.filter { it.category == category }
+            collections.filter { it.category in activeFilters }
         }
 
         BooksUiState(
             selectedTab = tab,
-            selectedCategory = category,
+            selectedCategory = activeFilters.singleOrNull() ?: BooksUiState.ALL_CATEGORIES,
+            selectedCategories = activeFilters,
             categories = availableCategories,
             collections = visibleCollections,
             bookmarks = bookmarks,
@@ -109,7 +114,19 @@ class BooksViewModel @Inject constructor(
     }
 
     fun selectCategory(category: String) {
-        selectedCategory.value = category
+        selectedCategories.value = if (category == BooksUiState.ALL_CATEGORIES) {
+            emptySet()
+        } else {
+            setOf(category)
+        }
+    }
+
+    fun applyCategories(categories: Set<String>) {
+        selectedCategories.value = categories
+    }
+
+    fun clearCategoryFilters() {
+        selectedCategories.value = emptySet()
     }
 
     fun downloadCollection(collectionId: String) {

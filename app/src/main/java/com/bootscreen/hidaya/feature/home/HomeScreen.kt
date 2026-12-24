@@ -91,6 +91,7 @@ import com.bootscreen.hidaya.core.theme.labelRes
 import com.bootscreen.hidaya.core.theme.shortLabelRes
 import com.bootscreen.hidaya.domain.LocationFailureReason
 import com.bootscreen.hidaya.domain.LocationSource
+import com.bootscreen.hidaya.domain.model.AppLanguage
 import com.bootscreen.hidaya.domain.model.AsrMadhab
 import com.bootscreen.hidaya.domain.model.DailyAyah
 import com.bootscreen.hidaya.domain.model.PrayerTimeEntry
@@ -130,6 +131,7 @@ fun HomeScreen(
 
     var showCitySheet by remember { mutableStateOf(false) }
     var showMenuSheet by remember { mutableStateOf(false) }
+    var showLanguageSheet by remember { mutableStateOf(false) }
     var showNotificationRationale by remember { mutableStateOf(false) }
     var showLocationRationale by remember { mutableStateOf(false) }
     var hasDeniedLocationInSession by remember { mutableStateOf(false) }
@@ -405,7 +407,12 @@ fun HomeScreen(
         ) {
             HomeMenuSheetContent(
                 themeMode = uiState.themeMode,
+                currentLanguageLabel = uiState.appLanguage.label,
                 onSelectTheme = { mode -> viewModel.setThemeMode(mode) },
+                onOpenLanguage = {
+                    showMenuSheet = false
+                    showLanguageSheet = true
+                },
                 onOpenSettings = {
                     showMenuSheet = false
                     onOpenSettings()
@@ -421,6 +428,14 @@ fun HomeScreen(
                 onOpenProUpgrade = {
                     showMenuSheet = false
                     onOpenProUpgrade()
+                },
+                onOpenDeveloperContact = {
+                    showMenuSheet = false
+                    runCatching {
+                        context.startActivity(
+                            Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/RahilAnw4r")),
+                        )
+                    }
                 },
                 onOpenTelegram = {
                     showMenuSheet = false
@@ -439,6 +454,70 @@ fun HomeScreen(
                     }
                 },
             )
+        }
+    }
+
+    if (showLanguageSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showLanguageSheet = false },
+            containerColor = colors.surface,
+            contentColor = colors.textPrimary,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.settings_app_language),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                AppLanguage.entries.forEach { lang ->
+                    val selected = uiState.appLanguage == lang
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) colors.selectedTint else colors.surfaceHigh.copy(alpha = 0.6f),
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) colors.selectedAccentText.copy(alpha = 0.6f) else colors.outline,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable {
+                                viewModel.setAppLanguage(lang)
+                                showLanguageSheet = false
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = lang.label,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (selected) colors.selectedAccentText else colors.textPrimary,
+                            )
+                            if (selected) {
+                                Icon(
+                                    imageVector = IslamicIcons.CheckCircle,
+                                    contentDescription = null,
+                                    tint = colors.selectedAccentText,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -641,11 +720,14 @@ private fun HomeLocationTopBar(
 @Composable
 private fun HomeMenuSheetContent(
     themeMode: ThemeMode,
+    currentLanguageLabel: String,
     onSelectTheme: (ThemeMode) -> Unit,
+    onOpenLanguage: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenDownloads: () -> Unit,
     onOpenProUpgrade: () -> Unit,
+    onOpenDeveloperContact: () -> Unit,
     onOpenTelegram: () -> Unit,
     onOpenBuyMeACoffee: () -> Unit,
 ) {
@@ -715,9 +797,16 @@ private fun HomeMenuSheetContent(
         ) {
             Column {
                 HomeMenuRow(
+                    icon = IslamicIcons.Globe,
+                    title = stringResource(R.string.settings_app_language),
+                    subtitle = currentLanguageLabel,
+                    onClick = onOpenLanguage,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
                     icon = IslamicIcons.Settings,
                     title = stringResource(R.string.nav_settings),
-                    subtitle = "Prayer times, language, audio & more",
+                    subtitle = "Prayer times, audio, notifications & more",
                     onClick = onOpenSettings,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
@@ -740,6 +829,13 @@ private fun HomeMenuSheetContent(
                     title = "Hidaya Pro",
                     subtitle = "Unlock all offline packs ad-free",
                     onClick = onOpenProUpgrade,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
+                    icon = IslamicIcons.User,
+                    title = "Developer Contact",
+                    subtitle = "Rahil Anwar • t.me/RahilAnw4r",
+                    onClick = onOpenDeveloperContact,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
