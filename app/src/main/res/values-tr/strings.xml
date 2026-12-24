@@ -11,7 +11,7 @@
     <string name="nav_settings">Ayarlar</string>
 
     <!-- Prayers & Enums -->
-    <string name="prayer_fajr">İmsak / Sabah</string>
+    <string name="prayer_fajr">Sabah</string>
     <string name="prayer_sunrise">Güneş</string>
     <string name="prayer_sunset">Gün Batımı</string>
     <string name="prayer_dhuhr">Öğle</string>
@@ -32,9 +32,9 @@
     <!-- Home -->
     <string name="greeting_salam">Selamün Aleyküm</string>
     <string name="home_daily_timetable">Günlük namaz vakitleri</string>
-    <string name="next_prayer_label">Sıradaki vakit</string>
-    <string name="todays_prayers">Bugünün vakitleri</string>
-    <string name="quick_actions">Hızlı işlemler</string>
+    <string name="next_prayer_label">Sonraki Vakit</string>
+    <string name="todays_prayers">Bugünün Vakitleri</string>
+    <string name="quick_actions">Hızlı Erişim</string>
     <string name="badge_next">Sıradaki</string>
     <string name="badge_now">Şimdi</string>
     <string name="badge_gps">GPS</string>
@@ -45,18 +45,18 @@
     <string name="qa_compass_sub">Pusula</string>
     <string name="qa_counter_sub">Sayaç</string>
     <string name="qa_sukoon_title">Sükûn</string>
-    <string name="qa_sukoon_sub">Huzur Duaları</string>
+    <string name="qa_sukoon_sub">Huzur</string>
     <string name="qa_mosques_title">Camiler</string>
     <string name="qa_mosques_sub">En Yakın</string>
     <string name="qa_tools_short">Araçlar</string>
-    <string name="qa_tools_sub">Takvim ve Zekât</string>
+    <string name="qa_tools_sub">Takvim • Zekât</string>
     <string name="continue_reading">Okumaya devam et</string>
     <string name="read_the_quran">Kur\'an Oku</string>
     <string name="quran_begin_offline">Fatiha  •  Çevrimdışı okumaya başla</string>
     <string name="ayah_number_format">Ayet %1$d</string>
 
     <!-- Daily Ayah -->
-    <string name="daily_ayah_title">Günün Ayeti • آية اليوم</string>
+    <string name="daily_ayah_title">Günün Ayeti</string>
     <string name="daily_ayah_translation_src">Meal: %1$s</string>
     <string name="action_play">Dinle</string>
     <string name="action_pause">Duraklat</string>

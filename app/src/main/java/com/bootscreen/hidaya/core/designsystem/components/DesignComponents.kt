@@ -192,29 +192,29 @@ fun FloatingNavPill(
         val glassBrush = if (colors.isDark) {
             Brush.verticalGradient(
                 listOf(
-                    Color(0xFF1E3027).copy(alpha = 0.90f),
-                    Color(0xFF17251E).copy(alpha = 0.88f),
+                    Color(0xFF1A2A22).copy(alpha = 0.92f),
+                    Color(0xFF15221B).copy(alpha = 0.90f),
                 ),
             )
         } else {
             Brush.verticalGradient(
                 listOf(
-                    Color.White.copy(alpha = 0.94f),
-                    Color(0xFFF3F6F3).copy(alpha = 0.90f),
+                    Color.White.copy(alpha = 0.96f),
+                    Color(0xFFF6F8F6).copy(alpha = 0.93f),
                 ),
             )
         }
         val glassRimBrush = Brush.verticalGradient(
             listOf(
-                if (colors.isDark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.95f),
-                if (colors.isDark) colors.primaryGreen.copy(alpha = 0.24f) else colors.outline.copy(alpha = 0.65f),
+                if (colors.isDark) Color.White.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.98f),
+                if (colors.isDark) colors.primaryGreen.copy(alpha = 0.22f) else colors.outline.copy(alpha = 0.55f),
             ),
         )
         Surface(
             shape = pillShape,
             color = Color.Transparent,
             tonalElevation = 0.dp,
-            shadowElevation = if (colors.isDark) 6.dp else 4.dp,
+            shadowElevation = if (colors.isDark) 4.dp else 3.dp,
             border = BorderStroke(width = 1.dp, brush = glassRimBrush),
             modifier = Modifier
                 .fillMaxWidth()
@@ -457,9 +457,15 @@ fun HidayaBrandFooter(
             textAlign = TextAlign.Center,
         )
         Text(
-            text = "BootScreen",
+            text = "Developed by Rahil Anwar",
             style = MaterialTheme.typography.labelMedium,
-            color = colors.selectedAccentText.copy(alpha = 0.9f),
+            color = colors.selectedAccentText.copy(alpha = 0.92f),
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = "BootScreen Labs",
+            style = MaterialTheme.typography.labelMedium,
+            color = colors.textMuted.copy(alpha = 0.85f),
             textAlign = TextAlign.Center,
         )
         Text(
