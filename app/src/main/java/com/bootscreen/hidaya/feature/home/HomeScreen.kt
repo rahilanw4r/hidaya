@@ -81,7 +81,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bootscreen.hidaya.R
 import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
 import com.bootscreen.hidaya.core.designsystem.components.IslamicGeometricMotif
-import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.components.LocationPickerSheetContent
 import com.bootscreen.hidaya.core.designsystem.components.SectionHeader
 import com.bootscreen.hidaya.core.designsystem.components.liquidGlassBorderBrush
