@@ -17,15 +17,15 @@ val DarkOutline = Color(0xFF2B352F)
 val DarkError = Color(0xFFE06C6C)
 
 // Light theme tokens
-val LightBackground = Color(0xFFF6F7F4)
+val LightBackground = Color(0xFFF7F8F5)
 val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceHigh = Color(0xFFEAEFE9)
-val LightPrimaryGreen = Color(0xFF1D7A50)
+val LightSurfaceHigh = Color(0xFFEDF1EC)
+val LightPrimaryGreen = Color(0xFF1A6B46)
 val LightDeepGreen = Color(0xFF14513A)
-val LightGoldAccent = Color(0xFF8A6212)
+val LightGoldAccent = Color(0xFF9A6E1B)
 val LightTextPrimary = Color(0xFF121915)
 val LightTextMuted = Color(0xFF5A6760)
-val LightOutline = Color(0xFFD6DFD9)
+val LightOutline = Color(0xFFD9E1DC)
 val LightError = Color(0xFFB94040)
 
 /** Extended semantic colour tokens beyond Material 3 defaults. */
@@ -45,11 +45,23 @@ data class IslamicColors(
 ) {
     /** High-contrast selection/highlight container tint that remains legible in both Light & Dark themes. */
     val selectedTint: Color
-        get() = deepGreen.copy(alpha = if (isDark) 0.55f else 0.14f)
+        get() = deepGreen.copy(alpha = if (isDark) 0.55f else 0.12f)
 
     /** Accent label/icon color paired safely with [selectedTint] or surface cards in both themes. */
     val selectedAccentText: Color
         get() = if (isDark) goldAccent else primaryGreen
+
+    /** Crisp light text used on dark-green hero cards ([deepGreen] / [primaryGreen]) in both themes. */
+    val onHeroPrimary: Color
+        get() = Color(0xFFF2F5F3)
+
+    /** Muted light text used on dark-green hero cards in both themes. */
+    val onHeroMuted: Color
+        get() = Color(0xFFC8D7CE)
+
+    /** Warm gold accent that maintains high contrast on dark-green hero cards in both themes. */
+    val onHeroGold: Color
+        get() = Color(0xFFE0B861)
 }
 
 val DarkIslamicColors = IslamicColors(

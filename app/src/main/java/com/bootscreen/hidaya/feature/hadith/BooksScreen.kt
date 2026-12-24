@@ -203,15 +203,28 @@ fun BooksScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         items(uiState.categories, key = { it }) { cat ->
+                            val selected = uiState.selectedCategory == cat
                             FilterChip(
-                                selected = uiState.selectedCategory == cat,
+                                selected = selected,
                                 onClick = { viewModel.selectCategory(cat) },
-                                label = { Text(cat) },
+                                label = {
+                                    Text(
+                                        text = cat,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                    )
+                                },
                                 colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = colors.deepGreen.copy(
-                                        alpha = if (colors.isDark) 0.55f else 0.14f,
-                                    ),
-                                    selectedLabelColor = if (colors.isDark) colors.goldAccent else colors.primaryGreen,
+                                    selectedContainerColor = colors.selectedTint,
+                                    selectedLabelColor = colors.selectedAccentText,
+                                    containerColor = colors.surface,
+                                    labelColor = colors.textMuted,
+                                ),
+                                border = FilterChipDefaults.filterChipBorder(
+                                    enabled = true,
+                                    selected = selected,
+                                    borderColor = colors.outline,
+                                    selectedBorderColor = colors.selectedAccentText.copy(alpha = 0.55f),
                                 ),
                             )
                         }

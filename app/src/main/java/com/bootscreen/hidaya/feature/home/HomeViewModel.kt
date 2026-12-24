@@ -216,6 +216,13 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** Updates the app theme mode (Light / Dark / System) from the Home menu. */
+    fun setThemeMode(mode: ThemeMode) {
+        viewModelScope.launch {
+            preferencesRepository.setThemeMode(mode)
+        }
+    }
+
     /** Toggles between dark and light themes directly from the Home header action. */
     fun toggleDarkTheme(currentlyDark: Boolean) {
         viewModelScope.launch {
@@ -447,6 +454,7 @@ class HomeViewModel @Inject constructor(
                 asrMadhab = prefs.asrMadhab,
                 notificationsEnabled = prefs.prayerNotificationsEnabled,
                 use24HourClock = prefs.use24HourClock,
+                themeMode = prefs.themeMode,
                 schedule = schedule,
                 countdownText = PrayerTimeProvider.formatCountdown(remaining),
             )

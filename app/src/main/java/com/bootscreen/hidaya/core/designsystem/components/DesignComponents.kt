@@ -245,7 +245,7 @@ private fun NavPillItem(
         label = "nav_pill_bg",
     )
     val contentColor by animateColorAsState(
-        targetValue = if (selected) colors.goldAccent else colors.textMuted,
+        targetValue = if (selected) colors.selectedAccentText else colors.textMuted,
         animationSpec = tween(durationMillis = if (reduceMotion) 0 else 200),
         label = "nav_pill_tint",
     )

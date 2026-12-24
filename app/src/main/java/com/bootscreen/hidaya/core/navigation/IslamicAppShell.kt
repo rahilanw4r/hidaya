@@ -193,6 +193,9 @@ fun IslamicAppShell(
                         navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
                     },
                     onOpenQuranReminders = { navController.navigate(AppRoutes.QURAN_REMINDERS) },
+                    onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
+                    onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
+                    onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
                 )
             }
             composable(BottomNavDestination.QURAN.route) {
@@ -280,9 +283,9 @@ fun IslamicAppShell(
             composable(BottomNavDestination.QIBLA.route) {
                 QiblaScreen()
             }
-            composable(BottomNavDestination.SETTINGS.route) {
+            composable(AppRoutes.SETTINGS) {
                 SettingsScreen(
-                    onBack = null,
+                    onBack = { navController.popBackStack() },
                     onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                     onOpenTools = { navController.navigate(AppRoutes.TOOLS_HUB) },
                     onOpenPrivacyPolicy = { navController.navigate(AppRoutes.PRIVACY_POLICY) },
