@@ -192,17 +192,38 @@ fun SettingsScreen(
         context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.settings_share_app)))
     }
 
-    val openTelegramChannel: () -> Unit = {
-        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/BootScreenLabs"))
+    val openExternalUrl: (String, String) -> Unit = { url, fallbackMessage ->
+        val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
         runCatching {
             context.startActivity(intent)
         }.onFailure {
             android.widget.Toast.makeText(
                 context,
-                "Open https://t.me/BootScreenLabs to join our channel",
+                fallbackMessage,
                 android.widget.Toast.LENGTH_LONG,
             ).show()
         }
+    }
+
+    val openTelegramChannel: () -> Unit = {
+        openExternalUrl(
+            "https://t.me/BootScreenLabs",
+            "Open https://t.me/BootScreenLabs to join our channel",
+        )
+    }
+
+    val openDeveloperContact: () -> Unit = {
+        openExternalUrl(
+            "https://t.me/RahilAnw4r",
+            "Contact the developer at https://t.me/RahilAnw4r",
+        )
+    }
+
+    val openBuyMeACoffee: () -> Unit = {
+        openExternalUrl(
+            "https://buymeacoffee.com/RahilAnwar",
+            "Support development at https://buymeacoffee.com/RahilAnwar",
+        )
     }
 
     val sendBugReportEmail: () -> Unit = {
@@ -530,6 +551,22 @@ fun SettingsScreen(
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
+                    icon = IslamicIcons.User,
+                    title = "Developer Contact",
+                    subtitle = "Rahil Anwar",
+                    trailingValue = "t.me/RahilAnw4r",
+                    onClick = openDeveloperContact,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Coffee,
+                    title = "Buy Me a Coffee",
+                    subtitle = "Support independent development",
+                    trailingValue = "Support",
+                    onClick = openBuyMeACoffee,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
                     icon = IslamicIcons.Share,
                     title = stringResource(R.string.settings_share_app),
                     onClick = shareHidaya,
@@ -560,7 +597,7 @@ fun SettingsScreen(
                     .fillMaxWidth()
                     .padding(bottom = 96.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+                verticalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 Text(
                     text = stringResource(R.string.app_name),
@@ -569,15 +606,21 @@ fun SettingsScreen(
                     textAlign = TextAlign.Center,
                 )
                 Text(
-                    text = "Developed by BootScreen",
+                    text = "Developed by Rahil Anwar",
                     style = MaterialTheme.typography.labelMedium,
-                    color = colors.goldAccent.copy(alpha = 0.85f),
+                    color = colors.goldAccent.copy(alpha = 0.9f),
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = "BootScreen",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textMuted.copy(alpha = 0.85f),
                     textAlign = TextAlign.Center,
                 )
                 Text(
                     text = "${stringResource(R.string.settings_version)} ${BuildConfig.VERSION_NAME}",
                     style = MaterialTheme.typography.labelMedium,
-                    color = colors.textMuted.copy(alpha = 0.75f),
+                    color = colors.textMuted.copy(alpha = 0.7f),
                     textAlign = TextAlign.Center,
                 )
             }
@@ -735,9 +778,11 @@ fun SettingsScreen(
                     title = "About ${stringResource(R.string.app_name)}",
                     headerIconRes = R.drawable.hidaya_logo_emblem,
                     paragraphs = listOf(
-                        "${stringResource(R.string.app_name)} — Developed by BootScreen.",
-                        "Hidaya is an independent, offline-first Islamic worship companion. Core prayer times, Qibla, Quran reading, and Adhkar stay ad-free, supported optionally by rewarded download passes and Hidaya Pro.",
+                        "${stringResource(R.string.app_name)} — Developed by Rahil Anwar at BootScreen.",
+                        "Hidaya is an independent, offline-first Islamic worship companion. Core prayer times, Qibla, Quran reading, and Adhkar stay ad-free, supported optionally by rewarded download passes, Hidaya Pro, and community donations.",
+                        "Developer contact: https://t.me/RahilAnw4r",
                         "Updates & announcements channel: https://t.me/BootScreenLabs",
+                        "Support development (Buy Me a Coffee): https://buymeacoffee.com/RahilAnwar",
                         "Support, bug reports & feature requests: $SUPPORT_EMAIL",
                         "Version ${BuildConfig.VERSION_NAME} • Package ${BuildConfig.APPLICATION_ID}",
                     ),
