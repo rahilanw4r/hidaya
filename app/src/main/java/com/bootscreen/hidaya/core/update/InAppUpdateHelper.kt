@@ -190,8 +190,8 @@ fun InAppUpdateDialog(
                 Text(
                     text = when (state) {
                         is UpdateCheckUiState.Checking -> "Checking for updates..."
-                        is UpdateCheckUiState.UpToDate -> "You're up to date."
-                        is UpdateCheckUiState.UpdateAvailable -> "A new update is available"
+                        is UpdateCheckUiState.UpToDate -> "You're up to date"
+                        is UpdateCheckUiState.UpdateAvailable -> "Hidaya Update Available"
                         is UpdateCheckUiState.Downloading -> "Downloading update..."
                         is UpdateCheckUiState.ReadyToInstall -> "Update ready to install"
                         is UpdateCheckUiState.PlayStoreFallback -> "Check Google Play"
@@ -209,11 +209,11 @@ fun InAppUpdateDialog(
                 }
 
                 is UpdateCheckUiState.UpToDate -> {
-                    Text("You are running the latest available version of Hidaya.")
+                    Text("You're using the latest version of Hidaya.")
                 }
 
                 is UpdateCheckUiState.UpdateAvailable -> {
-                    Text("A newer version of Hidaya is ready to download from Google Play.")
+                    Text("A new version of Hidaya is available. Update now to enjoy the latest improvements and features.")
                 }
 
                 is UpdateCheckUiState.Downloading -> {
@@ -257,7 +257,7 @@ fun InAppUpdateDialog(
                             contentColor = colors.onHeroPrimary,
                         ),
                     ) {
-                        Text("Update now")
+                        Text("Update Now")
                     }
                 }
 
@@ -313,7 +313,7 @@ fun InAppUpdateDialog(
                     onClick = onDismiss,
                     border = BorderStroke(1.dp, colors.outline),
                 ) {
-                    Text("Dismiss", color = colors.textPrimary)
+                    Text("Later", color = colors.textPrimary)
                 }
             } else if (state is UpdateCheckUiState.Downloading) {
                 TextButton(onClick = onDismiss) {
