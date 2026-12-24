@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -171,7 +172,15 @@ fun liquidGlassBorderBrush(
 )
 
 /**
- * Floating pill bottom navigation bar with translucent liquid-glass finish and primary destinations.
+ * Dynamic bottom overlay height (floating nav pill + system navigation bar insets + mini player)
+ * exposed by the root [Scaffold] so scrollable tabs extend edge-to-edge behind the bottom bar
+ * while keeping their final content item comfortably above it without hardcoded heights.
+ */
+val LocalScaffoldBottomPadding = compositionLocalOf { 0.dp }
+
+/**
+ * Floating pill bottom navigation bar with a seamless edge-to-edge liquid-glass backdrop
+ * that extends continuously behind the system gesture / navigation bar.
  */
 @Composable
 fun FloatingNavPill(
@@ -181,40 +190,61 @@ fun FloatingNavPill(
     modifier: Modifier = Modifier,
 ) {
     val colors = IslamicThemeTokens.colors
+    val backdropBrush = if (colors.isDark) {
+        Brush.verticalGradient(
+            colorStops = arrayOf(
+                0.0f to Color.Transparent,
+                0.28f to colors.background.copy(alpha = 0.60f),
+                0.65f to colors.background.copy(alpha = 0.88f),
+                1.0f to colors.background.copy(alpha = 0.96f),
+            ),
+        )
+    } else {
+        Brush.verticalGradient(
+            colorStops = arrayOf(
+                0.0f to Color.Transparent,
+                0.28f to colors.background.copy(alpha = 0.65f),
+                0.65f to colors.background.copy(alpha = 0.90f),
+                1.0f to colors.background.copy(alpha = 0.97f),
+            ),
+        )
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .background(backdropBrush)
             .navigationBarsPadding()
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
         val pillShape = RoundedCornerShape(32.dp)
         val glassBrush = if (colors.isDark) {
             Brush.verticalGradient(
                 listOf(
-                    Color(0xFF1A2A22).copy(alpha = 0.92f),
-                    Color(0xFF15221B).copy(alpha = 0.90f),
+                    Color(0xFF1F3329).copy(alpha = 0.88f),
+                    Color(0xFF16251D).copy(alpha = 0.86f),
                 ),
             )
         } else {
             Brush.verticalGradient(
                 listOf(
-                    Color.White.copy(alpha = 0.96f),
-                    Color(0xFFF6F8F6).copy(alpha = 0.93f),
+                    Color.White.copy(alpha = 0.94f),
+                    Color(0xFFF3F6F4).copy(alpha = 0.89f),
                 ),
             )
         }
         val glassRimBrush = Brush.verticalGradient(
             listOf(
-                if (colors.isDark) Color.White.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.98f),
-                if (colors.isDark) colors.primaryGreen.copy(alpha = 0.22f) else colors.outline.copy(alpha = 0.55f),
+                if (colors.isDark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.98f),
+                if (colors.isDark) colors.primaryGreen.copy(alpha = 0.24f) else colors.outline.copy(alpha = 0.55f),
             ),
         )
         Surface(
             shape = pillShape,
             color = Color.Transparent,
             tonalElevation = 0.dp,
-            shadowElevation = if (colors.isDark) 4.dp else 3.dp,
+            shadowElevation = 0.dp,
             border = BorderStroke(width = 1.dp, brush = glassRimBrush),
             modifier = Modifier
                 .fillMaxWidth()
@@ -439,14 +469,15 @@ fun SectionHeader(
  */
 @Composable
 fun HidayaBrandFooter(
-    bottomPadding: Dp = 18.dp,
+    bottomPadding: Dp = 14.dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = IslamicThemeTokens.colors
+    val scaffoldBottom = LocalScaffoldBottomPadding.current
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 12.dp, bottom = bottomPadding),
+            .padding(top = 12.dp, bottom = scaffoldBottom + bottomPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {

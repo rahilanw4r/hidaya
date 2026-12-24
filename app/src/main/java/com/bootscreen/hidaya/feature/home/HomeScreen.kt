@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -245,77 +246,83 @@ fun HomeScreen(
         DateTimeFormatter.ofPattern(pattern, activeLocale).withZone(uiState.zoneId)
     }
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        scrimColor = Color.Black.copy(alpha = if (colors.isDark) 0.56f else 0.34f),
-        drawerContent = {
-            ModalDrawerSheet(
-                drawerContainerColor = if (colors.isDark) {
-                    Color(0xFF15221C).copy(alpha = 0.96f)
-                } else {
-                    Color(0xFFFAFBF9).copy(alpha = 0.97f)
-                },
-                drawerContentColor = colors.textPrimary,
-                drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
-                modifier = Modifier
-                    .fillMaxWidth(0.84f)
-                    .widthIn(max = 330.dp),
-            ) {
-                HomeMenuSheetContent(
-                    themeMode = uiState.themeMode,
-                    currentLanguageLabel = uiState.appLanguage.label,
-                    onSelectTheme = { mode -> viewModel.setThemeMode(mode) },
-                    onOpenLanguage = {
-                        closeDrawer()
-                        showLanguageSheet = true
-                    },
-                    onOpenSettings = {
-                        closeDrawer()
-                        onOpenSettings()
-                    },
-                    onOpenReminders = {
-                        closeDrawer()
-                        onOpenQuranReminders()
-                    },
-                    onOpenDownloads = {
-                        closeDrawer()
-                        onOpenDownloads()
-                    },
-                    onOpenProUpgrade = {
-                        closeDrawer()
-                        onOpenProUpgrade()
-                    },
-                    onCheckUpdates = {
-                        closeDrawer()
-                        showUpdateDialog = true
-                    },
-                    onOpenTelegram = {
-                        closeDrawer()
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/BootScreenLabs")),
-                            )
-                        }
-                    },
-                    onOpenSupport = {
-                        closeDrawer()
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/RahilAnw4r")),
-                            )
-                        }
-                    },
-                )
-            }
-        },
-    ) {
-        Column(modifier = modifier.fillMaxSize()) {
-            HomeLocationTopBar(
-                locationLabel = uiState.locationLabel,
-                isResolvingLocation = uiState.isResolvingLocation,
-                onClickLocation = { showCitySheet = true },
-                onClickMenu = { drawerScope.launch { drawerState.open() } },
-            )
+    val appLayoutDirection = LocalLayoutDirection.current
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            scrimColor = Color.Black.copy(alpha = if (colors.isDark) 0.52f else 0.32f),
+            drawerContent = {
+                CompositionLocalProvider(LocalLayoutDirection provides appLayoutDirection) {
+                    ModalDrawerSheet(
+                        drawerContainerColor = if (colors.isDark) {
+                            Color(0xFF15221C).copy(alpha = 0.96f)
+                        } else {
+                            Color(0xFFFAFBF9).copy(alpha = 0.97f)
+                        },
+                        drawerContentColor = colors.textPrimary,
+                        drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+                        windowInsets = WindowInsets(0),
+                        modifier = Modifier
+                            .fillMaxWidth(0.84f)
+                            .widthIn(max = 330.dp),
+                    ) {
+                        HomeMenuSheetContent(
+                            themeMode = uiState.themeMode,
+                            currentLanguageLabel = uiState.appLanguage.label,
+                            onSelectTheme = { mode -> viewModel.setThemeMode(mode) },
+                            onOpenLanguage = {
+                                closeDrawer()
+                                showLanguageSheet = true
+                            },
+                            onOpenSettings = {
+                                closeDrawer()
+                                onOpenSettings()
+                            },
+                            onOpenReminders = {
+                                closeDrawer()
+                                onOpenQuranReminders()
+                            },
+                            onOpenDownloads = {
+                                closeDrawer()
+                                onOpenDownloads()
+                            },
+                            onOpenProUpgrade = {
+                                closeDrawer()
+                                onOpenProUpgrade()
+                            },
+                            onCheckUpdates = {
+                                closeDrawer()
+                                showUpdateDialog = true
+                            },
+                            onOpenTelegram = {
+                                closeDrawer()
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/BootScreenLabs")),
+                                    )
+                                }
+                            },
+                            onOpenSupport = {
+                                closeDrawer()
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/RahilAnw4r")),
+                                    )
+                                }
+                            },
+                        )
+                    }
+                }
+            },
+        ) {
+            CompositionLocalProvider(LocalLayoutDirection provides appLayoutDirection) {
+                Column(modifier = modifier.fillMaxSize()) {
+                    HomeLocationTopBar(
+                        locationLabel = uiState.locationLabel,
+                        isResolvingLocation = uiState.isResolvingLocation,
+                        onClickLocation = { showCitySheet = true },
+                        onClickMenu = { drawerScope.launch { drawerState.open() } },
+                    )
 
         Column(
             modifier = Modifier
@@ -475,8 +482,10 @@ fun HomeScreen(
             )
 
             HidayaBrandFooter()
+                }
+            }
         }
-        }
+    }
     }
 
     if (showUpdateDialog) {
