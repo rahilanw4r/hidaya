@@ -56,7 +56,7 @@
     <string name="ayah_number_format">آیت %1$d</string>
 
     <!-- Daily Ayah -->
-    <string name="daily_ayah_title">آج کی آیت • آية اليوم</string>
+    <string name="daily_ayah_title">آج کی آیت</string>
     <string name="daily_ayah_translation_src">ترجمہ: %1$s</string>
     <string name="action_play">سنیں</string>
     <string name="action_pause">روکیں</string>

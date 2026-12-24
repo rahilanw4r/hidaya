@@ -301,7 +301,7 @@ fun HomeScreen(
                         closeDrawer()
                         runCatching {
                             context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse("https://buymeacoffee.com/RahilAnwar")),
+                                Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/RahilAnw4r")),
                             )
                         }
                     },
@@ -792,7 +792,7 @@ private fun HomeMenuSheetContent(
                     color = colors.textPrimary,
                 )
                 Text(
-                    text = "BootScreen",
+                    text = "BootScreen Labs",
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.selectedAccentText,
                 )
@@ -898,9 +898,9 @@ private fun HomeMenuSheetContent(
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
-                    icon = IslamicIcons.Coffee,
-                    title = "Support Development",
-                    subtitle = "Optional contribution",
+                    icon = IslamicIcons.User,
+                    title = "Developer Contact",
+                    subtitle = "Contact the developer on Telegram",
                     onClick = onOpenSupport,
                 )
             }
