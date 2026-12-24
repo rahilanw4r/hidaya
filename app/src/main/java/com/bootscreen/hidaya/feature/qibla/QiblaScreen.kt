@@ -58,6 +58,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
@@ -186,7 +187,7 @@ fun QiblaScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            HidayaBrandFooter()
         }
     }
 }
