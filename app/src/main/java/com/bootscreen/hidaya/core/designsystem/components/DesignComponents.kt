@@ -188,20 +188,39 @@ fun FloatingNavPill(
             .padding(horizontal = 12.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            shape = RoundedCornerShape(32.dp),
-            color = colors.surface.copy(alpha = if (colors.isDark) 0.86f else 0.90f),
-            tonalElevation = 6.dp,
-            shadowElevation = 14.dp,
-            border = BorderStroke(
-                width = 1.dp,
-                brush = liquidGlassBorderBrush(
-                    accentColor = colors.goldAccent,
-                    outlineColor = colors.outline,
-                    isDark = colors.isDark,
+        val pillShape = RoundedCornerShape(32.dp)
+        val glassBrush = if (colors.isDark) {
+            Brush.verticalGradient(
+                listOf(
+                    Color(0xFF223029).copy(alpha = 0.84f),
+                    colors.surface.copy(alpha = 0.80f),
                 ),
+            )
+        } else {
+            Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = 0.92f),
+                    colors.surfaceHigh.copy(alpha = 0.84f),
+                ),
+            )
+        }
+        val glassRimBrush = Brush.verticalGradient(
+            listOf(
+                Color.White.copy(alpha = if (colors.isDark) 0.24f else 0.85f),
+                colors.outline.copy(alpha = if (colors.isDark) 0.35f else 0.55f),
+                colors.primaryGreen.copy(alpha = if (colors.isDark) 0.22f else 0.14f),
             ),
-            modifier = Modifier.fillMaxWidth(),
+        )
+        Surface(
+            shape = pillShape,
+            color = Color.Transparent,
+            tonalElevation = 0.dp,
+            shadowElevation = if (colors.isDark) 10.dp else 6.dp,
+            border = BorderStroke(width = 1.dp, brush = glassRimBrush),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(pillShape)
+                .background(brush = glassBrush, shape = pillShape),
         ) {
             Row(
                 modifier = Modifier

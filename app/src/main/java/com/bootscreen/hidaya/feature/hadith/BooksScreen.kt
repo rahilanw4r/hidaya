@@ -19,7 +19,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -28,11 +33,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -88,6 +98,12 @@ fun BooksScreen(
     val colors = IslamicThemeTokens.colors
     var gatedCollection by remember { mutableStateOf<HadithCollectionInfo?>(null) }
     var showAttributionSheet by remember { mutableStateOf(false) }
+    var showFilterSheet by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(uiState.selectedTab, uiState.selectedCategories) {
+        listState.scrollToItem(0)
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
@@ -99,6 +115,7 @@ fun BooksScreen(
         )
 
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -198,34 +215,57 @@ fun BooksScreen(
             }
 
             if (uiState.selectedTab == BooksTab.COLLECTIONS) {
-                item(key = "books_category_chips") {
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                item(key = "books_filter_bar") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        items(uiState.categories, key = { it }) { cat ->
-                            val selected = uiState.selectedCategory == cat
-                            FilterChip(
-                                selected = selected,
-                                onClick = { viewModel.selectCategory(cat) },
-                                label = {
-                                    Text(
-                                        text = cat,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                    )
-                                },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = colors.selectedTint,
-                                    selectedLabelColor = colors.selectedAccentText,
-                                    containerColor = colors.surface,
-                                    labelColor = colors.textMuted,
-                                ),
-                                border = FilterChipDefaults.filterChipBorder(
-                                    enabled = true,
-                                    selected = selected,
-                                    borderColor = colors.outline,
-                                    selectedBorderColor = colors.selectedAccentText.copy(alpha = 0.55f),
-                                ),
+                        val activeCount = uiState.activeFilterCount
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = if (activeCount > 0) colors.selectedTint else colors.surface,
+                            border = BorderStroke(
+                                1.dp,
+                                if (activeCount > 0) colors.selectedAccentText.copy(alpha = 0.6f) else colors.outline,
+                            ),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .clickable(role = Role.Button) { showFilterSheet = true },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Icon(
+                                    imageVector = IslamicIcons.Sliders,
+                                    contentDescription = null,
+                                    tint = if (activeCount > 0) colors.selectedAccentText else colors.textPrimary,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Text(
+                                    text = if (activeCount > 0) "Filter ($activeCount)" else "Filter",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (activeCount > 0) colors.selectedAccentText else colors.textPrimary,
+                                )
+                            }
+                        }
+
+                        if (activeCount > 0) {
+                            TextButton(onClick = viewModel::clearCategoryFilters) {
+                                Text(
+                                    text = "Clear all",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = colors.textMuted,
+                                )
+                            }
+                        } else {
+                            Text(
+                                text = "${uiState.collections.size} collections",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.textMuted,
                             )
                         }
                     }
@@ -402,6 +442,127 @@ fun BooksScreen(
 
             item(key = "bottom_pad") {
                 HidayaBrandFooter()
+            }
+        }
+    }
+
+    if (showFilterSheet) {
+        val availableFilterCategories = remember(uiState.categories) {
+            uiState.categories.filter { it != BooksUiState.ALL_CATEGORIES }
+        }
+        var draftSelection by remember(uiState.selectedCategories, showFilterSheet) {
+            mutableStateOf(uiState.selectedCategories)
+        }
+        ModalBottomSheet(
+            onDismissRequest = { showFilterSheet = false },
+            containerColor = colors.surface,
+            contentColor = colors.textPrimary,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Filter Collections",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.textPrimary,
+                    )
+                    TextButton(onClick = { draftSelection = emptySet() }) {
+                        Text(
+                            text = "Clear all",
+                            color = colors.textMuted,
+                        )
+                    }
+                }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 360.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    availableFilterCategories.forEach { category ->
+                        val isSelected = category in draftSelection
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isSelected) colors.selectedTint else colors.surfaceHigh.copy(alpha = 0.6f),
+                            border = BorderStroke(
+                                1.dp,
+                                if (isSelected) colors.selectedAccentText.copy(alpha = 0.6f) else colors.outline,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable {
+                                    draftSelection = if (isSelected) {
+                                        draftSelection - category
+                                    } else {
+                                        draftSelection + category
+                                    }
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 13.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text(
+                                    text = category,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                    color = if (isSelected) colors.selectedAccentText else colors.textPrimary,
+                                )
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = IslamicIcons.CheckCircle,
+                                        contentDescription = null,
+                                        tint = colors.selectedAccentText,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    OutlinedButton(
+                        onClick = { showFilterSheet = false },
+                        border = BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text("Cancel", color = colors.textPrimary)
+                    }
+                    Button(
+                        onClick = {
+                            viewModel.applyCategories(draftSelection)
+                            showFilterSheet = false
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.primaryGreen,
+                            contentColor = colors.onHeroPrimary,
+                        ),
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Text(
+                            if (draftSelection.isEmpty()) "Show all" else "Apply (${draftSelection.size})",
+                        )
+                    }
+                }
             }
         }
     }
