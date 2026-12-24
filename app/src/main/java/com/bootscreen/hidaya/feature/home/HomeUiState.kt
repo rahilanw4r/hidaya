@@ -2,6 +2,7 @@ package com.bootscreen.hidaya.feature.home
 
 import com.bootscreen.hidaya.domain.LocationFailureReason
 import com.bootscreen.hidaya.domain.LocationSource
+import com.bootscreen.hidaya.domain.model.AppLanguage
 import com.bootscreen.hidaya.domain.model.AsrMadhab
 import com.bootscreen.hidaya.domain.model.DailyAyah
 import com.bootscreen.hidaya.domain.model.DailyPrayerSchedule
@@ -38,6 +39,7 @@ data class HomeUiState(
     val notificationsEnabled: Boolean = false,
     val use24HourClock: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.DARK,
+    val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val schedule: DailyPrayerSchedule? = null,
     val countdownText: String = "00:00:00",
     val readingProgress: ReadingProgress? = null,

@@ -125,13 +125,17 @@ fun QuranReaderScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val colors = IslamicThemeTokens.colors
-    val listState = rememberLazyListState()
+    val listState = remember(uiState.initialTargetSurahId, uiState.initialTargetAyahNumber) {
+        androidx.compose.foundation.lazy.LazyListState(0, 0)
+    }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
 
-    var didScrollToInitial by remember { mutableStateOf(false) }
+    var didScrollToInitial by remember(uiState.initialTargetSurahId, uiState.initialTargetAyahNumber) {
+        mutableStateOf(false)
+    }
     var showRiwayahSheet by remember { mutableStateOf(false) }
     var showReciterSheet by remember { mutableStateOf(false) }
 

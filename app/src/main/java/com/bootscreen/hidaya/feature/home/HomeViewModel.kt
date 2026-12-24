@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bootscreen.hidaya.audio.QuranAudioController
+import com.bootscreen.hidaya.core.localization.LocalizationHelper
 import com.bootscreen.hidaya.data.audio.ReciterCatalog
 import com.bootscreen.hidaya.data.dailyayah.DailyAyahRepository
 import com.bootscreen.hidaya.domain.DailyAyahCatalog
@@ -11,6 +12,7 @@ import com.bootscreen.hidaya.domain.LocationFailureReason
 import com.bootscreen.hidaya.domain.LocationResolver
 import com.bootscreen.hidaya.domain.LocationSource
 import com.bootscreen.hidaya.domain.PrayerTimeProvider
+import com.bootscreen.hidaya.domain.model.AppLanguage
 import com.bootscreen.hidaya.domain.model.DailyAyah
 import com.bootscreen.hidaya.domain.model.ThemeMode
 import com.bootscreen.hidaya.domain.model.UserLocation
@@ -220,6 +222,14 @@ class HomeViewModel @Inject constructor(
     fun setThemeMode(mode: ThemeMode) {
         viewModelScope.launch {
             preferencesRepository.setThemeMode(mode)
+        }
+    }
+
+    /** Updates the app language globally using the existing localization pipeline. */
+    fun setAppLanguage(language: AppLanguage) {
+        LocalizationHelper.cacheLanguage(context, language)
+        viewModelScope.launch {
+            preferencesRepository.setAppLanguage(language)
         }
     }
 
@@ -455,6 +465,7 @@ class HomeViewModel @Inject constructor(
                 notificationsEnabled = prefs.prayerNotificationsEnabled,
                 use24HourClock = prefs.use24HourClock,
                 themeMode = prefs.themeMode,
+                appLanguage = prefs.appLanguage,
                 schedule = schedule,
                 countdownText = PrayerTimeProvider.formatCountdown(remaining),
             )
