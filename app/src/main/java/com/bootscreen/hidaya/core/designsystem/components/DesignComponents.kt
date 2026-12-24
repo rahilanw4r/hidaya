@@ -192,30 +192,29 @@ fun FloatingNavPill(
         val glassBrush = if (colors.isDark) {
             Brush.verticalGradient(
                 listOf(
-                    Color(0xFF223029).copy(alpha = 0.84f),
-                    colors.surface.copy(alpha = 0.80f),
+                    Color(0xFF1E3027).copy(alpha = 0.90f),
+                    Color(0xFF17251E).copy(alpha = 0.88f),
                 ),
             )
         } else {
             Brush.verticalGradient(
                 listOf(
-                    Color.White.copy(alpha = 0.92f),
-                    colors.surfaceHigh.copy(alpha = 0.84f),
+                    Color.White.copy(alpha = 0.94f),
+                    Color(0xFFF3F6F3).copy(alpha = 0.90f),
                 ),
             )
         }
         val glassRimBrush = Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = if (colors.isDark) 0.24f else 0.85f),
-                colors.outline.copy(alpha = if (colors.isDark) 0.35f else 0.55f),
-                colors.primaryGreen.copy(alpha = if (colors.isDark) 0.22f else 0.14f),
+                if (colors.isDark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.95f),
+                if (colors.isDark) colors.primaryGreen.copy(alpha = 0.24f) else colors.outline.copy(alpha = 0.65f),
             ),
         )
         Surface(
             shape = pillShape,
             color = Color.Transparent,
             tonalElevation = 0.dp,
-            shadowElevation = if (colors.isDark) 10.dp else 6.dp,
+            shadowElevation = if (colors.isDark) 6.dp else 4.dp,
             border = BorderStroke(width = 1.dp, brush = glassRimBrush),
             modifier = Modifier
                 .fillMaxWidth()
@@ -254,7 +253,11 @@ private fun NavPillItem(
     val reduceMotion = IslamicThemeTokens.reduceMotion
     val label = stringResource(destination.labelRes)
     val targetBg = if (selected) {
-        colors.deepGreen.copy(alpha = if (colors.isDark) 0.72f else 0.14f)
+        if (colors.isDark) {
+            colors.primaryGreen.copy(alpha = 0.24f)
+        } else {
+            colors.primaryGreen.copy(alpha = 0.14f)
+        }
     } else {
         Color.Transparent
     }
@@ -436,16 +439,16 @@ fun SectionHeader(
  */
 @Composable
 fun HidayaBrandFooter(
-    bottomPadding: Dp = 96.dp,
+    bottomPadding: Dp = 18.dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = IslamicThemeTokens.colors
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(top = 14.dp, bottom = bottomPadding),
+            .padding(top = 12.dp, bottom = bottomPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
             text = stringResource(R.string.app_name),
@@ -454,21 +457,15 @@ fun HidayaBrandFooter(
             textAlign = TextAlign.Center,
         )
         Text(
-            text = "Developed by Rahil Anwar",
-            style = MaterialTheme.typography.labelMedium,
-            color = colors.goldAccent.copy(alpha = 0.9f),
-            textAlign = TextAlign.Center,
-        )
-        Text(
             text = "BootScreen",
             style = MaterialTheme.typography.labelMedium,
-            color = colors.textMuted.copy(alpha = 0.85f),
+            color = colors.selectedAccentText.copy(alpha = 0.9f),
             textAlign = TextAlign.Center,
         )
         Text(
             text = "${stringResource(R.string.settings_version)} ${BuildConfig.VERSION_NAME}",
             style = MaterialTheme.typography.labelMedium,
-            color = colors.textMuted.copy(alpha = 0.7f),
+            color = colors.textMuted.copy(alpha = 0.72f),
             textAlign = TextAlign.Center,
         )
     }

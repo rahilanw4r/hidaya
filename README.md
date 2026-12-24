@@ -148,14 +148,12 @@ Requirements: **JDK 17** and **Android SDK (API 36)**.
 
 - **Latest Downloads:** [GitHub Releases](https://github.com/rahilanw4r/hidaya/releases)
 - **Announcements & Updates:** [t.me/BootScreenLabs](https://t.me/BootScreenLabs)
-- **Developer:** Rahil Anwar ([t.me/RahilAnw4r](https://t.me/RahilAnw4r))
-- **Support Development:** [Buy Me a Coffee](https://buymeacoffee.com/RahilAnwar)
 - **Bug Reports & Feature Requests:** [bootsreencircle@gmail.com](mailto:bootsreencircle@gmail.com)
 
 ---
 
 <div align="center">
 
-Developed by **Rahil Anwar** · **BootScreen** · © 2026 Hidaya
+**BootScreen** · © 2026 Hidaya
 
 </div>
