@@ -15,14 +15,14 @@ enum class BottomNavDestination(
 ) {
     HOME(route = "home", labelRes = R.string.nav_home, icon = IslamicIcons.Home),
     QURAN(route = "quran", labelRes = R.string.nav_quran, icon = IslamicIcons.Quran),
+    QIBLA(route = "qibla", labelRes = R.string.nav_qibla, icon = IslamicIcons.Compass),
     RECITERS(route = "reciters", labelRes = R.string.nav_reciters, icon = IslamicIcons.Reciters),
     BOOKS(route = "books", labelRes = R.string.nav_books, icon = IslamicIcons.Books),
-    QIBLA(route = "qibla", labelRes = R.string.nav_qibla, icon = IslamicIcons.Compass),
-    SETTINGS(route = "settings", labelRes = R.string.nav_settings, icon = IslamicIcons.Settings),
 }
 
 /** Secondary navigation routes outside the primary bottom navigation bar. */
 object AppRoutes {
+    const val SETTINGS = "settings"
     const val PRO_UPGRADE = "pro/upgrade"
     const val PRIVACY_POLICY = "settings/privacy"
     const val QURAN_REMINDERS = "quran/reminders"

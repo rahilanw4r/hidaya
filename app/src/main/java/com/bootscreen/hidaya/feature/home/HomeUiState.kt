@@ -8,6 +8,7 @@ import com.bootscreen.hidaya.domain.model.DailyPrayerSchedule
 import com.bootscreen.hidaya.domain.model.PrayerCalculationMethod
 import com.bootscreen.hidaya.domain.model.PresetCities
 import com.bootscreen.hidaya.domain.model.ReadingProgress
+import com.bootscreen.hidaya.domain.model.ThemeMode
 import java.time.ZoneId
 
 /**
@@ -36,6 +37,7 @@ data class HomeUiState(
     val asrMadhab: AsrMadhab = AsrMadhab.SHAFI,
     val notificationsEnabled: Boolean = false,
     val use24HourClock: Boolean = false,
+    val themeMode: ThemeMode = ThemeMode.DARK,
     val schedule: DailyPrayerSchedule? = null,
     val countdownText: String = "00:00:00",
     val readingProgress: ReadingProgress? = null,

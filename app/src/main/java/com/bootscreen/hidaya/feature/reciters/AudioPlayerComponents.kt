@@ -215,6 +215,7 @@ fun FullAudioPlayerSheet(
     val reciter = playbackState.reciter ?: return
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var activeTab by rememberSaveable { mutableStateOf(FullPlayerTab.PLAYER) }
+    var showSleepTimerSheet by remember { mutableStateOf(false) }
 
     val activeAyahNumber = remember(lyricsState.timings, playbackState.positionMs) {
         AudioLyricsSync.activeAyahNumber(lyricsState.timings, playbackState.positionMs)
@@ -239,13 +240,17 @@ fun FullAudioPlayerSheet(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            // Top bar: [ Player | Lyrics ] mode switch + Stop & Close action
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
+            // Centered segmented [ Player | Lyrics ] tabs
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = colors.surfaceHigh,
+                border = BorderStroke(1.dp, colors.outline),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.padding(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     PlayerChip(
                         label = "Player",
                         selected = activeTab == FullPlayerTab.PLAYER,
@@ -256,35 +261,6 @@ fun FullAudioPlayerSheet(
                         selected = activeTab == FullPlayerTab.LYRICS,
                         onClick = { activeTab = FullPlayerTab.LYRICS },
                     )
-                }
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = colors.surfaceHigh,
-                    border = BorderStroke(1.dp, colors.outline),
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .clickable {
-                            onClosePlayback()
-                            onDismiss()
-                        },
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(
-                            imageVector = IslamicIcons.Close,
-                            contentDescription = "Stop playback",
-                            tint = colors.error,
-                            modifier = Modifier.size(14.dp),
-                        )
-                        Text(
-                            text = "Stop",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = colors.textPrimary,
-                        )
-                    }
                 }
             }
 
@@ -523,8 +499,9 @@ fun FullAudioPlayerSheet(
 
             if (activeTab == FullPlayerTab.PLAYER) {
                 FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     PlayerChip(
                         label = "${playbackState.playbackSpeed}x",
@@ -536,25 +513,127 @@ fun FullAudioPlayerSheet(
                         selected = playbackState.repeatMode.name != "OFF",
                         onClick = onCycleRepeat,
                     )
-                    val sleepMinutes = playbackState.sleepTimerRemainingSeconds
+                    val sleepSeconds = playbackState.sleepTimerRemainingSeconds
                     PlayerChip(
-                        label = if (sleepMinutes != null) {
-                            "Sleep ${sleepMinutes / 60}m ${sleepMinutes % 60}s"
+                        label = if (sleepSeconds != null) {
+                            "Sleep ${sleepSeconds / 60}m ${sleepSeconds % 60}s"
                         } else {
-                            "Sleep off"
+                            "Sleep Timer"
                         },
-                        selected = sleepMinutes != null,
-                        onClick = {
-                            val next = when {
-                                sleepMinutes == null -> 15
-                                sleepMinutes > 45 * 60 -> null
-                                sleepMinutes > 30 * 60 -> 60
-                                sleepMinutes > 15 * 60 -> 45
-                                else -> 30
-                            }
-                            onSelectSleepTimer(next)
-                        },
+                        selected = sleepSeconds != null,
+                        onClick = { showSleepTimerSheet = true },
                     )
+                }
+            }
+
+            // Prominent Stop & Close playback button
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = colors.error.copy(alpha = if (colors.isDark) 0.16f else 0.10f),
+                border = BorderStroke(1.dp, colors.error.copy(alpha = 0.45f)),
+                modifier = Modifier
+                    .heightIn(min = 44.dp)
+                    .clip(RoundedCornerShape(50))
+                    .clickable {
+                        onClosePlayback()
+                        onDismiss()
+                    },
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Icon(
+                        imageVector = IslamicIcons.Close,
+                        contentDescription = "Stop playback",
+                        tint = colors.error,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        text = "Stop Playback",
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.error,
+                    )
+                }
+            }
+        }
+    }
+
+    if (showSleepTimerSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSleepTimerSheet = false },
+            containerColor = colors.surface,
+            contentColor = colors.textPrimary,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = "Sleep Timer",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                )
+                Text(
+                    text = "Automatically pause recitation after a set duration.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted,
+                )
+                val timerOptions = listOf<Pair<Int?, String>>(
+                    null to "Off",
+                    15 to "15 minutes",
+                    30 to "30 minutes",
+                    45 to "45 minutes",
+                    60 to "60 minutes",
+                )
+                timerOptions.forEach { (minutes, label) ->
+                    val isSelected = if (minutes == null) {
+                        playbackState.sleepTimerRemainingSeconds == null
+                    } else {
+                        playbackState.sleepTimerRemainingSeconds?.let { it in ((minutes - 15) * 60 + 1)..(minutes * 60) } == true
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (isSelected) colors.selectedTint else colors.surfaceHigh,
+                        border = BorderStroke(
+                            1.dp,
+                            if (isSelected) colors.selectedAccentText else colors.outline,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable {
+                                onSelectSleepTimer(minutes)
+                                showSleepTimerSheet = false
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = label,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
+                                color = if (isSelected) colors.selectedAccentText else colors.textPrimary,
+                            )
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = IslamicIcons.CheckCircle,
+                                    contentDescription = null,
+                                    tint = colors.selectedAccentText,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -730,17 +809,23 @@ private fun PlayerChip(
         color = if (selected) colors.deepGreen else colors.surfaceHigh,
         border = BorderStroke(1.dp, if (selected) colors.primaryGreen else colors.outline),
         modifier = Modifier
-            .heightIn(min = 40.dp)
+            .heightIn(min = 38.dp)
             .clip(RoundedCornerShape(50))
             .clickable(onClick = onClick),
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = if (selected) colors.goldAccent else colors.textPrimary,
-            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-        )
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (selected) colors.onHeroPrimary else colors.textPrimary,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 

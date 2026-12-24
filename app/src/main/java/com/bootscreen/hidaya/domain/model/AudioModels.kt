@@ -30,9 +30,9 @@ data class ReciterTrack(
 
 /** Repeat modes for Surah playback. */
 enum class AudioRepeatMode(val label: String) {
-    OFF("Repeat off"),
-    ONE("Repeat surah"),
-    ALL("Repeat all"),
+    OFF("Loop"),
+    ONE("Loop surah"),
+    ALL("Loop all"),
 }
 
 /** Active playback state observed by the mini player and full player. */
