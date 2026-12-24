@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bootscreen.hidaya.audio.QuranAudioController
-import com.bootscreen.hidaya.core.localization.LocalizationHelper
+import com.bootscreen.hidaya.core.theme.LocalizationHelper
 import com.bootscreen.hidaya.data.audio.ReciterCatalog
 import com.bootscreen.hidaya.data.dailyayah.DailyAyahRepository
 import com.bootscreen.hidaya.domain.DailyAyahCatalog
