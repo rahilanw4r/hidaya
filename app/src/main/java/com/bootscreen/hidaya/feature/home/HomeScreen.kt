@@ -77,6 +77,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bootscreen.hidaya.R
+import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
 import com.bootscreen.hidaya.core.designsystem.components.IslamicGeometricMotif
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.components.LocationPickerSheetContent
@@ -383,7 +384,7 @@ fun HomeScreen(
                 },
             )
 
-            Spacer(modifier = Modifier.height(88.dp))
+            HidayaBrandFooter()
         }
     }
 

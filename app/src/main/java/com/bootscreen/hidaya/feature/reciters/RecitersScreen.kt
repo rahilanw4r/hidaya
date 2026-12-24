@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
 import com.bootscreen.hidaya.core.designsystem.components.IslamicGeometricMotif
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.components.SectionHeader
@@ -240,7 +241,7 @@ fun RecitersScreen(
             }
 
             item(key = "bottom_spacer") {
-                Spacer(modifier = Modifier.height(88.dp))
+                HidayaBrandFooter()
             }
         }
     }
