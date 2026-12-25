@@ -234,6 +234,11 @@
     <string name="widget_tasbih_tap">+۱</string>
     <string name="widget_tasbih_reset">بازنشانی</string>
     <string name="widget_names_title">اسماءالحسنی</string>
+    <string name="widget_dhikr_title">ذکر روزانه</string>
+    <string name="widget_jummah_title">نماز جمعه</string>
+    <string name="widget_ramadan_title">روزه و رمضان</string>
+    <string name="widget_night_prayer_title">وقت تهجد</string>
+    <string name="widget_minimal_prayer_title">نماز بعدی (ساده)</string>
 
     <!-- Accessibility -->
     <string name="cd_back">بازگشت</string>

@@ -234,6 +234,11 @@
     <string name="widget_tasbih_tap">+১</string>
     <string name="widget_tasbih_reset">রিসেট</string>
     <string name="widget_names_title">আল্লাহর ৯৯ নাম</string>
+    <string name="widget_dhikr_title">দৈনিক যিকির</string>
+    <string name="widget_jummah_title">জুমার নামাজ</string>
+    <string name="widget_ramadan_title">রোজা ও রমজান</string>
+    <string name="widget_night_prayer_title">তাহাজ্জুদের সময়</string>
+    <string name="widget_minimal_prayer_title">সংক্ষিপ্ত নামাজ</string>
 
     <!-- Accessibility -->
     <string name="cd_back">ফিরে যান</string>
