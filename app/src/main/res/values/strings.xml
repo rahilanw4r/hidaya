@@ -234,6 +234,11 @@
     <string name="widget_tasbih_tap">+1</string>
     <string name="widget_tasbih_reset">Reset</string>
     <string name="widget_names_title">99 Names of Allah</string>
+    <string name="widget_dhikr_title">Daily Dhikr</string>
+    <string name="widget_jummah_title">Friday Jummah</string>
+    <string name="widget_ramadan_title">Fasting &amp; Ramadan</string>
+    <string name="widget_night_prayer_title">Tahajjud Window</string>
+    <string name="widget_minimal_prayer_title">Minimal Prayer</string>
 
     <!-- Accessibility -->
     <string name="cd_back">Back</string>

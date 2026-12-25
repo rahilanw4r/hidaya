@@ -209,10 +209,14 @@ class FusedLocationRepository @Inject constructor(
             LocationManager.NETWORK_PROVIDER,
             LocationManager.PASSIVE_PROVIDER,
         )
+        val maxAgeMs = 6L * 60L * 60L * 1000L
+        val now = System.currentTimeMillis()
         var best: Location? = null
         for (provider in providers) {
             val candidate = runCatching { lm.getLastKnownLocation(provider) }.getOrNull()
-            best = selectMoreAccurateLocation(best, candidate)
+            if (candidate != null && (candidate.time <= 0L || (now - candidate.time) <= maxAgeMs)) {
+                best = selectMoreAccurateLocation(best, candidate)
+            }
         }
         return best
     }
