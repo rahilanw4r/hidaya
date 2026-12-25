@@ -235,6 +235,16 @@ class QiblaViewModelTest {
         override suspend fun setAudioQuality(quality: AudioQuality) = state.update { it.copy(audioQuality = quality) }
         override suspend fun setPrayerMethod(method: PrayerCalculationMethod) = state.update { it.copy(prayerMethod = method) }
         override suspend fun setAsrMadhab(madhab: AsrMadhab) = state.update { it.copy(asrMadhab = madhab) }
+        override suspend fun setFiqhPreference(
+            preference: com.bootscreen.hidaya.domain.model.FiqhPreference,
+            markCompleted: Boolean,
+        ) = state.update {
+            it.copy(fiqhPreference = preference, hasCompletedFiqhSetup = markCompleted || it.hasCompletedFiqhSetup)
+        }
+        override suspend fun setJummahTimeLabel(label: String) =
+            state.update { it.copy(jummahTimeLabel = label) }
+        override suspend fun setHijriAdjustmentDays(days: Int) =
+            state.update { it.copy(hijriAdjustmentDays = days) }
         override suspend fun setHighLatitudePreference(rule: HighLatitudePreference) =
             state.update { it.copy(highLatitudePreference = rule) }
         override suspend fun setPrayerAdjustments(adjustments: PrayerManualAdjustments) =
