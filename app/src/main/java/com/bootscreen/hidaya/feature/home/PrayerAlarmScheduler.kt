@@ -21,16 +21,21 @@ class PrayerAlarmScheduler @Inject constructor(
 ) {
     private val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-    /** Schedules alarms for all remaining fard prayers in [schedule]. */
+    /** Schedules alarms for enabled remaining fard prayers in [schedule] and cancels disabled ones. */
     fun scheduleDailyAlarms(
         schedule: DailyPrayerSchedule,
         alertMode: AdhanAlertMode = AdhanAlertMode.SOUND,
+        enabledPrayers: Set<PrayerType> = PrayerType.entries.filter { it.isFard }.toSet(),
     ) {
         val now = System.currentTimeMillis()
         schedule.entries
-            .filter { it.type.isFard && it.timeEpochMillis > now }
+            .filter { it.type.isFard }
             .forEach { entry ->
-                scheduleAlarm(entry.type, entry.timeEpochMillis, alertMode)
+                if (entry.type in enabledPrayers && entry.timeEpochMillis > now) {
+                    scheduleAlarm(entry.type, entry.timeEpochMillis, alertMode)
+                } else {
+                    alarmManager.cancel(createPendingIntent(entry.type, alertMode))
+                }
             }
     }
 

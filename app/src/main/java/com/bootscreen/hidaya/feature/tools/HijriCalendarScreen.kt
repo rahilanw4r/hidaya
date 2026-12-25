@@ -124,6 +124,7 @@ fun HijriCalendarScreen(
                 onStepMonth = viewModel::stepMonth,
                 onJumpToToday = viewModel::jumpToToday,
                 onSelectDay = viewModel::selectDay,
+                onAdjustmentChange = viewModel::setHijriAdjustmentDays,
             )
 
             CalendarToolTab.RAMADAN -> RamadanTimetableContent(
@@ -140,6 +141,7 @@ private fun HijriCalendarContent(
     onStepMonth: (Int) -> Unit,
     onJumpToToday: () -> Unit,
     onSelectDay: (HijriCalendarDay) -> Unit,
+    onAdjustmentChange: (Int) -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
     val grid = uiState.grid
@@ -263,6 +265,76 @@ private fun HijriCalendarContent(
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.primaryGreen,
                         )
+                    }
+                }
+            }
+        }
+
+        // Moon-sighting offset pill selector
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = colors.surface,
+            border = BorderStroke(1.dp, colors.outline),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = "Moon-sighting adjustment",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.textPrimary,
+                    )
+                    Text(
+                        text = when {
+                            uiState.hijriAdjustmentDays > 0 -> "+${uiState.hijriAdjustmentDays}d"
+                            else -> "${uiState.hijriAdjustmentDays}d"
+                        },
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = colors.goldAccent,
+                    )
+                }
+                Text(
+                    text = "Shift the Hijri date to match your local moon sighting.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    (-2..2).forEach { offset ->
+                        val selected = uiState.hijriAdjustmentDays == offset
+                        val label = if (offset > 0) "+$offset" else offset.toString()
+                        Surface(
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (selected) colors.primaryGreen.copy(alpha = 0.22f) else colors.surfaceHigh.copy(alpha = 0.5f),
+                            border = BorderStroke(
+                                width = 1.dp,
+                                color = if (selected) colors.primaryGreen else colors.outline.copy(alpha = 0.5f),
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 40.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { onAdjustmentChange(offset) },
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    ),
+                                    color = if (selected) colors.goldAccent else colors.textPrimary,
+                                )
+                            }
+                        }
                     }
                 }
             }
