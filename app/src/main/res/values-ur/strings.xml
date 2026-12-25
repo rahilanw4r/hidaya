@@ -234,6 +234,11 @@
     <string name="widget_tasbih_tap">+١</string>
     <string name="widget_tasbih_reset">ری سیٹ</string>
     <string name="widget_names_title">اسمائے حسنیٰ</string>
+    <string name="widget_dhikr_title">روزانہ ذکر</string>
+    <string name="widget_jummah_title">نماز جمعہ</string>
+    <string name="widget_ramadan_title">روزہ اور رمضان</string>
+    <string name="widget_night_prayer_title">وقت تہجد</string>
+    <string name="widget_minimal_prayer_title">مختصر نماز</string>
 
     <!-- Accessibility -->
     <string name="cd_back">واپس</string>

@@ -234,6 +234,11 @@
     <string name="widget_tasbih_tap">+1</string>
     <string name="widget_tasbih_reset">Sıfırla</string>
     <string name="widget_names_title">Esma-ül Hüsna</string>
+    <string name="widget_dhikr_title">Günlük Zikir</string>
+    <string name="widget_jummah_title">Cuma Namazı</string>
+    <string name="widget_ramadan_title">Oruç ve Ramazan</string>
+    <string name="widget_night_prayer_title">Teheccüd Vakti</string>
+    <string name="widget_minimal_prayer_title">Sade Vakit</string>
 
     <!-- Accessibility -->
     <string name="cd_back">Geri</string>

@@ -234,6 +234,11 @@
     <string name="widget_tasbih_tap">+١</string>
     <string name="widget_tasbih_reset">تصفير</string>
     <string name="widget_names_title">أسماء الله الحسنى</string>
+    <string name="widget_dhikr_title">ذكر اليوم</string>
+    <string name="widget_jummah_title">صلاة الجمعة</string>
+    <string name="widget_ramadan_title">الصيام ورمضان</string>
+    <string name="widget_night_prayer_title">وقت التهجد</string>
+    <string name="widget_minimal_prayer_title">الصلاة القادمة (مبسط)</string>
 
     <!-- Accessibility -->
     <string name="cd_back">رجوع</string>
