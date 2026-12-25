@@ -132,6 +132,8 @@ fun HomeScreen(
     onOpenQuranReader: (surahId: Int, ayahNumber: Int?) -> Unit,
     onOpenQuranReminders: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onOpenFiqhPreference: () -> Unit = {},
+    onOpenSalahGuide: () -> Unit = {},
     onOpenDownloads: () -> Unit = {},
     onOpenProUpgrade: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -274,10 +276,15 @@ fun HomeScreen(
                         HomeMenuSheetContent(
                             themeMode = uiState.themeMode,
                             currentLanguageLabel = uiState.appLanguage.label,
+                            currentFiqhLabel = uiState.fiqhPreference.displayName,
                             onSelectTheme = { mode -> viewModel.setThemeMode(mode) },
                             onOpenLanguage = {
                                 closeDrawer()
                                 showLanguageSheet = true
+                            },
+                            onOpenFiqhPreference = {
+                                closeDrawer()
+                                onOpenFiqhPreference()
                             },
                             onOpenSettings = {
                                 closeDrawer()
@@ -312,6 +319,14 @@ fun HomeScreen(
                                 runCatching {
                                     context.startActivity(
                                         Intent(Intent.ACTION_VIEW, Uri.parse("https://t.me/RahilAnw4r")),
+                                    )
+                                }
+                            },
+                            onOpenBuyMeACoffee = {
+                                closeDrawer()
+                                runCatching {
+                                    context.startActivity(
+                                        Intent(Intent.ACTION_VIEW, Uri.parse("https://buymeacoffee.com/RahilAnwar")),
                                     )
                                 }
                             },
@@ -391,10 +406,10 @@ fun HomeScreen(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 QuickActionCard(
-                    icon = IslamicIcons.Compass,
-                    label = stringResource(R.string.nav_qibla),
-                    subtitle = stringResource(R.string.qa_compass_sub),
-                    onClick = onNavigateToQibla,
+                    icon = IslamicIcons.Quran,
+                    label = "Salah Guide",
+                    subtitle = "Rakah & steps",
+                    onClick = onOpenSalahGuide,
                     modifier = Modifier.weight(1f),
                 )
                 QuickActionCard(
@@ -761,8 +776,10 @@ private fun HomeLocationTopBar(
 private fun HomeMenuSheetContent(
     themeMode: ThemeMode,
     currentLanguageLabel: String,
+    currentFiqhLabel: String,
     onSelectTheme: (ThemeMode) -> Unit,
     onOpenLanguage: () -> Unit,
+    onOpenFiqhPreference: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenDownloads: () -> Unit,
@@ -770,6 +787,7 @@ private fun HomeMenuSheetContent(
     onCheckUpdates: () -> Unit,
     onOpenTelegram: () -> Unit,
     onOpenSupport: () -> Unit,
+    onOpenBuyMeACoffee: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
     Column(
@@ -870,6 +888,13 @@ private fun HomeMenuSheetContent(
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
+                    icon = IslamicIcons.Sliders,
+                    title = "Fiqh Preference",
+                    subtitle = "$currentFiqhLabel · Change",
+                    onClick = onOpenFiqhPreference,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
                     icon = IslamicIcons.Settings,
                     title = stringResource(R.string.nav_settings),
                     subtitle = "Prayer times, audio, notifications & more",
@@ -916,6 +941,13 @@ private fun HomeMenuSheetContent(
                     title = "Developer Contact",
                     subtitle = "Contact the developer on Telegram",
                     onClick = onOpenSupport,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
+                    icon = IslamicIcons.Coffee,
+                    title = "Buy Me a Coffee",
+                    subtitle = "Support Hidaya development",
+                    onClick = onOpenBuyMeACoffee,
                 )
             }
         }
