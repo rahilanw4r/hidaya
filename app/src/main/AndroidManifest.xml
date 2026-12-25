@@ -130,6 +130,67 @@
                 android:resource="@xml/asma_ul_husna_widget_info" />
         </receiver>
 
+        <receiver
+            android:name=".feature.widget.DailyDhikrWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_dhikr_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.bootscreen.hidaya.ACTION_NEXT_DHIKR" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hidaya_extra_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".feature.widget.JummahWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_jummah_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hidaya_extra_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".feature.widget.RamadanWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_ramadan_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hidaya_extra_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".feature.widget.NightPrayerWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_night_prayer_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hidaya_extra_widget_info" />
+        </receiver>
+
+        <receiver
+            android:name=".feature.widget.MinimalPrayerWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_minimal_prayer_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/hidaya_extra_widget_info" />
+        </receiver>
+
         <service
             android:name=".audio.QuranAudioService"
             android:exported="true"
