@@ -466,6 +466,8 @@ class HomeViewModel @Inject constructor(
                 use24HourClock = prefs.use24HourClock,
                 themeMode = prefs.themeMode,
                 appLanguage = prefs.appLanguage,
+                fiqhPreference = prefs.fiqhPreference,
+                jummahTimeLabel = prefs.jummahTimeLabel,
                 schedule = schedule,
                 countdownText = PrayerTimeProvider.formatCountdown(remaining),
             )
