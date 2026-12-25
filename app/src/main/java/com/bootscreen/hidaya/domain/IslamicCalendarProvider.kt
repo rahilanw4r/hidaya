@@ -37,8 +37,11 @@ object IslamicCalendarProvider {
     fun monthName(hijriMonth: Int): String =
         PrayerTimeProvider.HIJRI_MONTHS[(hijriMonth - 1).coerceIn(0, PrayerTimeProvider.HIJRI_MONTHS.lastIndex)]
 
-    fun currentHijriYearMonth(today: LocalDate = LocalDate.now()): Pair<Int, Int> {
-        val hijri = HijrahDate.from(today)
+    fun currentHijriYearMonth(
+        today: LocalDate = LocalDate.now(),
+        adjustmentDays: Int = 0,
+    ): Pair<Int, Int> {
+        val hijri = HijrahDate.from(today.plusDays(adjustmentDays.coerceIn(-2, 2).toLong()))
         return hijri.get(ChronoField.YEAR) to hijri.get(ChronoField.MONTH_OF_YEAR)
     }
 
@@ -60,15 +63,17 @@ object IslamicCalendarProvider {
         hijriYear: Int,
         hijriMonth: Int,
         today: LocalDate = LocalDate.now(),
+        adjustmentDays: Int = 0,
     ): HijriMonthGrid {
+        val shift = adjustmentDays.coerceIn(-2, 2).toLong()
         val firstHijri = HijrahDate.of(hijriYear, hijriMonth, 1)
-        val firstGregorian = LocalDate.from(firstHijri)
+        val firstGregorian = LocalDate.from(firstHijri).minusDays(shift)
         val firstDayOffset = firstGregorian.dayOfWeek.value % 7 // Sunday = 0 .. Saturday = 6
         val length = firstHijri.lengthOfMonth()
 
         val days = (1..length).map { day ->
             val hijriDate = HijrahDate.of(hijriYear, hijriMonth, day)
-            val gregorian = LocalDate.from(hijriDate)
+            val gregorian = LocalDate.from(hijriDate).minusDays(shift)
             HijriCalendarDay(
                 hijriYear = hijriYear,
                 hijriMonth = hijriMonth,

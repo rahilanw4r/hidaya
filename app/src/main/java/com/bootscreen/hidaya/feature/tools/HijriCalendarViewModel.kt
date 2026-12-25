@@ -39,6 +39,7 @@ data class HijriCalendarUiState(
     val methodLabel: String = "",
     val zoneId: ZoneId = ZoneId.systemDefault(),
     val use24HourClock: Boolean = false,
+    val hijriAdjustmentDays: Int = 0,
 ) {
     val displayedDay: HijriCalendarDay?
         get() = selectedDay ?: grid.days.firstOrNull { it.isToday } ?: grid.days.firstOrNull()
@@ -97,14 +98,28 @@ class HijriCalendarViewModel @Inject constructor(
                     highLatitudeRule = prefs.highLatitudePreference,
                     adjustments = prefs.prayerAdjustments,
                 )
-                _uiState.update {
-                    it.copy(
+                _uiState.update { state ->
+                    val adj = prefs.hijriAdjustmentDays
+                    val nextGrid = if (adj != state.hijriAdjustmentDays) {
+                        runCatching {
+                            IslamicCalendarProvider.buildHijriMonth(
+                                hijriYear = state.grid.hijriYear,
+                                hijriMonth = state.grid.hijriMonth,
+                                adjustmentDays = adj,
+                            )
+                        }.getOrDefault(state.grid)
+                    } else {
+                        state.grid
+                    }
+                    state.copy(
+                        grid = nextGrid,
                         ramadanYear = targetYear,
                         ramadanEntries = entries,
                         locationLabel = cityLabel,
                         methodLabel = prefs.prayerMethod.label,
                         zoneId = zoneId,
                         use24HourClock = prefs.use24HourClock,
+                        hijriAdjustmentDays = adj,
                     )
                 }
             }
@@ -124,7 +139,11 @@ class HijriCalendarViewModel @Inject constructor(
             )
             if (nextYear !in 1350..1550) return@update state
             val nextGrid = runCatching {
-                IslamicCalendarProvider.buildHijriMonth(nextYear, nextMonth)
+                IslamicCalendarProvider.buildHijriMonth(
+                    hijriYear = nextYear,
+                    hijriMonth = nextMonth,
+                    adjustmentDays = state.hijriAdjustmentDays,
+                )
             }.getOrNull() ?: return@update state
             state.copy(
                 grid = nextGrid,
@@ -134,12 +153,26 @@ class HijriCalendarViewModel @Inject constructor(
     }
 
     fun jumpToToday() {
-        val (y, m) = IslamicCalendarProvider.currentHijriYearMonth(LocalDate.now())
         _uiState.update { state ->
+            val (y, m) = IslamicCalendarProvider.currentHijriYearMonth(
+                today = LocalDate.now(),
+                adjustmentDays = state.hijriAdjustmentDays,
+            )
             state.copy(
-                grid = IslamicCalendarProvider.buildHijriMonth(y, m),
+                grid = IslamicCalendarProvider.buildHijriMonth(
+                    hijriYear = y,
+                    hijriMonth = m,
+                    adjustmentDays = state.hijriAdjustmentDays,
+                ),
                 selectedDay = null,
             )
+        }
+    }
+
+    fun setHijriAdjustmentDays(days: Int) {
+        val clamped = days.coerceIn(-2, 2)
+        viewModelScope.launch {
+            preferencesRepository.setHijriAdjustmentDays(clamped)
         }
     }
 

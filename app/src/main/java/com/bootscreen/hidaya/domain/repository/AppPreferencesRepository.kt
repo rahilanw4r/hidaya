@@ -8,6 +8,7 @@ import com.bootscreen.hidaya.domain.model.FiqhPreference
 import com.bootscreen.hidaya.domain.model.HighLatitudePreference
 import com.bootscreen.hidaya.domain.model.PrayerCalculationMethod
 import com.bootscreen.hidaya.domain.model.PrayerManualAdjustments
+import com.bootscreen.hidaya.domain.model.PrayerType
 import com.bootscreen.hidaya.domain.model.PresetCities
 import com.bootscreen.hidaya.domain.model.ThemeMode
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +42,7 @@ data class AppPreferences(
     val lastGpsCityName: String? = null,
     val lastGpsUpdatedEpochMillis: Long? = null,
     val prayerNotificationsEnabled: Boolean = false,
+    val enabledPrayerReminders: Set<PrayerType> = PrayerType.entries.filter { it.isFard }.toSet(),
     val surahKahfReminderEnabled: Boolean = false,
     val fiqhPreference: FiqhPreference = FiqhPreference.NOT_SURE,
     val hasCompletedFiqhSetup: Boolean = false,
@@ -79,6 +81,7 @@ interface AppPreferencesRepository {
         updatedAtMillis: Long = System.currentTimeMillis(),
     )
     suspend fun setPrayerNotificationsEnabled(enabled: Boolean)
+    suspend fun setPrayerReminderEnabled(prayer: PrayerType, enabled: Boolean)
     suspend fun setSurahKahfReminderEnabled(enabled: Boolean)
     suspend fun setFiqhPreference(preference: FiqhPreference, markCompleted: Boolean = true)
     suspend fun setJummahTimeLabel(label: String)
