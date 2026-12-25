@@ -87,6 +87,7 @@ object PrayerTimeProvider {
         madhab: AsrMadhab = AsrMadhab.SHAFI,
         highLatitudeRule: HighLatitudePreference = HighLatitudePreference.MIDDLE_OF_THE_NIGHT,
         adjustments: PrayerManualAdjustments = PrayerManualAdjustments(),
+        hijriAdjustmentDays: Int = 0,
     ): DailyPrayerSchedule {
         val coordinates = Coordinates(latitude, longitude)
         val params = buildParameters(method, madhab, highLatitudeRule, adjustments)
@@ -134,7 +135,7 @@ object PrayerTimeProvider {
             nextPrayer = nextPrayer,
             nextPrayerTimeEpochMillis = nextTimeMillis,
             gregorianDateLabel = formatGregorianDate(today),
-            hijriDateLabel = formatHijriDate(today),
+            hijriDateLabel = formatHijriDate(today, hijriAdjustmentDays),
         )
     }
 
@@ -147,9 +148,9 @@ object PrayerTimeProvider {
         return String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
     }
 
-    /** Formats a [LocalDate] into the Islamic Hijri calendar string (Umm al-Qura). */
-    fun formatHijriDate(date: LocalDate): String {
-        val hijri = HijrahDate.from(date)
+    /** Formats a [LocalDate] into the Islamic Hijri calendar string (Umm al-Qura) with optional moon-sighting offset. */
+    fun formatHijriDate(date: LocalDate, adjustmentDays: Int = 0): String {
+        val hijri = HijrahDate.from(date.plusDays(adjustmentDays.coerceIn(-2, 2).toLong()))
         val day = hijri.get(ChronoField.DAY_OF_MONTH)
         val monthIndex = (hijri.get(ChronoField.MONTH_OF_YEAR) - 1).coerceIn(0, HIJRI_MONTHS.lastIndex)
         val year = hijri.get(ChronoField.YEAR)

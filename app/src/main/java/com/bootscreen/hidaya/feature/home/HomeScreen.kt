@@ -103,6 +103,7 @@ import com.bootscreen.hidaya.core.theme.labelRes
 import com.bootscreen.hidaya.core.theme.shortLabelRes
 import com.bootscreen.hidaya.domain.LocationFailureReason
 import com.bootscreen.hidaya.domain.LocationSource
+import com.bootscreen.hidaya.domain.NightPrayerCalculator
 import com.bootscreen.hidaya.domain.model.AppLanguage
 import com.bootscreen.hidaya.domain.model.AsrMadhab
 import com.bootscreen.hidaya.domain.model.DailyAyah
@@ -110,7 +111,9 @@ import com.bootscreen.hidaya.domain.model.PrayerTimeEntry
 import com.bootscreen.hidaya.domain.model.PrayerType
 import com.bootscreen.hidaya.domain.model.ThemeMode
 import com.bootscreen.hidaya.feature.pro.findActivity
+import java.time.DayOfWeek
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -398,6 +401,55 @@ fun HomeScreen(
                     notificationsEnabled = uiState.notificationsEnabled,
                     onToggleNotifications = onToggleReminders,
                 )
+
+                val maghribMillis = schedule.entries.firstOrNull {
+                    it.type == PrayerType.MAGHRIB
+                }?.timeEpochMillis
+                val ishaMillis = schedule.entries.firstOrNull {
+                    it.type == PrayerType.ISHA
+                }?.timeEpochMillis
+                val nowMillis = System.currentTimeMillis()
+                val isFriday = remember(uiState.zoneId, schedule.gregorianDateLabel) {
+                    LocalDate.now(uiState.zoneId).dayOfWeek == DayOfWeek.FRIDAY
+                }
+                val nightWindow = if (maghribMillis != null && ishaMillis != null &&
+                    schedule.nextPrayer == PrayerType.FAJR
+                ) {
+                    val effectiveMaghrib = if (nowMillis >= maghribMillis) {
+                        maghribMillis
+                    } else {
+                        maghribMillis - 86_400_000L
+                    }
+                    val effectiveIsha = if (nowMillis >= maghribMillis) {
+                        ishaMillis
+                    } else {
+                        ishaMillis - 86_400_000L
+                    }
+                    NightPrayerCalculator.computeWindow(
+                        maghribEpochMillis = effectiveMaghrib,
+                        ishaEpochMillis = effectiveIsha,
+                        nextFajrEpochMillis = schedule.nextPrayerTimeEpochMillis,
+                        nowEpochMillis = nowMillis,
+                    )
+                } else {
+                    null
+                }
+
+                if (nightWindow?.isCurrentlyLastThird == true) {
+                    ContextualMomentBanner(
+                        title = "Last Third of Night • Tahajjud",
+                        subtitle = "${NightPrayerCalculator.formatDuration(nightWindow.remainingToFajrMillis)} until Fajr • Tap for Salah Guide",
+                        icon = IslamicIcons.Moon,
+                        onClick = onOpenSalahGuide,
+                    )
+                } else if (isFriday) {
+                    ContextualMomentBanner(
+                        title = "Jummah Mubarak • ${uiState.jummahTimeLabel}",
+                        subtitle = "Read Surah Al-Kahf & prepare for Friday prayer",
+                        icon = IslamicIcons.Quran,
+                        onClick = { onOpenQuranReader(18, 1) },
+                    )
+                }
             }
 
             SectionHeader(title = stringResource(R.string.quick_actions))
@@ -1761,6 +1813,70 @@ private fun DailyAyahCard(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ContextualMomentBanner(
+    title: String,
+    subtitle: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = colors.primaryGreen.copy(alpha = 0.12f),
+        border = BorderStroke(1.dp, colors.goldAccent.copy(alpha = 0.35f)),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .background(colors.goldAccent.copy(alpha = 0.16f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = colors.goldAccent,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textMuted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Icon(
+                imageVector = IslamicIcons.ChevronRight,
+                contentDescription = null,
+                tint = colors.goldAccent,
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }
