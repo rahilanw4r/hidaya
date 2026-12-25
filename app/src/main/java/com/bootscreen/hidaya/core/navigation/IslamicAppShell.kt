@@ -53,6 +53,7 @@ import com.bootscreen.hidaya.feature.reciters.FullAudioPlayerSheet
 import com.bootscreen.hidaya.feature.reciters.MiniPlayerBar
 import com.bootscreen.hidaya.feature.reciters.ReciterDetailScreen
 import com.bootscreen.hidaya.feature.reciters.RecitersScreen
+import com.bootscreen.hidaya.feature.settings.FiqhPreferenceScreen
 import com.bootscreen.hidaya.feature.settings.PrivacyPolicyScreen
 import com.bootscreen.hidaya.feature.settings.SettingsScreen
 import com.bootscreen.hidaya.feature.tools.AdhkarScreen
@@ -60,6 +61,7 @@ import com.bootscreen.hidaya.feature.tools.HijriCalendarScreen
 import com.bootscreen.hidaya.feature.tools.HisnulMuslimScreen
 import com.bootscreen.hidaya.feature.tools.NamesOfAllahScreen
 import com.bootscreen.hidaya.feature.tools.NearbyMosquesScreen
+import com.bootscreen.hidaya.feature.tools.SalahGuideScreen
 import com.bootscreen.hidaya.feature.tools.SukoonScreen
 import com.bootscreen.hidaya.feature.tools.SunniSchoolsScreen
 import com.bootscreen.hidaya.feature.tools.TasbihScreen
@@ -209,6 +211,8 @@ fun IslamicAppShell(
                     },
                     onOpenQuranReminders = { navController.navigate(AppRoutes.QURAN_REMINDERS) },
                     onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
+                    onOpenFiqhPreference = { navController.navigate(AppRoutes.FIQH_PREFERENCE) },
+                    onOpenSalahGuide = { navController.navigate(AppRoutes.SALAH_GUIDE) },
                     onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                     onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
                 )
@@ -306,6 +310,17 @@ fun IslamicAppShell(
                     onOpenPrivacyPolicy = { navController.navigate(AppRoutes.PRIVACY_POLICY) },
                     onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
                     onOpenQuranReminders = { navController.navigate(AppRoutes.QURAN_REMINDERS) },
+                )
+            }
+            composable(AppRoutes.FIQH_PREFERENCE) {
+                FiqhPreferenceScreen(
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(AppRoutes.SALAH_GUIDE) {
+                SalahGuideScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenFiqhPreference = { navController.navigate(AppRoutes.FIQH_PREFERENCE) },
                 )
             }
             composable(AppRoutes.QURAN_REMINDERS) {

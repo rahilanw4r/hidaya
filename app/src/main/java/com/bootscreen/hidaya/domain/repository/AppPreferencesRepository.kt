@@ -4,6 +4,7 @@ import com.bootscreen.hidaya.domain.model.AdhanAlertMode
 import com.bootscreen.hidaya.domain.model.AppLanguage
 import com.bootscreen.hidaya.domain.model.AsrMadhab
 import com.bootscreen.hidaya.domain.model.AudioQuality
+import com.bootscreen.hidaya.domain.model.FiqhPreference
 import com.bootscreen.hidaya.domain.model.HighLatitudePreference
 import com.bootscreen.hidaya.domain.model.PrayerCalculationMethod
 import com.bootscreen.hidaya.domain.model.PrayerManualAdjustments
@@ -41,6 +42,10 @@ data class AppPreferences(
     val lastGpsUpdatedEpochMillis: Long? = null,
     val prayerNotificationsEnabled: Boolean = false,
     val surahKahfReminderEnabled: Boolean = false,
+    val fiqhPreference: FiqhPreference = FiqhPreference.NOT_SURE,
+    val hasCompletedFiqhSetup: Boolean = false,
+    val jummahTimeLabel: String = "1:30 PM",
+    val hijriAdjustmentDays: Int = 0,
 )
 
 /**
@@ -75,5 +80,8 @@ interface AppPreferencesRepository {
     )
     suspend fun setPrayerNotificationsEnabled(enabled: Boolean)
     suspend fun setSurahKahfReminderEnabled(enabled: Boolean)
+    suspend fun setFiqhPreference(preference: FiqhPreference, markCompleted: Boolean = true)
+    suspend fun setJummahTimeLabel(label: String)
+    suspend fun setHijriAdjustmentDays(days: Int)
     suspend fun resetAllToDefaults()
 }

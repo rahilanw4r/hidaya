@@ -15,6 +15,7 @@ import com.bootscreen.hidaya.domain.model.AdhanAlertMode
 import com.bootscreen.hidaya.domain.model.AppLanguage
 import com.bootscreen.hidaya.domain.model.AsrMadhab
 import com.bootscreen.hidaya.domain.model.AudioQuality
+import com.bootscreen.hidaya.domain.model.FiqhPreference
 import com.bootscreen.hidaya.domain.model.HighLatitudePreference
 import com.bootscreen.hidaya.domain.model.PrayerCalculationMethod
 import com.bootscreen.hidaya.domain.model.PrayerManualAdjustments
@@ -89,6 +90,10 @@ class DataStoreAppPreferencesRepository @Inject constructor(
             lastGpsUpdatedEpochMillis = prefs[KEY_LAST_GPS_UPDATED_AT],
             prayerNotificationsEnabled = prefs[KEY_PRAYER_NOTIFICATIONS] ?: false,
             surahKahfReminderEnabled = prefs[KEY_KAHF_REMINDER] ?: false,
+            fiqhPreference = FiqhPreference.fromStored(prefs[KEY_FIQH_PREFERENCE]),
+            hasCompletedFiqhSetup = prefs[KEY_HAS_COMPLETED_FIQH_SETUP] ?: false,
+            jummahTimeLabel = prefs[KEY_JUMMAH_TIME_LABEL]?.takeIf { it.isNotBlank() } ?: "1:30 PM",
+            hijriAdjustmentDays = (prefs[KEY_HIJRI_ADJUSTMENT_DAYS] ?: 0).coerceIn(-2, 2),
         )
     }
 
@@ -211,6 +216,27 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         context.appPreferencesStore.edit { it[KEY_KAHF_REMINDER] = enabled }
     }
 
+    override suspend fun setFiqhPreference(preference: FiqhPreference, markCompleted: Boolean) {
+        context.appPreferencesStore.edit { prefs ->
+            prefs[KEY_FIQH_PREFERENCE] = preference.name
+            if (markCompleted) {
+                prefs[KEY_HAS_COMPLETED_FIQH_SETUP] = true
+            }
+        }
+    }
+
+    override suspend fun setJummahTimeLabel(label: String) {
+        context.appPreferencesStore.edit { prefs ->
+            prefs[KEY_JUMMAH_TIME_LABEL] = label.trim().ifBlank { "1:30 PM" }
+        }
+    }
+
+    override suspend fun setHijriAdjustmentDays(days: Int) {
+        context.appPreferencesStore.edit { prefs ->
+            prefs[KEY_HIJRI_ADJUSTMENT_DAYS] = days.coerceIn(-2, 2)
+        }
+    }
+
     override suspend fun resetAllToDefaults() {
         LocalizationHelper.cacheLanguage(context, AppLanguage.SYSTEM)
         context.appPreferencesStore.edit { it.clear() }
@@ -248,5 +274,9 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         val KEY_LAST_GPS_UPDATED_AT = longPreferencesKey("last_gps_updated_epoch_millis")
         val KEY_PRAYER_NOTIFICATIONS = booleanPreferencesKey("prayer_notifications_enabled")
         val KEY_KAHF_REMINDER = booleanPreferencesKey("surah_kahf_reminder_enabled")
+        val KEY_FIQH_PREFERENCE = stringPreferencesKey("fiqh_preference")
+        val KEY_HAS_COMPLETED_FIQH_SETUP = booleanPreferencesKey("has_completed_fiqh_setup")
+        val KEY_JUMMAH_TIME_LABEL = stringPreferencesKey("jummah_time_label")
+        val KEY_HIJRI_ADJUSTMENT_DAYS = intPreferencesKey("hijri_adjustment_days")
     }
 }

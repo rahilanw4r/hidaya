@@ -23,6 +23,8 @@ enum class BottomNavDestination(
 /** Secondary navigation routes outside the primary bottom navigation bar. */
 object AppRoutes {
     const val SETTINGS = "settings"
+    const val FIQH_PREFERENCE = "settings/fiqh"
+    const val SALAH_GUIDE = "tools/salah_guide"
     const val PRO_UPGRADE = "pro/upgrade"
     const val PRIVACY_POLICY = "settings/privacy"
     const val QURAN_REMINDERS = "quran/reminders"
