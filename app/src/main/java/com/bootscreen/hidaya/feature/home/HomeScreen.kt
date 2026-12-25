@@ -247,7 +247,12 @@ fun HomeScreen(
     }
 
     val appLayoutDirection = LocalLayoutDirection.current
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+    val drawerShape = if (appLayoutDirection == LayoutDirection.Ltr) {
+        RoundedCornerShape(topStart = 28.dp, bottomStart = 28.dp)
+    } else {
+        RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp)
+    }
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         ModalNavigationDrawer(
             drawerState = drawerState,
             scrimColor = Color.Black.copy(alpha = if (colors.isDark) 0.52f else 0.32f),
@@ -260,7 +265,7 @@ fun HomeScreen(
                             Color(0xFFFAFBF9).copy(alpha = 0.97f)
                         },
                         drawerContentColor = colors.textPrimary,
-                        drawerShape = RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp),
+                        drawerShape = drawerShape,
                         windowInsets = WindowInsets(0),
                         modifier = Modifier
                             .fillMaxWidth(0.84f)
