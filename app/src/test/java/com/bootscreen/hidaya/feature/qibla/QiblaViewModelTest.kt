@@ -245,6 +245,17 @@ class QiblaViewModelTest {
             state.update { it.copy(jummahTimeLabel = label) }
         override suspend fun setHijriAdjustmentDays(days: Int) =
             state.update { it.copy(hijriAdjustmentDays = days) }
+        override suspend fun setPrayerReminderEnabled(
+            prayer: com.bootscreen.hidaya.domain.model.PrayerType,
+            enabled: Boolean,
+        ) = state.update { prefs ->
+            val updated = if (enabled) {
+                prefs.enabledPrayerReminders + prayer
+            } else {
+                prefs.enabledPrayerReminders - prayer
+            }
+            prefs.copy(enabledPrayerReminders = updated)
+        }
         override suspend fun setHighLatitudePreference(rule: HighLatitudePreference) =
             state.update { it.copy(highLatitudePreference = rule) }
         override suspend fun setPrayerAdjustments(adjustments: PrayerManualAdjustments) =
