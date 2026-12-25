@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.bootscreen.hidaya.core.theme.LocalizationHelper
 import com.bootscreen.hidaya.domain.model.AdhanAlertMode
@@ -19,6 +20,7 @@ import com.bootscreen.hidaya.domain.model.FiqhPreference
 import com.bootscreen.hidaya.domain.model.HighLatitudePreference
 import com.bootscreen.hidaya.domain.model.PrayerCalculationMethod
 import com.bootscreen.hidaya.domain.model.PrayerManualAdjustments
+import com.bootscreen.hidaya.domain.model.PrayerType
 import com.bootscreen.hidaya.domain.model.PresetCities
 import com.bootscreen.hidaya.domain.model.ThemeMode
 import com.bootscreen.hidaya.domain.repository.AppPreferences
@@ -89,6 +91,9 @@ class DataStoreAppPreferencesRepository @Inject constructor(
             lastGpsCityName = prefs[KEY_LAST_GPS_CITY],
             lastGpsUpdatedEpochMillis = prefs[KEY_LAST_GPS_UPDATED_AT],
             prayerNotificationsEnabled = prefs[KEY_PRAYER_NOTIFICATIONS] ?: false,
+            enabledPrayerReminders = (prefs[KEY_DISABLED_PRAYER_REMINDERS] ?: emptySet()).let { disabled ->
+                PrayerType.entries.filter { it.isFard && it.name !in disabled }.toSet()
+            },
             surahKahfReminderEnabled = prefs[KEY_KAHF_REMINDER] ?: false,
             fiqhPreference = FiqhPreference.fromStored(prefs[KEY_FIQH_PREFERENCE]),
             hasCompletedFiqhSetup = prefs[KEY_HAS_COMPLETED_FIQH_SETUP] ?: false,
@@ -212,6 +217,18 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         context.appPreferencesStore.edit { it[KEY_PRAYER_NOTIFICATIONS] = enabled }
     }
 
+    override suspend fun setPrayerReminderEnabled(prayer: PrayerType, enabled: Boolean) {
+        context.appPreferencesStore.edit { prefs ->
+            val current = prefs[KEY_DISABLED_PRAYER_REMINDERS]?.toMutableSet() ?: mutableSetOf()
+            if (enabled) {
+                current.remove(prayer.name)
+            } else {
+                current.add(prayer.name)
+            }
+            prefs[KEY_DISABLED_PRAYER_REMINDERS] = current
+        }
+    }
+
     override suspend fun setSurahKahfReminderEnabled(enabled: Boolean) {
         context.appPreferencesStore.edit { it[KEY_KAHF_REMINDER] = enabled }
     }
@@ -273,6 +290,7 @@ class DataStoreAppPreferencesRepository @Inject constructor(
         val KEY_LAST_GPS_CITY = stringPreferencesKey("last_gps_city_name")
         val KEY_LAST_GPS_UPDATED_AT = longPreferencesKey("last_gps_updated_epoch_millis")
         val KEY_PRAYER_NOTIFICATIONS = booleanPreferencesKey("prayer_notifications_enabled")
+        val KEY_DISABLED_PRAYER_REMINDERS = stringSetPreferencesKey("disabled_prayer_reminders")
         val KEY_KAHF_REMINDER = booleanPreferencesKey("surah_kahf_reminder_enabled")
         val KEY_FIQH_PREFERENCE = stringPreferencesKey("fiqh_preference")
         val KEY_HAS_COMPLETED_FIQH_SETUP = booleanPreferencesKey("has_completed_fiqh_setup")

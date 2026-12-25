@@ -22,6 +22,7 @@ import com.bootscreen.hidaya.domain.model.HighLatitudePreference
 import com.bootscreen.hidaya.domain.model.MonetizationState
 import com.bootscreen.hidaya.domain.model.PrayerCalculationMethod
 import com.bootscreen.hidaya.domain.model.PrayerManualAdjustments
+import com.bootscreen.hidaya.domain.model.PrayerType
 import com.bootscreen.hidaya.domain.model.ThemeMode
 import com.bootscreen.hidaya.domain.repository.AppPreferences
 import com.bootscreen.hidaya.domain.repository.AppPreferencesRepository
@@ -174,6 +175,12 @@ class SettingsViewModel @Inject constructor(
             if (!enabled) {
                 prayerAlarmScheduler.cancelAll()
             }
+        }
+    }
+
+    fun setPrayerReminderEnabled(prayer: PrayerType, enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPrayerReminderEnabled(prayer, enabled)
         }
     }
 

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -94,6 +95,7 @@ import com.bootscreen.hidaya.domain.model.DistanceUnit
 import com.bootscreen.hidaya.domain.model.HighLatitudePreference
 import com.bootscreen.hidaya.domain.model.PrayerCalculationMethod
 import com.bootscreen.hidaya.domain.model.PrayerManualAdjustments
+import com.bootscreen.hidaya.domain.model.PrayerType
 import com.bootscreen.hidaya.domain.model.PresetCities
 import com.bootscreen.hidaya.domain.model.ThemeMode
 import com.bootscreen.hidaya.domain.model.MonetizationState
@@ -423,6 +425,59 @@ fun SettingsScreen(
                         }
                     },
                 )
+                if (prefs.prayerNotificationsEnabled) {
+                    HorizontalDivider(color = colors.outline.copy(alpha = 0.4f))
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = "Individual prayer alerts",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.textMuted,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            PrayerType.entries.filter { it.isFard }.forEach { prayer ->
+                                val enabled = prayer in prefs.enabledPrayerReminders
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = if (enabled) {
+                                        colors.primaryGreen.copy(alpha = 0.22f)
+                                    } else {
+                                        colors.surfaceHigh.copy(alpha = 0.45f)
+                                    },
+                                    border = BorderStroke(
+                                        width = 1.dp,
+                                        color = if (enabled) colors.primaryGreen else colors.outline.copy(alpha = 0.5f),
+                                    ),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 38.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable {
+                                            viewModel.setPrayerReminderEnabled(prayer, !enabled)
+                                        },
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Text(
+                                            text = prayer.displayName,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontWeight = if (enabled) FontWeight.SemiBold else FontWeight.Normal,
+                                            ),
+                                            color = if (enabled) colors.goldAccent else colors.textMuted,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
                     icon = IslamicIcons.BellOff,

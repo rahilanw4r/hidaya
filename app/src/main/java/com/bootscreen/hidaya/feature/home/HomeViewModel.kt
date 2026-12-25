@@ -268,7 +268,11 @@ class HomeViewModel @Inject constructor(
             val current = _uiState.value
             if (enabled) {
                 current.schedule?.let {
-                    prayerAlarmScheduler.scheduleDailyAlarms(it, latestPrefs.adhanAlertMode)
+                    prayerAlarmScheduler.scheduleDailyAlarms(
+                        schedule = it,
+                        alertMode = latestPrefs.adhanAlertMode,
+                        enabledPrayers = latestPrefs.enabledPrayerReminders,
+                    )
                 }
             } else {
                 prayerAlarmScheduler.cancelAll()
@@ -444,6 +448,7 @@ class HomeViewModel @Inject constructor(
             madhab = prefs.asrMadhab,
             highLatitudeRule = prefs.highLatitudePreference,
             adjustments = prefs.prayerAdjustments,
+            hijriAdjustmentDays = prefs.hijriAdjustmentDays,
         )
 
         val remaining = (schedule.nextPrayerTimeEpochMillis - now).coerceAtLeast(0L)
@@ -479,7 +484,11 @@ class HomeViewModel @Inject constructor(
         }
 
         if (prefs.prayerNotificationsEnabled) {
-            prayerAlarmScheduler.scheduleDailyAlarms(schedule, prefs.adhanAlertMode)
+            prayerAlarmScheduler.scheduleDailyAlarms(
+                schedule = schedule,
+                alertMode = prefs.adhanAlertMode,
+                enabledPrayers = prefs.enabledPrayerReminders,
+            )
         }
 
         val widgetKey = "$label|$lat|$lon|${zoneId.id}|${prefs.prayerMethod}|${prefs.asrMadhab}|${prefs.use24HourClock}"
