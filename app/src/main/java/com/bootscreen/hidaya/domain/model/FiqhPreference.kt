@@ -35,13 +35,13 @@ enum class FiqhPreference(
         suggestedAsrMadhab = AsrMadhab.SHAFI,
     ),
     SALAFI_ATHARI(
-        displayName = "Salafi (Athari) approach",
+        displayName = "Salafi / Ahl-e-Hadith",
         shortSummary = "A methodology focused on direct Quran and Sunnah evidence — not a separate fifth Sunni school of Fiqh.",
         suggestedAsrMadhab = null,
         isMethodologyNote = true,
     ),
     JAFARI(
-        displayName = "Ja'fari",
+        displayName = "Ja'fari (Twelver Shia)",
         shortSummary = "Widely followed Twelver Shia school of jurisprudence with distinct prayer rulings.",
         suggestedAsrMadhab = AsrMadhab.SHAFI,
     ),

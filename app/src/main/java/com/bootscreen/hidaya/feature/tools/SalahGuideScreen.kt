@@ -30,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,7 @@ import com.bootscreen.hidaya.data.tools.RakahSegment
 import com.bootscreen.hidaya.data.tools.SalahGuideCatalog
 import com.bootscreen.hidaya.data.tools.SalahPrayerGuide
 import com.bootscreen.hidaya.data.tools.SalahRuling
+import com.bootscreen.hidaya.domain.LocationResolver
 import com.bootscreen.hidaya.domain.NightPrayerCalculator
 import com.bootscreen.hidaya.domain.PrayerTimeProvider
 import com.bootscreen.hidaya.domain.model.PrayerType
@@ -106,37 +108,41 @@ fun SalahGuideScreen(
     val guides = remember(prefs.fiqhPreference) {
         SalahGuideCatalog.guidesFor(prefs.fiqhPreference)
     }
-    // Calculate the user's current local prayer so Salah Guide opens on the relevant section automatically.
+    // Resolve the user's true location & timezone (matches Home screen) so Salah Guide opens on the real current prayer.
     val initialGuideData = remember(
         prefs.lastGpsLatitude,
         prefs.lastGpsLongitude,
         prefs.manualCityId,
+        prefs.useCustomCoordinates,
+        prefs.customLatitude,
+        prefs.customLongitude,
+        prefs.useDeviceLocation,
         prefs.prayerMethod,
         prefs.asrMadhab,
+        prefs.highLatitudePreference,
         prefs.prayerAdjustments,
     ) {
-        val city = PresetCities.findById(prefs.manualCityId)
-        val lat = prefs.lastGpsLatitude ?: city.latitude
-        val lon = prefs.lastGpsLongitude ?: city.longitude
-        val zone = ZoneId.systemDefault()
+        val resolved = LocationResolver.resolve(prefs = prefs, liveGps = null)
         val nowMillis = System.currentTimeMillis()
-        val today = LocalDate.now(zone)
+        val today = LocalDate.now(resolved.zoneId)
         val todaySched = PrayerTimeProvider.computeSchedule(
-            latitude = lat,
-            longitude = lon,
-            zoneId = zone,
+            latitude = resolved.latitude,
+            longitude = resolved.longitude,
+            zoneId = resolved.zoneId,
             nowEpochMillis = nowMillis,
             method = prefs.prayerMethod,
             madhab = prefs.asrMadhab,
+            highLatitudeRule = prefs.highLatitudePreference,
             adjustments = prefs.prayerAdjustments,
         )
         val tomorrowSched = PrayerTimeProvider.computeScheduleForDate(
             date = today.plusDays(1),
-            latitude = lat,
-            longitude = lon,
-            zoneId = zone,
+            latitude = resolved.latitude,
+            longitude = resolved.longitude,
+            zoneId = resolved.zoneId,
             method = prefs.prayerMethod,
             madhab = prefs.asrMadhab,
+            highLatitudeRule = prefs.highLatitudePreference,
             adjustments = prefs.prayerAdjustments,
         )
         val isFridayToday = today.dayOfWeek == DayOfWeek.FRIDAY
@@ -156,7 +162,13 @@ fun SalahGuideScreen(
         Pair(autoGuideId, NightPrayerCalculator.computeWindow(maghrib, isha, nextFajr))
     }
     val isFriday = remember { LocalDate.now().dayOfWeek == DayOfWeek.FRIDAY }
+    var userManuallySelected by remember { mutableStateOf(false) }
     var selectedGuideId by remember { mutableStateOf(initialGuideData.first) }
+    LaunchedEffect(initialGuideData.first) {
+        if (!userManuallySelected) {
+            selectedGuideId = initialGuideData.first
+        }
+    }
     val activeGuide = guides.firstOrNull { it.id == selectedGuideId } ?: guides.first()
 
     // Interactive step walkthrough state
@@ -196,7 +208,10 @@ fun SalahGuideScreen(
                 val selected = guide.id == activeGuide.id
                 FilterChip(
                     selected = selected,
-                    onClick = { selectedGuideId = guide.id },
+                    onClick = {
+                        userManuallySelected = true
+                        selectedGuideId = guide.id
+                    },
                     label = {
                         Text(
                             text = if (guide.id == "jummah" && isFriday) "Jummah (Today)" else guide.title,
