@@ -93,6 +93,7 @@ import com.bootscreen.hidaya.BuildConfig
 import com.bootscreen.hidaya.R
 import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
 import com.bootscreen.hidaya.core.designsystem.components.IslamicGeometricMotif
+import com.bootscreen.hidaya.core.designsystem.components.LocalScaffoldBottomPadding
 import com.bootscreen.hidaya.core.designsystem.components.LocationPickerSheetContent
 import com.bootscreen.hidaya.core.designsystem.components.SectionHeader
 import com.bootscreen.hidaya.core.designsystem.components.liquidGlassBorderBrush
@@ -459,8 +460,8 @@ fun HomeScreen(
             ) {
                 QuickActionCard(
                     icon = IslamicIcons.Quran,
-                    label = "Salah Guide",
-                    subtitle = "Rakah & steps",
+                    label = "Salah",
+                    subtitle = "Rakah Guide",
                     onClick = onOpenSalahGuide,
                     modifier = Modifier.weight(1f),
                 )
@@ -537,6 +538,7 @@ fun HomeScreen(
                     sunsetEpochMillis = schedule.sunsetEpochMillis,
                     zoneId = uiState.zoneId,
                     use24HourClock = uiState.use24HourClock,
+                    jummahTimeLabel = uiState.jummahTimeLabel,
                 )
             }
 
@@ -842,44 +844,83 @@ private fun HomeMenuSheetContent(
     onOpenBuyMeACoffee: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
+    val bottomClearance = LocalScaffoldBottomPadding.current
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .statusBarsPadding()
             .navigationBarsPadding()
-            .padding(horizontal = 18.dp, vertical = 20.dp),
+            .padding(start = 18.dp, end = 18.dp, top = 20.dp, bottom = bottomClearance + 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = Color(0xFF0C3623),
-                modifier = Modifier.size(44.dp),
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.weight(1f),
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    androidx.compose.foundation.Image(
-                        painter = painterResource(id = R.drawable.hidaya_logo_emblem),
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = Color(0xFF0C3623),
+                    modifier = Modifier.size(44.dp),
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        androidx.compose.foundation.Image(
+                            painter = painterResource(id = R.drawable.hidaya_logo_emblem),
+                            contentDescription = null,
+                            modifier = Modifier.size(32.dp),
+                        )
+                    }
+                }
+                Column {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                    )
+                    Text(
+                        text = "BootScreen Labs",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = colors.selectedAccentText,
+                        maxLines = 1,
                     )
                 }
             }
-            Column {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = "BootScreen Labs",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = colors.selectedAccentText,
-                )
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = colors.goldAccent.copy(alpha = 0.16f),
+                border = BorderStroke(1.dp, colors.goldAccent.copy(alpha = 0.55f)),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(50))
+                    .clickable(role = Role.Button, onClick = onOpenProUpgrade),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    Icon(
+                        imageVector = IslamicIcons.Star,
+                        contentDescription = null,
+                        tint = colors.goldAccent,
+                        modifier = Modifier.size(14.dp),
+                    )
+                    Text(
+                        text = "Buy Pro",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.goldAccent,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
         }
 
@@ -965,13 +1006,6 @@ private fun HomeMenuSheetContent(
                     title = "Offline Downloads",
                     subtitle = "Translations, Tajweed & audio packs",
                     onClick = onOpenDownloads,
-                )
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
-                HomeMenuRow(
-                    icon = IslamicIcons.Star,
-                    title = "Hidaya Pro",
-                    subtitle = "Unlock all offline packs ad-free",
-                    onClick = onOpenProUpgrade,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
@@ -1316,7 +1350,7 @@ private fun QuickActionCard(
         Column(
             modifier = Modifier
                 .defaultMinSize(minHeight = 104.dp)
-                .padding(14.dp),
+                .padding(horizontal = 12.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Surface(
@@ -1338,13 +1372,15 @@ private fun QuickActionCard(
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelSmall,
                     color = colors.textMuted,
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -1358,12 +1394,28 @@ private fun PrayerTimetableCard(
     sunsetEpochMillis: Long,
     zoneId: ZoneId,
     use24HourClock: Boolean,
+    jummahTimeLabel: String = "1:30 PM",
 ) {
     val colors = IslamicThemeTokens.colors
     val activeLocale = Locale.getDefault()
     val formatter = remember(zoneId, use24HourClock, activeLocale) {
         val pattern = if (use24HourClock) "HH:mm" else "h:mm a"
         DateTimeFormatter.ofPattern(pattern, activeLocale).withZone(zoneId)
+    }
+    val isFriday = remember(zoneId) { LocalDate.now(zoneId).dayOfWeek == DayOfWeek.FRIDAY }
+
+    fun jamahLabelFor(entry: PrayerTimeEntry): String {
+        if (!entry.type.isFard) return "—"
+        if (isFriday && entry.type == PrayerType.DHUHR) return jummahTimeLabel
+        val offsetMinutes = when (entry.type) {
+            PrayerType.FAJR -> 20L
+            PrayerType.DHUHR -> 15L
+            PrayerType.ASR -> 15L
+            PrayerType.MAGHRIB -> 5L
+            PrayerType.ISHA -> 15L
+            PrayerType.SUNRISE -> return "—"
+        }
+        return formatter.format(Instant.ofEpochMilli(entry.timeEpochMillis + offsetMinutes * 60_000L))
     }
 
     Surface(
@@ -1372,7 +1424,39 @@ private fun PrayerTimetableCard(
         color = colors.surface,
         border = BorderStroke(1.dp, colors.outline),
     ) {
-        Column(modifier = Modifier.padding(vertical = 6.dp)) {
+        Column(modifier = Modifier.padding(vertical = 8.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Prayer",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textMuted,
+                    modifier = Modifier.weight(1.25f),
+                )
+                Text(
+                    text = "Start",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.textMuted,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                    modifier = Modifier.weight(0.85f),
+                )
+                Text(
+                    text = "Jamah",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.selectedAccentText,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                    modifier = Modifier.weight(0.85f),
+                )
+            }
+            HorizontalDivider(
+                color = colors.outline.copy(alpha = 0.6f),
+                modifier = Modifier.padding(horizontal = 18.dp, vertical = 2.dp),
+            )
             entries.forEachIndexed { index, entry ->
                 if (entry.type == PrayerType.MAGHRIB && sunsetEpochMillis > 0L) {
                     SolarMilestoneRow(
@@ -1388,6 +1472,7 @@ private fun PrayerTimetableCard(
                 PrayerTimeRow(
                     entry = entry,
                     formattedTime = formatter.format(Instant.ofEpochMilli(entry.timeEpochMillis)),
+                    formattedJamah = jamahLabelFor(entry),
                 )
                 if (index < entries.lastIndex) {
                     HorizontalDivider(
@@ -1420,11 +1505,11 @@ private fun SolarMilestoneRow(
                 .defaultMinSize(minHeight = 48.dp)
                 .padding(horizontal = 14.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.weight(1.25f),
             ) {
                 Icon(
                     imageVector = icon,
@@ -1437,15 +1522,25 @@ private fun SolarMilestoneRow(
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textMuted,
                     fontWeight = FontWeight.Medium,
+                    maxLines = 1,
                 )
             }
             Text(
                 text = formattedTime,
-                style = MaterialTheme.typography.titleMedium.copy(
+                style = MaterialTheme.typography.bodyMedium.copy(
                     fontFeatureSettings = "tnum",
                 ),
                 color = colors.textPrimary,
                 fontWeight = FontWeight.Medium,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                modifier = Modifier.weight(0.85f),
+            )
+            Text(
+                text = "—",
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.textMuted.copy(alpha = 0.6f),
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                modifier = Modifier.weight(0.85f),
             )
         }
     }
@@ -1455,6 +1550,7 @@ private fun SolarMilestoneRow(
 private fun PrayerTimeRow(
     entry: PrayerTimeEntry,
     formattedTime: String,
+    formattedJamah: String,
 ) {
     val colors = IslamicThemeTokens.colors
     val rowBg = when {
@@ -1484,11 +1580,11 @@ private fun PrayerTimeRow(
                 .defaultMinSize(minHeight = 52.dp)
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1.25f),
             ) {
                 Icon(
                     imageVector = icon,
@@ -1505,6 +1601,7 @@ private fun PrayerTimeRow(
                     style = MaterialTheme.typography.titleMedium,
                     color = if (entry.type.isFard) colors.textPrimary else colors.textMuted,
                     fontWeight = if (entry.isNext || entry.isCurrent) FontWeight.SemiBold else FontWeight.Medium,
+                    maxLines = 1,
                 )
                 if (entry.isNext) {
                     Surface(
@@ -1515,7 +1612,8 @@ private fun PrayerTimeRow(
                             text = stringResource(R.string.badge_next),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.goldAccent,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            maxLines = 1,
                         )
                     }
                 } else if (entry.isCurrent) {
@@ -1527,7 +1625,8 @@ private fun PrayerTimeRow(
                             text = stringResource(R.string.badge_now),
                             style = MaterialTheme.typography.labelSmall,
                             color = colors.primaryGreen,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                            maxLines = 1,
                         )
                     }
                 }
@@ -1535,11 +1634,23 @@ private fun PrayerTimeRow(
 
             Text(
                 text = formattedTime,
-                style = MaterialTheme.typography.titleMedium.copy(
+                style = MaterialTheme.typography.bodyMedium.copy(
                     fontFeatureSettings = "tnum",
                 ),
                 color = if (entry.isNext) colors.goldAccent else colors.textPrimary,
                 fontWeight = if (entry.isNext) FontWeight.SemiBold else FontWeight.Medium,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                modifier = Modifier.weight(0.85f),
+            )
+            Text(
+                text = formattedJamah,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontFeatureSettings = "tnum",
+                ),
+                color = if (entry.type.isFard) colors.selectedAccentText else colors.textMuted.copy(alpha = 0.6f),
+                fontWeight = if (entry.type.isFard) FontWeight.SemiBold else FontWeight.Normal,
+                textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                modifier = Modifier.weight(0.85f),
             )
         }
     }

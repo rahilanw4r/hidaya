@@ -482,10 +482,33 @@ fun SettingsScreen(
                 SettingsRowWithIcon(
                     icon = IslamicIcons.BellOff,
                     title = stringResource(R.string.settings_adhan_mode),
-                    subtitle = "Sound, vibrate, or silent banner",
-                    trailingValue = stringResource(prefs.adhanAlertMode.labelRes()),
+                    subtitle = "Adhan alarm alert, vibrate, or silent banner",
+                    trailingValue = if (prefs.adhanAlertMode == AdhanAlertMode.SOUND) {
+                        "Adhan alarm"
+                    } else {
+                        stringResource(prefs.adhanAlertMode.labelRes())
+                    },
                     isSelector = true,
                     onClick = { activeSheet = SettingsSheet.ADHAN_MODE },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                SettingsRowWithIcon(
+                    icon = IslamicIcons.Bell,
+                    title = "Test notification",
+                    subtitle = "Send an instant prayer alert preview",
+                    onClick = {
+                        ensureNotificationPermissionThen {
+                            com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.showTestNotification(
+                                context = context,
+                                alertMode = prefs.adhanAlertMode,
+                            )
+                            android.widget.Toast.makeText(
+                                context,
+                                "Test prayer alert sent",
+                                android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
@@ -700,7 +723,8 @@ fun SettingsScreen(
                 SettingsSheet.ADHAN_MODE -> OptionsSheetContent(
                     title = stringResource(R.string.settings_adhan_mode),
                     options = AdhanAlertMode.entries.map { mode ->
-                        PickerOption(mode.label, prefs.adhanAlertMode == mode) {
+                        val label = if (mode == AdhanAlertMode.SOUND) "Adhan alarm" else mode.label
+                        PickerOption(label, prefs.adhanAlertMode == mode) {
                             viewModel.setAdhanAlertMode(mode)
                             activeSheet = null
                         }

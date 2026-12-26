@@ -155,7 +155,7 @@ fun SalahGuideScreen(
             .navigationBarsPadding(),
     ) {
         IslamicScreenHeader(
-            title = "Salah & Rakah Guide",
+            title = "Salah Guide",
             subtitle = "${prefs.fiqhPreference.displayName} preference",
             navigationIcon = IslamicIcons.ArrowLeft,
             navigationContentDescription = "Navigate back",
