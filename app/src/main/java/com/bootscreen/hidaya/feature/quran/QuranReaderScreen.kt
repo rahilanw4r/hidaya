@@ -580,7 +580,7 @@ private fun ReaderControlsBar(
             QuranReaderMode.entries.forEach { entry ->
                 val selected = mode == entry
                 ControlChip(
-                    label = "${entry.label} mode",
+                    label = entry.label,
                     selected = selected,
                     onClick = { onSelectMode(entry) },
                 )

@@ -144,7 +144,7 @@ fun BooksScreen(
                             modifier = Modifier.size(18.dp),
                         )
                         Text(
-                            text = stringResource(R.string.hadith_search_hint),
+                            text = "Search hadiths or narrators",
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textMuted,
                             maxLines = 1,
@@ -355,42 +355,87 @@ fun BooksScreen(
             if (uiState.selectedTab == BooksTab.COLLECTIONS) {
                 item(key = "hisnul_muslim_card") {
                     Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = colors.surface,
-                        border = BorderStroke(1.dp, colors.outline),
+                        shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp),
+                        color = Color(0xFF14513A),
+                        border = BorderStroke(1.dp, Color(0xFFE0B861).copy(alpha = 0.40f)),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(18.dp))
+                            .clip(RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp))
                             .clickable(role = Role.Button, onClick = onOpenHisnulMuslim),
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Column(
-                                modifier = Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    text = "Hisn al-Muslim • حصن المسلم",
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    color = colors.textPrimary,
-                                )
-                                Text(
-                                    text = "132 chapters • 267 authentic supplications (Offline Bundled)",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colors.goldAccent,
-                                )
-                            }
-                            Icon(
-                                imageVector = IslamicIcons.ChevronRight,
-                                contentDescription = null,
-                                tint = colors.textMuted,
-                                modifier = Modifier.size(18.dp),
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            Box(
+                                modifier = Modifier
+                                    .width(10.dp)
+                                    .height(92.dp)
+                                    .background(Color.Black.copy(alpha = 0.28f)),
                             )
+                            Box(
+                                modifier = Modifier
+                                    .width(1.dp)
+                                    .height(92.dp)
+                                    .background(Color(0xFFE0B861).copy(alpha = 0.45f)),
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = Color.Black.copy(alpha = 0.24f),
+                                    modifier = Modifier.size(44.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = IslamicIcons.Books,
+                                            contentDescription = null,
+                                            tint = Color(0xFFE0B861),
+                                            modifier = Modifier.size(22.dp),
+                                        )
+                                    }
+                                }
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                                        Text(
+                                            text = "حصن المسلم",
+                                            style = ArabicTypography.title,
+                                            color = Color(0xFFE0B861),
+                                            maxLines = 1,
+                                        )
+                                    }
+                                    Text(
+                                        text = "Hisn al-Muslim",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = Color(0xFFF2F5F3),
+                                        maxLines = 1,
+                                    )
+                                    Text(
+                                        text = "132 chapters • 267 supplications",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFFC8D3CC),
+                                        maxLines = 1,
+                                    )
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = Color.Black.copy(alpha = 0.28f),
+                                ) {
+                                    Text(
+                                        text = "Offline",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color(0xFFE0B861),
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    )
+                                }
+                            }
                         }
                     }
                 }

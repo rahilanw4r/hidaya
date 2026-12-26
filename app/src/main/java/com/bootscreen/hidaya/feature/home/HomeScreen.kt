@@ -369,7 +369,6 @@ fun HomeScreen(
                 FiqhPreference.MALIKI -> "Maliki"
                 FiqhPreference.HANBALI -> "Hanbali"
                 FiqhPreference.SALAFI_ATHARI -> "Salafi"
-                FiqhPreference.JAFARI -> "Ja'fari"
                 FiqhPreference.OTHER -> "Other"
                 FiqhPreference.NOT_SURE -> "Fiqh"
             }
@@ -589,43 +588,10 @@ fun HomeScreen(
                 )
             }
 
-            uiState.dailyAyah?.let { ayah ->
-                DailyAyahCard(
-                    ayah = ayah,
-                    isPlaying = uiState.isDailyAyahPlaying,
-                    onPlayToggle = viewModel::toggleDailyAyahPlayback,
-                    onBookmarkToggle = viewModel::toggleDailyAyahBookmark,
-                    onShare = {
-                        viewModel.dailyAyahShareText()?.let { text ->
-                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, text)
-                            }
-                            context.startActivity(Intent.createChooser(shareIntent, "Share Daily Ayah"))
-                        }
-                    },
-                    onOpenInQuran = { onOpenQuranReader(ayah.surahId, ayah.ayahNumber) },
-                    onRefresh = viewModel::refreshDailyAyah,
-                    onOpenReminders = onOpenQuranReminders,
-                )
-            }
-
-            SmartDailyDhikrCard(
-                zoneId = uiState.zoneId,
-                onOpenTasbih = onOpenTasbih,
-                onShare = { text ->
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, text)
-                    }
-                    context.startActivity(Intent.createChooser(shareIntent, "Share Daily Dhikr"))
-                },
-            )
-
             if (schedule != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
@@ -634,6 +600,7 @@ fun HomeScreen(
                         color = colors.textPrimary,
                         maxLines = 1,
                     )
+                    Spacer(modifier = Modifier.weight(1f))
                     Surface(
                         shape = RoundedCornerShape(50),
                         color = colors.surface,
@@ -672,6 +639,39 @@ fun HomeScreen(
                     onSelectPrayer = { entry -> selectedPrayerEntry = entry },
                 )
             }
+
+            uiState.dailyAyah?.let { ayah ->
+                DailyAyahCard(
+                    ayah = ayah,
+                    isPlaying = uiState.isDailyAyahPlaying,
+                    onPlayToggle = viewModel::toggleDailyAyahPlayback,
+                    onBookmarkToggle = viewModel::toggleDailyAyahBookmark,
+                    onShare = {
+                        viewModel.dailyAyahShareText()?.let { text ->
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, text)
+                            }
+                            context.startActivity(Intent.createChooser(shareIntent, "Share Daily Ayah"))
+                        }
+                    },
+                    onOpenInQuran = { onOpenQuranReader(ayah.surahId, ayah.ayahNumber) },
+                    onRefresh = viewModel::refreshDailyAyah,
+                    onOpenReminders = onOpenQuranReminders,
+                )
+            }
+
+            SmartDailyDhikrCard(
+                zoneId = uiState.zoneId,
+                onOpenTasbih = onOpenTasbih,
+                onShare = { text ->
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    context.startActivity(Intent.createChooser(shareIntent, "Share Daily Dhikr"))
+                },
+            )
 
             SectionHeader(title = stringResource(R.string.nav_quran))
             HomeContinueReadingCard(
@@ -1767,6 +1767,9 @@ private fun PrayerTimetableCard(
     jummahTimeLabel: String = "1:30 PM",
     onSelectPrayer: (PrayerTimeEntry) -> Unit = {},
 ) {
+    val context = LocalContext.current
+    val jamahPrefs = remember { context.getSharedPreferences("hidaya_jamah_prefs", android.content.Context.MODE_PRIVATE) }
+    var jamahRevision by remember { mutableStateOf(0) }
     val colors = IslamicThemeTokens.colors
     val activeLocale = Locale.getDefault()
     val formatter = remember(zoneId, use24HourClock, activeLocale) {
@@ -1777,10 +1780,51 @@ private fun PrayerTimetableCard(
     val nowMillis = System.currentTimeMillis()
 
     fun jamahLabelFor(entry: PrayerTimeEntry): String {
-        if (!entry.type.isFard) return "—"
+        val rev = jamahRevision
+        if (!entry.type.isFard || rev < 0) return "—"
+        val customH = jamahPrefs.getInt("${entry.type.name}_h", -1)
+        val customM = jamahPrefs.getInt("${entry.type.name}_m", -1)
+        if (customH in 0..23 && customM in 0..59) {
+            val zdt = LocalDate.now(zoneId).atTime(customH, customM).atZone(zoneId)
+            return formatter.format(zdt.toInstant())
+        }
         if (isFriday && entry.type == PrayerType.DHUHR) return jummahTimeLabel
         return PrayerStateEngine.jamahTimeEpochMillis(entry.type, entry.timeEpochMillis)
             ?.let { formatter.format(Instant.ofEpochMilli(it)) } ?: "—"
+    }
+
+    fun openJamahPicker(entry: PrayerTimeEntry) {
+        if (!entry.type.isFard) return
+        val defaultMillis = PrayerStateEngine.jamahTimeEpochMillis(entry.type, entry.timeEpochMillis)
+            ?: entry.timeEpochMillis
+        val defaultZdt = Instant.ofEpochMilli(defaultMillis).atZone(zoneId)
+        val initH = jamahPrefs.getInt("${entry.type.name}_h", defaultZdt.hour).coerceIn(0, 23)
+        val initM = jamahPrefs.getInt("${entry.type.name}_m", defaultZdt.minute).coerceIn(0, 59)
+        val dialog = android.app.TimePickerDialog(
+            context,
+            { _, hour, minute ->
+                jamahPrefs.edit()
+                    .putInt("${entry.type.name}_h", hour)
+                    .putInt("${entry.type.name}_m", minute)
+                    .apply()
+                jamahRevision += 1
+            },
+            initH,
+            initM,
+            use24HourClock,
+        )
+        dialog.setTitle("${entry.type.displayName} Jama'ah")
+        dialog.setButton(
+            android.content.DialogInterface.BUTTON_NEUTRAL,
+            "Reset",
+        ) { _, _ ->
+            jamahPrefs.edit()
+                .remove("${entry.type.name}_h")
+                .remove("${entry.type.name}_m")
+                .apply()
+            jamahRevision += 1
+        }
+        dialog.show()
     }
 
     Surface(
@@ -1847,6 +1891,7 @@ private fun PrayerTimetableCard(
                         formattedTime = formatter.format(Instant.ofEpochMilli(entry.timeEpochMillis)),
                         formattedJamah = jamahLabelFor(entry),
                         onClick = { onSelectPrayer(entry) },
+                        onClickJamah = { openJamahPicker(entry) },
                     )
                 }
                 if (index < entries.lastIndex) {
@@ -1930,6 +1975,7 @@ private fun PrayerTimeRow(
     formattedTime: String,
     formattedJamah: String,
     onClick: () -> Unit,
+    onClickJamah: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
     val isCompleted = status == PrayerPeriodStatus.COMPLETED
@@ -2032,7 +2078,11 @@ private fun PrayerTimeRow(
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.weight(0.75f),
+                modifier = Modifier
+                    .weight(0.75f)
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(enabled = entry.type.isFard, onClick = onClickJamah)
+                    .padding(vertical = 4.dp),
             )
         }
     }

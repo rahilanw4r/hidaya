@@ -125,7 +125,6 @@ object SalahGuideCatalog {
         val handNote = when (fiqh) {
             FiqhPreference.HANAFI -> "Hanafi practice commonly places hands below the navel during Qiyam."
             FiqhPreference.MALIKI -> "Many Malikis leave arms at the sides (Sadl) during Qiyam, while others fold on the chest."
-            FiqhPreference.JAFARI -> "In Ja'fari prayer, hands remain at the sides during Qiyam and prostration is performed on natural earth/turbah."
             FiqhPreference.SHAFI -> "Shafi'i practice commonly places hands between the chest and navel, and recites Qunoot in Fajr."
             FiqhPreference.HANBALI -> "Hanbali practice commonly places hands below or above the navel near the chest."
             FiqhPreference.SALAFI_ATHARI -> "Commonly follows placing the right hand over the left on the chest based on narrations attributed to the Prophet ﷺ."
@@ -139,13 +138,6 @@ object SalahGuideCatalog {
                 rakahs = 3,
                 ruling = SalahRuling.WAJIB,
                 timingNote = "Performed as 3 connected Rakahs with Dua Qunoot in the 3rd Rakah (Wajib in Hanafi Fiqh).",
-            )
-            FiqhPreference.JAFARI -> RakahSegment(
-                id = "isha_witr",
-                label = "Witr (Night Prayer)",
-                rakahs = 1,
-                ruling = SalahRuling.NAFL,
-                timingNote = "Offered as the concluding odd Rakah of Salat al-Layl.",
             )
             else -> RakahSegment(
                 id = "isha_witr",

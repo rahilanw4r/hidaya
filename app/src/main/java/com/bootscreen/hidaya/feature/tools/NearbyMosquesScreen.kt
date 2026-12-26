@@ -154,8 +154,8 @@ fun NearbyMosquesScreen(
             .navigationBarsPadding(),
     ) {
         IslamicScreenHeader(
-            title = "Nearest Mosques",
-            subtitle = if (uiState.locationLabel.isNotBlank()) "Around ${uiState.locationLabel}" else "Discover masajid nearby",
+            title = "Mosques",
+            subtitle = if (uiState.locationLabel.isNotBlank()) "Near ${uiState.locationLabel.substringBefore(",")}" else "Find nearby masajid",
             navigationIcon = IslamicIcons.ArrowLeft,
             navigationContentDescription = "Navigate back",
             onNavigationClick = onBack,

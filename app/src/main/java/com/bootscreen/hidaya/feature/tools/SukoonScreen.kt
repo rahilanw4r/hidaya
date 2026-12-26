@@ -123,7 +123,7 @@ fun SukoonScreen(
     ) {
         IslamicScreenHeader(
             title = "Sukoon",
-            subtitle = "Quranic & Prophetic calm for every emotion",
+            subtitle = "Duas for peace & comfort",
             navigationIcon = IslamicIcons.ArrowLeft,
             navigationContentDescription = "Navigate back",
             onNavigationClick = onBack,
