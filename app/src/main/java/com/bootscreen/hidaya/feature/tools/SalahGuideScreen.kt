@@ -106,31 +106,29 @@ fun SalahGuideScreen(
     val guides = remember(prefs.fiqhPreference) {
         SalahGuideCatalog.guidesFor(prefs.fiqhPreference)
     }
-    val isFriday = remember { LocalDate.now().dayOfWeek == DayOfWeek.FRIDAY }
-    var selectedGuideId by remember(isFriday) {
-        mutableStateOf(if (isFriday) "jummah" else "fajr")
-    }
-    val activeGuide = guides.firstOrNull { it.id == selectedGuideId } ?: guides.first()
-
-    // Interactive step walkthrough state
-    var stepIndex by remember(activeGuide.id) { mutableIntStateOf(0) }
-    val steps = SalahGuideCatalog.STANDARD_RAKAH_STEPS
-    val currentStep = steps[stepIndex.coerceIn(steps.indices)]
-
-    // Local night prayer window for Tahajjud tab
-    val nightWindow = remember(prefs.lastGpsLatitude, prefs.lastGpsLongitude, prefs.manualCityId, prefs.prayerMethod, prefs.asrMadhab) {
+    // Calculate the user's current local prayer so Salah Guide opens on the relevant section automatically.
+    val initialGuideData = remember(
+        prefs.lastGpsLatitude,
+        prefs.lastGpsLongitude,
+        prefs.manualCityId,
+        prefs.prayerMethod,
+        prefs.asrMadhab,
+        prefs.prayerAdjustments,
+    ) {
         val city = PresetCities.findById(prefs.manualCityId)
         val lat = prefs.lastGpsLatitude ?: city.latitude
         val lon = prefs.lastGpsLongitude ?: city.longitude
         val zone = ZoneId.systemDefault()
+        val nowMillis = System.currentTimeMillis()
         val today = LocalDate.now(zone)
-        val todaySched = PrayerTimeProvider.computeScheduleForDate(
-            date = today,
+        val todaySched = PrayerTimeProvider.computeSchedule(
             latitude = lat,
             longitude = lon,
             zoneId = zone,
+            nowEpochMillis = nowMillis,
             method = prefs.prayerMethod,
             madhab = prefs.asrMadhab,
+            adjustments = prefs.prayerAdjustments,
         )
         val tomorrowSched = PrayerTimeProvider.computeScheduleForDate(
             date = today.plusDays(1),
@@ -139,12 +137,33 @@ fun SalahGuideScreen(
             zoneId = zone,
             method = prefs.prayerMethod,
             madhab = prefs.asrMadhab,
+            adjustments = prefs.prayerAdjustments,
         )
+        val isFridayToday = today.dayOfWeek == DayOfWeek.FRIDAY
+        val current = todaySched.currentPrayer?.takeIf { it.isFard } ?: todaySched.nextPrayer
+        val autoGuideId = when {
+            isFridayToday && current == PrayerType.DHUHR -> "jummah"
+            current == PrayerType.FAJR -> "fajr"
+            current == PrayerType.DHUHR -> "dhuhr"
+            current == PrayerType.ASR -> "asr"
+            current == PrayerType.MAGHRIB -> "maghrib"
+            current == PrayerType.ISHA -> "isha"
+            else -> "fajr"
+        }
         val maghrib = todaySched.entries.firstOrNull { it.type == PrayerType.MAGHRIB }?.timeEpochMillis ?: 0L
         val isha = todaySched.entries.firstOrNull { it.type == PrayerType.ISHA }?.timeEpochMillis ?: 0L
         val nextFajr = tomorrowSched.entries.firstOrNull { it.type == PrayerType.FAJR }?.timeEpochMillis ?: 0L
-        NightPrayerCalculator.computeWindow(maghrib, isha, nextFajr)
+        Pair(autoGuideId, NightPrayerCalculator.computeWindow(maghrib, isha, nextFajr))
     }
+    val isFriday = remember { LocalDate.now().dayOfWeek == DayOfWeek.FRIDAY }
+    var selectedGuideId by remember { mutableStateOf(initialGuideData.first) }
+    val activeGuide = guides.firstOrNull { it.id == selectedGuideId } ?: guides.first()
+
+    // Interactive step walkthrough state
+    var stepIndex by remember(activeGuide.id) { mutableIntStateOf(0) }
+    val steps = SalahGuideCatalog.STANDARD_RAKAH_STEPS
+    val currentStep = steps[stepIndex.coerceIn(steps.indices)]
+    val nightWindow = initialGuideData.second
 
     var editingJummah by remember { mutableStateOf(false) }
     var jummahInput by remember(prefs.jummahTimeLabel) { mutableStateOf(prefs.jummahTimeLabel) }

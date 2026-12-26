@@ -205,15 +205,59 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         private const val NOTIFICATION_ID_BASE = 4100
         private const val TEST_NOTIFICATION_ID = 4199
 
-        /** Immediately sends a sample Adhan/prayer notification using the selected [alertMode]. */
+        private var activeTestRingtone: android.media.Ringtone? = null
+
+        /** Stops any currently playing test alert preview ringtone. */
+        fun stopTestPreview() {
+            runCatching {
+                activeTestRingtone?.stop()
+                activeTestRingtone = null
+            }
+        }
+
+        /** Immediately sends a sample Adhan/prayer notification and demonstrates sound/vibration safely without overlapping. */
         fun showTestNotification(context: Context, alertMode: AdhanAlertMode): Boolean {
+            stopTestPreview()
             val testIntent = Intent(context, PrayerReminderReceiver::class.java).apply {
                 putExtra(EXTRA_PRAYER_NAME, PrayerType.FAJR.displayName)
                 putExtra(EXTRA_PRAYER_ORDINAL, PrayerType.FAJR.ordinal)
                 putExtra(EXTRA_ALERT_MODE, alertMode.name)
                 putExtra(EXTRA_IS_TEST, true)
             }
-            return PrayerReminderReceiver().showNotification(context, testIntent, isTest = true)
+            val posted = PrayerReminderReceiver().showNotification(context, testIntent, isTest = true)
+            if (!posted) return false
+
+            when (alertMode) {
+                AdhanAlertMode.SOUND -> {
+                    val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                    if (uri != null) {
+                        runCatching {
+                            val ringtone = RingtoneManager.getRingtone(context.applicationContext, uri)
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                ringtone?.isLooping = false
+                            }
+                            ringtone?.play()
+                            activeTestRingtone = ringtone
+                        }
+                    }
+                }
+                AdhanAlertMode.VIBRATE -> {
+                    runCatching {
+                        val pattern = longArrayOf(0, 300, 120, 300)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            val vm = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager
+                            vm?.defaultVibrator?.vibrate(android.os.VibrationEffect.createWaveform(pattern, -1))
+                        } else {
+                            @Suppress("DEPRECATION")
+                            val v = context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+                            v?.vibrate(android.os.VibrationEffect.createWaveform(pattern, -1))
+                        }
+                    }
+                }
+                AdhanAlertMode.SILENT -> Unit
+            }
+            return true
         }
     }
 }

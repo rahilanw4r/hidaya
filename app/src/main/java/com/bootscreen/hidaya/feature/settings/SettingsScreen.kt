@@ -506,7 +506,7 @@ fun SettingsScreen(
                 SettingsRowWithIcon(
                     icon = IslamicIcons.BellOff,
                     title = stringResource(R.string.settings_adhan_mode),
-                    subtitle = "Alarm, vibrate, or silent",
+                    subtitle = "Choose how prayer alerts notify you.",
                     trailingValue = if (prefs.adhanAlertMode == AdhanAlertMode.SOUND) {
                         "Adhan alarm"
                     } else {
@@ -516,19 +516,32 @@ fun SettingsScreen(
                     onClick = { activeSheet = SettingsSheet.ADHAN_MODE },
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                var testAudioPlaying by remember { mutableStateOf(false) }
                 SettingsRowWithIcon(
-                    icon = IslamicIcons.Bell,
-                    title = "Test notification",
-                    subtitle = "Send an instant prayer alert preview",
+                    icon = if (testAudioPlaying) IslamicIcons.BellOff else IslamicIcons.Bell,
+                    title = if (testAudioPlaying) "Stop test alert" else "Test notification",
+                    subtitle = if (testAudioPlaying) {
+                        "Tap to stop alert sound preview"
+                    } else {
+                        "Preview your selected alert style"
+                    },
                     onClick = {
+                        if (testAudioPlaying) {
+                            com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.stopTestPreview()
+                            testAudioPlaying = false
+                            return@SettingsRowWithIcon
+                        }
                         ensureNotificationPermissionThen {
                             val sent = com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.showTestNotification(
                                 context = context,
                                 alertMode = prefs.adhanAlertMode,
                             )
+                            if (sent && prefs.adhanAlertMode == AdhanAlertMode.SOUND) {
+                                testAudioPlaying = true
+                            }
                             val message = if (sent) {
                                 when (prefs.adhanAlertMode) {
-                                    AdhanAlertMode.SOUND -> "Test Adhan alarm notification sent"
+                                    AdhanAlertMode.SOUND -> "Playing alert preview — tap Stop to end"
                                     AdhanAlertMode.VIBRATE -> "Test vibrate notification sent"
                                     AdhanAlertMode.SILENT -> "Test silent notification sent"
                                 }
