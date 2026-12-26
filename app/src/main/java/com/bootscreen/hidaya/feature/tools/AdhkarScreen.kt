@@ -82,7 +82,7 @@ fun AdhkarScreen(
     ) {
         IslamicScreenHeader(
             title = "Adhkar & Duas",
-            subtitle = "Verified morning, evening, and daily supplications",
+            subtitle = "Morning, evening & daily duas",
             navigationIcon = IslamicIcons.ArrowLeft,
             navigationContentDescription = "Navigate back",
             onNavigationClick = onBack,

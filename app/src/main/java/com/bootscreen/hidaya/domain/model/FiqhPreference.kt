@@ -40,11 +40,6 @@ enum class FiqhPreference(
         suggestedAsrMadhab = null,
         isMethodologyNote = true,
     ),
-    JAFARI(
-        displayName = "Ja'fari (Twelver Shia)",
-        shortSummary = "Widely followed Twelver Shia school of jurisprudence with distinct prayer rulings.",
-        suggestedAsrMadhab = AsrMadhab.SHAFI,
-    ),
     OTHER(
         displayName = "Other / Follow a scholar",
         shortSummary = "Follow your local scholar or masjid guidance with neutral reference notes.",
@@ -80,7 +75,6 @@ object FiqhRegionalRecommender {
     private val MALIKI_COUNTRIES = setOf("MA", "DZ", "TN", "LY", "MR", "SN", "ML", "NE", "NG", "GH", "SD", "TD", "CM")
     private val SHAFI_COUNTRIES = setOf("ID", "MY", "BN", "SG", "PH", "TH", "EG", "YE", "JO", "PS", "LB", "SY", "SO", "KE", "TZ", "MV")
     private val HANBALI_COUNTRIES = setOf("SA", "QA", "KW", "AE", "BH", "OM")
-    private val JAFARI_COUNTRIES = setOf("IR", "IQ", "AZ")
 
     /** Returns an optional suggestion for the given ISO-3166 country code, or null if unclear. */
     fun suggestForCountryCode(countryCode: String?): FiqhRegionSuggestion? {
@@ -105,11 +99,6 @@ object FiqhRegionalRecommender {
                 preference = FiqhPreference.HANBALI,
                 regionLabel = Locale("", code).getDisplayCountry(Locale.ENGLISH).ifBlank { code },
                 reason = "Hanbali is commonly followed in this region (some communities also follow a Salafi-oriented approach). You can confirm or choose another preference anytime.",
-            )
-            in JAFARI_COUNTRIES -> FiqhRegionSuggestion(
-                preference = FiqhPreference.JAFARI,
-                regionLabel = Locale("", code).getDisplayCountry(Locale.ENGLISH).ifBlank { code },
-                reason = "Ja'fari is commonly followed in this region. You can confirm or choose another preference anytime.",
             )
             else -> null
         }

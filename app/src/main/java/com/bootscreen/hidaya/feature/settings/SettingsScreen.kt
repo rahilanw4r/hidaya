@@ -344,15 +344,6 @@ fun SettingsScreen(
                     onClick = { activeSheet = SettingsSheet.PRAYER_METHOD },
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
-                SettingsRowWithIcon(
-                    icon = IslamicIcons.Sliders,
-                    title = stringResource(R.string.settings_asr_school),
-                    subtitle = "Shadow length rule for Asr time",
-                    trailingValue = stringResource(prefs.asrMadhab.shortLabelRes()),
-                    isSelector = true,
-                    onClick = { activeSheet = SettingsSheet.ASR_MADHAB },
-                )
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsToggleRowWithIcon(
                     icon = IslamicIcons.Calendar,
                     title = stringResource(R.string.settings_clock_24h),
