@@ -1594,14 +1594,14 @@ private fun PrayerTimetableCard(
                     text = "Prayer",
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.textMuted,
-                    modifier = Modifier.weight(1.25f),
+                    modifier = Modifier.weight(1.50f),
                 )
                 Text(
                     text = "Start",
                     style = MaterialTheme.typography.labelMedium,
                     color = colors.textMuted,
                     textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                    modifier = Modifier.weight(0.85f),
+                    modifier = Modifier.weight(0.75f),
                 )
                 Text(
                     text = "Jamah",
@@ -1609,7 +1609,7 @@ private fun PrayerTimetableCard(
                     color = colors.selectedAccentText,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                    modifier = Modifier.weight(0.85f),
+                    modifier = Modifier.weight(0.75f),
                 )
             }
             HorizontalDivider(
@@ -1670,7 +1670,7 @@ private fun SolarMilestoneRow(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
-                modifier = Modifier.weight(1.25f),
+                modifier = Modifier.weight(1.50f),
             ) {
                 Icon(
                     imageVector = icon,
@@ -1694,14 +1694,16 @@ private fun SolarMilestoneRow(
                 color = colors.textPrimary,
                 fontWeight = FontWeight.Medium,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                modifier = Modifier.weight(0.85f),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(0.75f),
             )
             Text(
                 text = "—",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textMuted.copy(alpha = 0.6f),
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                modifier = Modifier.weight(0.85f),
+                modifier = Modifier.weight(0.75f),
             )
         }
     }
@@ -1718,7 +1720,7 @@ private fun PrayerTimeRow(
     val colors = IslamicThemeTokens.colors
     val isCompleted = status == PrayerPeriodStatus.COMPLETED
     val isCurrent = status == PrayerPeriodStatus.CURRENT
-    val isUpcoming = status == PrayerPeriodStatus.UPCOMING
+    val isUpcoming = status == PrayerPeriodStatus.UPCOMING && entry.isNext
     val rowBg = when {
         isCurrent -> colors.deepGreen.copy(alpha = if (colors.isDark) 0.52f else 0.12f)
         isUpcoming -> colors.surfaceHigh.copy(alpha = 0.55f)
@@ -1753,14 +1755,14 @@ private fun PrayerTimeRow(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.weight(1.25f),
+                modifier = Modifier.weight(1.50f),
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = when {
                         isCurrent -> colors.primaryGreen
-                        isUpcoming -> colors.goldAccent
+                        entry.isNext -> colors.goldAccent
                         else -> colors.textMuted
                     },
                     modifier = Modifier.size(18.dp),
@@ -1772,6 +1774,7 @@ private fun PrayerTimeRow(
                     fontWeight = if (isCurrent || isUpcoming) FontWeight.SemiBold else FontWeight.Medium,
                     maxLines = 1,
                 )
+                val isNextImmediate = entry.isNext
                 if (isCurrent) {
                     Text(
                         text = "Current",
@@ -1779,14 +1782,16 @@ private fun PrayerTimeRow(
                         color = colors.primaryGreen,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
+                        softWrap = false,
                     )
-                } else if (isUpcoming) {
+                } else if (isNextImmediate) {
                     Text(
                         text = "Next",
                         style = MaterialTheme.typography.labelSmall,
                         color = colors.goldAccent,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
+                        softWrap = false,
                     )
                 }
             }
@@ -1796,10 +1801,12 @@ private fun PrayerTimeRow(
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontFeatureSettings = "tnum",
                 ),
-                color = if (isUpcoming) colors.goldAccent else colors.textPrimary,
-                fontWeight = if (isCurrent || isUpcoming) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (isNextImmediate) colors.goldAccent else colors.textPrimary,
+                fontWeight = if (isCurrent || isNextImmediate) FontWeight.SemiBold else FontWeight.Medium,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                modifier = Modifier.weight(0.85f),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(0.75f),
             )
             Text(
                 text = formattedJamah,
@@ -1809,7 +1816,9 @@ private fun PrayerTimeRow(
                 color = if (entry.type.isFard) colors.selectedAccentText else colors.textMuted.copy(alpha = 0.6f),
                 fontWeight = if (entry.type.isFard) FontWeight.SemiBold else FontWeight.Normal,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                modifier = Modifier.weight(0.85f),
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(0.75f),
             )
         }
     }
