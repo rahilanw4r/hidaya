@@ -245,50 +245,54 @@ fun TasbihScreen(
                 }
             }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
                     text = "Target",
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.textMuted,
+                    textAlign = TextAlign.Center,
                 )
-                TARGET_OPTIONS.forEach { target ->
-                    val selected = target == targetCount
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = if (selected) colors.deepGreen else colors.surface,
-                        border = BorderStroke(1.dp, if (selected) colors.primaryGreen else colors.outline),
-                        modifier = Modifier
-                            .defaultMinSize(minHeight = 40.dp)
-                            .clip(RoundedCornerShape(50))
-                            .clickable { targetCount = target },
-                    ) {
-                        Text(
-                            text = if (target == 0) "Open" else target.toString(),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = if (selected) colors.goldAccent else colors.textPrimary,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
-                        )
-                    }
-                }
-                Spacer(modifier = Modifier.size(4.dp))
-                Surface(
-                    shape = CircleShape,
-                    color = colors.surface,
-                    border = BorderStroke(1.dp, colors.outline),
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    IconButton(
-                        onClick = { count = 0 },
-                        modifier = Modifier.size(48.dp),
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(
-                            imageVector = IslamicIcons.RotateCcw,
-                            contentDescription = "Reset counter",
-                            tint = colors.textPrimary,
-                            modifier = Modifier.size(18.dp),
-                        )
+                        TARGET_OPTIONS.forEach { target ->
+                            val selected = target == targetCount
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (selected) colors.deepGreen else colors.surface,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (selected) colors.primaryGreen else colors.outline,
+                                ),
+                                modifier = Modifier
+                                    .defaultMinSize(minWidth = 72.dp, minHeight = 42.dp)
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable { targetCount = target },
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                                ) {
+                                    Text(
+                                        text = if (target == 0) "Open" else target.toString(),
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = if (selected) colors.goldAccent else colors.textPrimary,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                        textAlign = TextAlign.Center,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
