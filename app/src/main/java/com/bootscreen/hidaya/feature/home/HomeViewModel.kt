@@ -261,20 +261,30 @@ class HomeViewModel @Inject constructor(
         }
     }
 
-    /** Updates both the user's Fiqh preference and the Asr shadow-length calculation method. */
+    /** Updates the user's Fiqh preference and applies its default Asr shadow-length rule when applicable. */
     fun selectMadhhab(fiqh: com.bootscreen.hidaya.domain.model.FiqhPreference) {
         viewModelScope.launch {
-            val asrMadhab = if (fiqh == com.bootscreen.hidaya.domain.model.FiqhPreference.HANAFI) {
-                com.bootscreen.hidaya.domain.model.AsrMadhab.HANAFI
-            } else {
-                com.bootscreen.hidaya.domain.model.AsrMadhab.SHAFI
-            }
+            val suggestedAsr = fiqh.suggestedAsrMadhab
             preferencesRepository.setFiqhPreference(fiqh, markCompleted = true)
-            preferencesRepository.setAsrMadhab(asrMadhab)
+            if (suggestedAsr != null) {
+                preferencesRepository.setAsrMadhab(suggestedAsr)
+            }
             val updated = latestPrefs.copy(
                 fiqhPreference = fiqh,
-                asrMadhab = asrMadhab,
+                asrMadhab = suggestedAsr ?: latestPrefs.asrMadhab,
             )
+            latestPrefs = updated
+            if (updated.prayerNotificationsEnabled) {
+                prayerAlarmScheduler.scheduleFromPreferences(updated)
+            }
+        }
+    }
+
+    /** Updates the astronomical prayer calculation method and immediately reschedules alarms. */
+    fun setPrayerMethod(method: com.bootscreen.hidaya.domain.model.PrayerCalculationMethod) {
+        viewModelScope.launch {
+            preferencesRepository.setPrayerMethod(method)
+            val updated = latestPrefs.copy(prayerMethod = method)
             latestPrefs = updated
             if (updated.prayerNotificationsEnabled) {
                 prayerAlarmScheduler.scheduleFromPreferences(updated)
