@@ -399,7 +399,7 @@ private fun HadithCard(
             }
 
             Text(
-                text = hadith.textEnglish,
+                text = com.bootscreen.hidaya.data.hadith.BasetHadithParser.cleanEnglishText(hadith.textEnglish),
                 style = MaterialTheme.typography.bodyLarge.copy(
                     fontSize = translationFontSp.sp,
                     lineHeight = (translationFontSp * 1.55f).sp,
@@ -573,7 +573,7 @@ private fun HadithBookPagerView(
                             }
 
                             Text(
-                                text = hadith.textEnglish,
+                                text = com.bootscreen.hidaya.data.hadith.BasetHadithParser.cleanEnglishText(hadith.textEnglish),
                                 style = MaterialTheme.typography.bodyLarge.copy(
                                     fontSize = translationFontSp.sp,
                                     lineHeight = (translationFontSp * 1.55f).sp,

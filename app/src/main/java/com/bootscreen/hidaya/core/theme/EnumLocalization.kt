@@ -40,6 +40,7 @@ fun AudioQuality.labelRes(): Int = when (this) {
 @StringRes
 fun AdhanAlertMode.labelRes(): Int = when (this) {
     AdhanAlertMode.SOUND -> R.string.alert_sound
+    AdhanAlertMode.ALARM -> R.string.alert_sound
     AdhanAlertMode.VIBRATE -> R.string.alert_vibrate
     AdhanAlertMode.SILENT -> R.string.alert_silent
 }
