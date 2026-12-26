@@ -93,26 +93,25 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         } ?: prayerName
 
         val channelId = when (alertMode) {
-            AdhanAlertMode.SOUND -> CHANNEL_ADHAN_ID
+            AdhanAlertMode.SOUND -> CHANNEL_ADHAN_AUDIO_ID
             AdhanAlertMode.VIBRATE -> CHANNEL_VIBRATE_ID
             AdhanAlertMode.SILENT -> CHANNEL_SILENT_ID
         }
-        val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val adhanUri = android.net.Uri.parse("android.resource://${context.packageName}/${R.raw.adhan}")
         val channel = when (alertMode) {
             AdhanAlertMode.SOUND -> NotificationChannel(
-                CHANNEL_ADHAN_ID,
-                "Adhan prayer alarm",
+                CHANNEL_ADHAN_AUDIO_ID,
+                "Adhan prayer alert",
                 NotificationManager.IMPORTANCE_HIGH,
             ).apply {
-                description = "Plays an alarm alert at prayer times"
+                description = "Plays the Adhan audio at prayer times"
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0, 400, 200, 400)
                 setSound(
-                    alarmUri,
+                    adhanUri,
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ALARM)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
                         .build(),
                 )
             }
@@ -153,7 +152,7 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         }
         val body = if (isTest) {
             when (alertMode) {
-                AdhanAlertMode.SOUND -> "Adhan alarm channel is active. You should hear your alarm tone."
+                AdhanAlertMode.SOUND -> "Playing the authentic Adhan recording."
                 AdhanAlertMode.VIBRATE -> "Vibrate mode is active. No audio should play."
                 AdhanAlertMode.SILENT -> "Silent mode is active. No sound or vibration."
             }
@@ -173,7 +172,7 @@ class PrayerReminderReceiver : BroadcastReceiver() {
                 builder
                     .setCategory(NotificationCompat.CATEGORY_ALARM)
                     .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    .setSound(alarmUri)
+                    .setSound(adhanUri)
             }
             AdhanAlertMode.VIBRATE -> {
                 builder
@@ -194,6 +193,7 @@ class PrayerReminderReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        const val CHANNEL_ADHAN_AUDIO_ID = "prayer_reminders_adhan_audio_v2"
         const val CHANNEL_ADHAN_ID = "prayer_reminders_adhan"
         const val CHANNEL_SOUND_ID = "prayer_reminders"
         const val CHANNEL_VIBRATE_ID = "prayer_reminders_vibrate"
@@ -205,17 +205,18 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         private const val NOTIFICATION_ID_BASE = 4100
         private const val TEST_NOTIFICATION_ID = 4199
 
-        private var activeTestRingtone: android.media.Ringtone? = null
+        private var activeTestPlayer: android.media.MediaPlayer? = null
 
-        /** Stops any currently playing test alert preview ringtone. */
+        /** Stops any currently playing test Adhan preview. */
         fun stopTestPreview() {
             runCatching {
-                activeTestRingtone?.stop()
-                activeTestRingtone = null
+                activeTestPlayer?.stop()
+                activeTestPlayer?.release()
+                activeTestPlayer = null
             }
         }
 
-        /** Immediately sends a sample Adhan/prayer notification and demonstrates sound/vibration safely without overlapping. */
+        /** Immediately sends a sample notification and plays the real bundled Adhan MP3 (no overlap). */
         fun showTestNotification(context: Context, alertMode: AdhanAlertMode): Boolean {
             stopTestPreview()
             val testIntent = Intent(context, PrayerReminderReceiver::class.java).apply {
@@ -229,17 +230,22 @@ class PrayerReminderReceiver : BroadcastReceiver() {
 
             when (alertMode) {
                 AdhanAlertMode.SOUND -> {
-                    val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-                        ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-                    if (uri != null) {
-                        runCatching {
-                            val ringtone = RingtoneManager.getRingtone(context.applicationContext, uri)
-                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                                ringtone?.isLooping = false
-                            }
-                            ringtone?.play()
-                            activeTestRingtone = ringtone
+                    runCatching {
+                        val player = android.media.MediaPlayer().apply {
+                            setAudioAttributes(
+                                AudioAttributes.Builder()
+                                    .setUsage(AudioAttributes.USAGE_ALARM)
+                                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                                    .build(),
+                            )
+                            val afd = context.applicationContext.resources.openRawResourceFd(R.raw.adhan)
+                            setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                            afd.close()
+                            setOnCompletionListener { stopTestPreview() }
+                            prepare()
+                            start()
                         }
+                        activeTestPlayer = player
                     }
                 }
                 AdhanAlertMode.VIBRATE -> {

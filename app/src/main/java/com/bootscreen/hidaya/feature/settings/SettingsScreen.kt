@@ -191,7 +191,7 @@ fun SettingsScreen(
             type = "text/plain"
             putExtra(
                 Intent.EXTRA_TEXT,
-                "Hidaya — Calm, offline-first Quran, Qibla, Prayer Times, Hadith, and Adhkar app: https://t.me/BootScreenLabs",
+                "Hidaya — Your companion for Salah, Quran, Duas and daily Islamic reminders.\n\nDownload Hidaya:\nhttps://play.google.com/store/apps/details?id=com.bootscreen.hidaya",
             )
         }
         context.startActivity(Intent.createChooser(sendIntent, context.getString(R.string.settings_share_app)))

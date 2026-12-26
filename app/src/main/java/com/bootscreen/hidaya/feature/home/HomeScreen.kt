@@ -155,6 +155,7 @@ fun HomeScreen(
     var showCitySheet by remember { mutableStateOf(false) }
     var showLanguageSheet by remember { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
+    var showMethodSheet by remember { mutableStateOf(false) }
     var selectedPrayerEntry by remember { mutableStateOf<PrayerTimeEntry?>(null) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val drawerScope = rememberCoroutineScope()
@@ -367,7 +368,10 @@ fun HomeScreen(
                 FiqhPreference.SHAFI -> "Shafi'i"
                 FiqhPreference.MALIKI -> "Maliki"
                 FiqhPreference.HANBALI -> "Hanbali"
-                else -> if (uiState.asrMadhab == AsrMadhab.HANAFI) "Hanafi" else "Shafi'i"
+                FiqhPreference.SALAFI_ATHARI -> "Salafi"
+                FiqhPreference.JAFARI -> "Ja'fari"
+                FiqhPreference.OTHER -> "Other"
+                FiqhPreference.NOT_SURE -> "Fiqh"
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -429,17 +433,12 @@ fun HomeScreen(
                         expanded = showMadhhabMenu,
                         onDismissRequest = { showMadhhabMenu = false },
                     ) {
-                        listOf(
-                            FiqhPreference.HANAFI to "Hanafi",
-                            FiqhPreference.SHAFI to "Shafi'i",
-                            FiqhPreference.MALIKI to "Maliki",
-                            FiqhPreference.HANBALI to "Hanbali",
-                        ).forEach { (fiqh, label) ->
+                        FiqhPreference.entries.forEach { fiqh ->
                             val isSelected = uiState.fiqhPreference == fiqh
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = label,
+                                        text = fiqh.displayName,
                                         fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                         color = if (isSelected) colors.goldAccent else colors.textPrimary,
                                     )
@@ -624,10 +623,46 @@ fun HomeScreen(
             )
 
             if (schedule != null) {
-                SectionHeader(
-                    title = stringResource(R.string.todays_prayers),
-                    trailing = uiState.calculationMethod.label,
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.todays_prayers),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                    )
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = colors.surface,
+                        border = BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable(role = Role.Button) { showMethodSheet = true },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = uiState.calculationMethod.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textMuted,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Icon(
+                                imageVector = IslamicIcons.ChevronDown,
+                                contentDescription = "Change calculation method",
+                                tint = colors.textMuted,
+                                modifier = Modifier.size(13.dp),
+                            )
+                        }
+                    }
+                }
                 PrayerTimetableCard(
                     entries = schedule.entries,
                     sunsetEpochMillis = schedule.sunsetEpochMillis,
@@ -660,6 +695,73 @@ fun HomeScreen(
 
     if (showUpdateDialog) {
         InAppUpdateDialog(onDismiss = { showUpdateDialog = false })
+    }
+
+    if (showMethodSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showMethodSheet = false },
+            containerColor = colors.surface,
+            contentColor = colors.textPrimary,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    text = "Calculation method",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                com.bootscreen.hidaya.domain.model.PrayerCalculationMethod.entries.forEach { method ->
+                    val selected = uiState.calculationMethod == method
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) colors.selectedTint else colors.surfaceHigh.copy(alpha = 0.6f),
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) colors.selectedAccentText.copy(alpha = 0.6f) else colors.outline,
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable {
+                                viewModel.setPrayerMethod(method)
+                                showMethodSheet = false
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = method.label,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = colors.textPrimary,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (selected) {
+                                Icon(
+                                    imageVector = IslamicIcons.CheckCircle,
+                                    contentDescription = "Selected",
+                                    tint = colors.goldAccent,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     selectedPrayerEntry?.let { entry ->
@@ -1541,25 +1643,34 @@ private fun NextPrayerHeroCard(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.Bottom,
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        modifier = Modifier.weight(1f),
+                    ) {
                         Text(
                             text = stringResource(nextPrayer.labelRes()),
                             style = MaterialTheme.typography.displaySmall,
                             color = onCardPrimary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = "Starts at $nextPrayerTimeFormatted",
                             style = MaterialTheme.typography.bodyMedium,
                             color = onCardMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                         if (currentPrayer != null && currentPrayer.isFard) {
                             Text(
                                 text = "Current: ${stringResource(currentPrayer.labelRes())} · In progress",
                                 style = MaterialTheme.typography.labelMedium,
                                 color = gold.copy(alpha = 0.9f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                     }
@@ -1569,6 +1680,8 @@ private fun NextPrayerHeroCard(
                             text = "In",
                             style = MaterialTheme.typography.labelMedium,
                             color = onCardMuted,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                         Text(
                             text = countdownText,
@@ -1576,6 +1689,8 @@ private fun NextPrayerHeroCard(
                                 fontFeatureSettings = "tnum",
                             ),
                             color = gold,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }
