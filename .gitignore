@@ -11,6 +11,15 @@ build/
 local.properties
 keystore.properties
 keystore/
+*.jks
+*.keystore
+*.p12
+*.pem
+!debug.keystore
+.env
+.env.*
+google-services.json
+service-account*.json
 
 # IDE & OS
 .idea/
@@ -19,7 +28,4 @@ keystore/
 .vscode/
 .cxx/
 captures/
-*.jks
-*.keystore
-!debug.keystore
 .kotlin/
