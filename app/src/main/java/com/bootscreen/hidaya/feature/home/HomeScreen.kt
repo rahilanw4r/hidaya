@@ -532,6 +532,18 @@ fun HomeScreen(
                 )
             }
 
+            SmartDailyDhikrCard(
+                zoneId = uiState.zoneId,
+                onOpenTasbih = onOpenTasbih,
+                onShare = { text ->
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_TEXT, text)
+                    }
+                    context.startActivity(Intent.createChooser(shareIntent, "Share Daily Dhikr"))
+                },
+            )
+
             if (schedule != null) {
                 SectionHeader(
                     title = stringResource(R.string.todays_prayers),
@@ -2156,6 +2168,159 @@ private fun ContextualMomentBanner(
                 tint = colors.goldAccent,
                 modifier = Modifier.size(18.dp),
             )
+        }
+    }
+}
+
+private data class SmartDhikrEntry(
+    val badge: String,
+    val arabic: String,
+    val transliteration: String,
+    val translation: String,
+    val reference: String,
+)
+
+@Composable
+private fun SmartDailyDhikrCard(
+    zoneId: ZoneId,
+    onOpenTasbih: () -> Unit,
+    onShare: (String) -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    val entry = remember(zoneId) {
+        val now = java.time.ZonedDateTime.now(zoneId)
+        val hour = now.hour
+        when {
+            now.dayOfWeek == DayOfWeek.FRIDAY -> SmartDhikrEntry(
+                badge = "Jummah Salawat",
+                arabic = "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ",
+                transliteration = "Allahumma salli wa sallim 'ala nabiyyina Muhammad",
+                translation = "O Allah, send peace and blessings upon our Prophet Muhammad.",
+                reference = "Friday Sunnah Remembrance",
+            )
+            hour in 4..11 -> SmartDhikrEntry(
+                badge = "Morning Adhkar",
+                arabic = "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ",
+                transliteration = "Asbahna wa asbahal-mulku lillah, wal-hamdu lillah",
+                translation = "We have reached the morning and all sovereignty belongs to Allah, and all praise is for Allah.",
+                reference = "Sahih Muslim 2723",
+            )
+            hour in 12..18 -> SmartDhikrEntry(
+                badge = "Evening Adhkar",
+                arabic = "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ",
+                transliteration = "Amsayna wa amsal-mulku lillah, wal-hamdu lillah",
+                translation = "We have reached the evening and all sovereignty belongs to Allah, and all praise is for Allah.",
+                reference = "Sahih Muslim 2723",
+            )
+            else -> SmartDhikrEntry(
+                badge = "Night Remembrance",
+                arabic = "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+                transliteration = "Bismika Allahumma amutu wa ahya",
+                translation = "In Your name, O Allah, I die and I live.",
+                reference = "Sahih al-Bukhari 6324",
+            )
+        }
+    }
+
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = colors.surface,
+        border = BorderStroke(1.dp, colors.outline),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = "Daily Dhikr",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.goldAccent,
+                )
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = colors.primaryGreen.copy(alpha = 0.14f),
+                ) {
+                    Text(
+                        text = entry.badge,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.selectedAccentText,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        maxLines = 1,
+                    )
+                }
+            }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                Text(
+                    text = entry.arabic,
+                    style = ArabicTypography.title,
+                    color = colors.textPrimary,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            Text(
+                text = entry.transliteration,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.selectedAccentText,
+                fontStyle = FontStyle.Italic,
+            )
+            Text(
+                text = entry.translation,
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.textMuted,
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = entry.reference,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = colors.textMuted.copy(alpha = 0.8f),
+                )
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(
+                        onClick = {
+                            onShare("${entry.arabic}\n\n${entry.transliteration}\n${entry.translation}\n— ${entry.reference} (Hidaya)")
+                        },
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(
+                            imageVector = IslamicIcons.Share,
+                            contentDescription = "Share Daily Dhikr",
+                            tint = colors.textMuted,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = colors.primaryGreen.copy(alpha = 0.16f),
+                        border = BorderStroke(1.dp, colors.primaryGreen.copy(alpha = 0.4f)),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable(role = Role.Button, onClick = onOpenTasbih),
+                    ) {
+                        Text(
+                            text = "Tasbih",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.goldAccent,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                        )
+                    }
+                }
+            }
         }
     }
 }
