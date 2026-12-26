@@ -85,7 +85,8 @@ enum class AudioQuality(val label: String) {
  * Notification sound and vibration mode for prayer alerts.
  */
 enum class AdhanAlertMode(val label: String) {
-    SOUND("Sound"),
+    SOUND("Adhan"),
+    ALARM("Alarm"),
     VIBRATE("Vibrate"),
     SILENT("Silent"),
 }

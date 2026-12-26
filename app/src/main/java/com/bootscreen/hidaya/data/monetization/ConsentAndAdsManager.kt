@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -112,6 +113,7 @@ class ConsentAndAdsManager @Inject constructor(
                     }
 
                     override fun onAdFailedToLoad(error: LoadAdError) {
+                        Log.w("ConsentAndAdsManager", "Preload rewarded ad failed: code=${error.code}, domain=${error.domain}, msg=${error.message}")
                         rewardedAd = null
                         _isAdLoading.value = false
                         _isAdReady.value = false
@@ -163,10 +165,17 @@ class ConsentAndAdsManager @Inject constructor(
                     }
 
                     override fun onAdFailedToLoad(error: LoadAdError) {
+                        Log.w("ConsentAndAdsManager", "On-demand rewarded ad failed: code=${error.code}, domain=${error.domain}, msg=${error.message}")
                         rewardedAd = null
                         _isAdLoading.value = false
                         _isAdReady.value = false
-                        onUnavailable("No video ad is available right now. Check your internet connection or go Pro.")
+                        val reason = when (error.code) {
+                            3 -> "No ad inventory right now (code 3). Try again later or go Pro."
+                            2 -> "Network error while loading ad (code 2). Check your internet."
+                            1 -> "Invalid ad request configuration (code 1)."
+                            else -> "No video ad available right now (code ${error.code})."
+                        }
+                        onUnavailable(reason)
                     }
                 },
             )
@@ -208,7 +217,7 @@ class ConsentAndAdsManager @Inject constructor(
 
     private fun initializeMobileAds(shouldPreloadAds: Boolean) {
         if (adsInitialized.compareAndSet(false, true)) {
-            scope.launch {
+            mainHandler.post {
                 MobileAds.initialize(context) {
                     if (shouldPreloadAds) {
                         preloadRewardedAdIfNeeded()

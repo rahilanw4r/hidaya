@@ -507,55 +507,128 @@ fun SettingsScreen(
                     icon = IslamicIcons.BellOff,
                     title = stringResource(R.string.settings_adhan_mode),
                     subtitle = "Choose how prayer alerts notify you.",
-                    trailingValue = if (prefs.adhanAlertMode == AdhanAlertMode.SOUND) {
-                        "Adhan alarm"
-                    } else {
-                        stringResource(prefs.adhanAlertMode.labelRes())
+                    trailingValue = when (prefs.adhanAlertMode) {
+                        AdhanAlertMode.SOUND -> "Adhan"
+                        AdhanAlertMode.ALARM -> "Alarm"
+                        else -> stringResource(prefs.adhanAlertMode.labelRes())
                     },
                     isSelector = true,
                     onClick = { activeSheet = SettingsSheet.ADHAN_MODE },
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 var testAudioPlaying by remember { mutableStateOf(false) }
-                SettingsRowWithIcon(
-                    icon = if (testAudioPlaying) IslamicIcons.BellOff else IslamicIcons.Bell,
-                    title = if (testAudioPlaying) "Stop test alert" else "Test notification",
-                    subtitle = if (testAudioPlaying) {
-                        "Tap to stop alert sound preview"
-                    } else {
-                        "Preview your selected alert style"
-                    },
-                    onClick = {
-                        if (testAudioPlaying) {
-                            com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.stopTestPreview()
-                            testAudioPlaying = false
-                            return@SettingsRowWithIcon
-                        }
-                        ensureNotificationPermissionThen {
-                            val sent = com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.showTestNotification(
-                                context = context,
-                                alertMode = prefs.adhanAlertMode,
+                androidx.compose.runtime.DisposableEffect(Unit) {
+                    onDispose {
+                        com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.stopTestPreview()
+                    }
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = colors.surfaceHigh,
+                        modifier = Modifier.size(38.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = if (testAudioPlaying) IslamicIcons.BellOff else IslamicIcons.Bell,
+                                contentDescription = null,
+                                tint = colors.primaryGreen,
+                                modifier = Modifier.size(18.dp),
                             )
-                            if (sent && prefs.adhanAlertMode == AdhanAlertMode.SOUND) {
-                                testAudioPlaying = true
-                            }
-                            val message = if (sent) {
-                                when (prefs.adhanAlertMode) {
-                                    AdhanAlertMode.SOUND -> "Playing alert preview — tap Stop to end"
-                                    AdhanAlertMode.VIBRATE -> "Test vibrate notification sent"
-                                    AdhanAlertMode.SILENT -> "Test silent notification sent"
-                                }
-                            } else {
-                                "Notification permission is blocked. Enable it in Settings."
-                            }
-                            android.widget.Toast.makeText(
-                                context,
-                                message,
-                                android.widget.Toast.LENGTH_SHORT,
-                            ).show()
                         }
-                    },
-                )
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = "Test notification",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = colors.textPrimary,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = if (testAudioPlaying) {
+                                "Preview playing..."
+                            } else {
+                                "Preview your selected alert style"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textMuted,
+                            maxLines = 1,
+                        )
+                    }
+                    if (testAudioPlaying) {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = colors.goldAccent.copy(alpha = 0.18f),
+                            border = BorderStroke(1.dp, colors.goldAccent),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .clickable {
+                                    com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.stopTestPreview()
+                                    testAudioPlaying = false
+                                },
+                        ) {
+                            Text(
+                                text = "Stop",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.goldAccent,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                            )
+                        }
+                    } else {
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = colors.primaryGreen.copy(alpha = 0.18f),
+                            border = BorderStroke(1.dp, colors.primaryGreen),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .clickable {
+                                    ensureNotificationPermissionThen {
+                                        val sent = com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.showTestNotification(
+                                            context = context,
+                                            alertMode = prefs.adhanAlertMode,
+                                            onPlaybackComplete = { testAudioPlaying = false },
+                                        )
+                                        if (sent && (prefs.adhanAlertMode == AdhanAlertMode.SOUND || prefs.adhanAlertMode == AdhanAlertMode.ALARM)) {
+                                            testAudioPlaying = true
+                                        }
+                                        val message = if (sent) {
+                                            when (prefs.adhanAlertMode) {
+                                                AdhanAlertMode.SOUND -> "Playing Adhan preview"
+                                                AdhanAlertMode.ALARM -> "Playing Alarm preview"
+                                                AdhanAlertMode.VIBRATE -> "Test vibrate notification sent"
+                                                AdhanAlertMode.SILENT -> "Test silent notification sent"
+                                            }
+                                        } else {
+                                            "Notification permission is blocked. Enable it in Settings."
+                                        }
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            message,
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                },
+                        ) {
+                            Text(
+                                text = "Test",
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = colors.selectedAccentText,
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
+                            )
+                        }
+                    }
+                }
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
                     icon = IslamicIcons.Bell,
@@ -769,8 +842,7 @@ fun SettingsScreen(
                 SettingsSheet.ADHAN_MODE -> OptionsSheetContent(
                     title = stringResource(R.string.settings_adhan_mode),
                     options = AdhanAlertMode.entries.map { mode ->
-                        val label = if (mode == AdhanAlertMode.SOUND) "Adhan alarm" else mode.label
-                        PickerOption(label, prefs.adhanAlertMode == mode) {
+                        PickerOption(mode.label, prefs.adhanAlertMode == mode) {
                             viewModel.setAdhanAlertMode(mode)
                             activeSheet = null
                         }
