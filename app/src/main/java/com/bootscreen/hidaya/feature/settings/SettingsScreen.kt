@@ -506,7 +506,7 @@ fun SettingsScreen(
                 SettingsRowWithIcon(
                     icon = IslamicIcons.BellOff,
                     title = stringResource(R.string.settings_adhan_mode),
-                    subtitle = "Adhan alarm alert, vibrate, or silent banner",
+                    subtitle = "Alarm, vibrate, or silent",
                     trailingValue = if (prefs.adhanAlertMode == AdhanAlertMode.SOUND) {
                         "Adhan alarm"
                     } else {
