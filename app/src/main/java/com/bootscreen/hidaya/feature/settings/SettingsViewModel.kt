@@ -35,6 +35,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -103,23 +104,38 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setPrayerMethod(method: PrayerCalculationMethod) {
-        viewModelScope.launch { preferencesRepository.setPrayerMethod(method) }
+        viewModelScope.launch {
+            preferencesRepository.setPrayerMethod(method)
+            rescheduleAlarms()
+        }
     }
 
     fun setAsrMadhab(madhab: AsrMadhab) {
-        viewModelScope.launch { preferencesRepository.setAsrMadhab(madhab) }
+        viewModelScope.launch {
+            preferencesRepository.setAsrMadhab(madhab)
+            rescheduleAlarms()
+        }
     }
 
     fun setHighLatitudePreference(rule: HighLatitudePreference) {
-        viewModelScope.launch { preferencesRepository.setHighLatitudePreference(rule) }
+        viewModelScope.launch {
+            preferencesRepository.setHighLatitudePreference(rule)
+            rescheduleAlarms()
+        }
     }
 
     fun setPrayerAdjustments(adjustments: PrayerManualAdjustments) {
-        viewModelScope.launch { preferencesRepository.setPrayerAdjustments(adjustments) }
+        viewModelScope.launch {
+            preferencesRepository.setPrayerAdjustments(adjustments)
+            rescheduleAlarms()
+        }
     }
 
     fun setAdhanAlertMode(mode: AdhanAlertMode) {
-        viewModelScope.launch { preferencesRepository.setAdhanAlertMode(mode) }
+        viewModelScope.launch {
+            preferencesRepository.setAdhanAlertMode(mode)
+            rescheduleAlarms()
+        }
     }
 
     fun setUse24HourClock(enabled: Boolean) {
@@ -159,6 +175,7 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             preferencesRepository.setManualCityId(cityId)
             preferencesRepository.setUseDeviceLocation(false)
+            rescheduleAlarms()
         }
     }
 
@@ -166,13 +183,18 @@ class SettingsViewModel @Inject constructor(
         if (!LocationResolver.validateCoordinates(latitude, longitude)) return
         viewModelScope.launch {
             preferencesRepository.saveCustomLocation(latitude, longitude, label)
+            rescheduleAlarms()
         }
     }
+
+    fun alarmPermissionStatus() = prayerAlarmScheduler.permissionStatus()
 
     fun setPrayerNotificationsEnabled(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setPrayerNotificationsEnabled(enabled)
-            if (!enabled) {
+            if (enabled) {
+                rescheduleAlarms()
+            } else {
                 prayerAlarmScheduler.cancelAll()
             }
         }
@@ -181,7 +203,13 @@ class SettingsViewModel @Inject constructor(
     fun setPrayerReminderEnabled(prayer: PrayerType, enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setPrayerReminderEnabled(prayer, enabled)
+            rescheduleAlarms()
         }
+    }
+
+    private suspend fun rescheduleAlarms() {
+        val latest = preferencesRepository.preferences.first()
+        prayerAlarmScheduler.scheduleFromPreferences(latest)
     }
 
     fun setSurahKahfReminderEnabled(enabled: Boolean) {
