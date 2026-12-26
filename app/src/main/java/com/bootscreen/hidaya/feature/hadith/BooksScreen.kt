@@ -802,7 +802,7 @@ private fun HadithBookCoverCard(
                         }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
@@ -810,6 +810,8 @@ private fun HadithBookCoverCard(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = onCoverMuted,
                                 maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f),
                             )
 
                             when {
@@ -818,6 +820,8 @@ private fun HadithBookCoverCard(
                                         text = "${downloadProgress.progressPercent}%",
                                         style = MaterialTheme.typography.labelSmall,
                                         color = gold,
+                                        maxLines = 1,
+                                        softWrap = false,
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(50))
                                             .clickable(onClick = onCancelDownload)
@@ -834,6 +838,8 @@ private fun HadithBookCoverCard(
                                             text = "Offline",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = gold,
+                                            maxLines = 1,
+                                            softWrap = false,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                                         )
                                     }

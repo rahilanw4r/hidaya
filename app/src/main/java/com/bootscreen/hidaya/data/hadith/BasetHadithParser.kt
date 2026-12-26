@@ -30,10 +30,15 @@ private data class BasetEnglishText(
  */
 object BasetHadithParser {
     private val json = Json { ignoreUnknownKeys = true }
+    private val trailingStandaloneDotRegex = Regex("""(\r?\n\s*\.)+\s*$""")
 
     const val BASET_CDN_ROOT = "https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book"
 
     fun buildBookUrl(relativePath: String): String = "$BASET_CDN_ROOT/$relativePath"
+
+    /** Removes trailing standalone `.` lines (artifact in some source JSON entries) without altering real punctuation. */
+    fun cleanEnglishText(raw: String): String =
+        raw.trim().replace(trailingStandaloneDotRegex, "").trimEnd()
 
     fun parseBookHadiths(
         collectionId: String,
@@ -46,7 +51,8 @@ object BasetHadithParser {
         return parsed.hadiths.mapIndexed { idx, record ->
             val numValue = if (record.idInBook > 0) record.idInBook else idx + 1
             val numStr = numValue.toString()
-            val chNum = record.chapterId.coerceAtLeast(1)
+            // Preserve chapter 0 (e.g., Riyad as-Salihin Book 0: "The Book of Miscellany").
+            val chNum = if (record.chapterId >= 0) record.chapterId else 1
             HadithEntity(
                 hadithKey = "${collectionId}_$numStr",
                 collectionId = collectionId,
@@ -54,7 +60,7 @@ object BasetHadithParser {
                 hadithNumber = numStr,
                 hadithSort = numValue.toDouble(),
                 textArabic = record.arabic.trim(),
-                textEnglish = record.english.text.trim(),
+                textEnglish = cleanEnglishText(record.english.text),
                 grading = defaultGrade,
                 narrator = record.english.narrator.trim(),
                 referenceText = "$collectionName · Book $chNum, Hadith $numStr",
