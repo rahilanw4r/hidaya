@@ -265,18 +265,28 @@ class HomeViewModel @Inject constructor(
     fun setNotificationsEnabled(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setPrayerNotificationsEnabled(enabled)
-            val current = _uiState.value
+            val updated = latestPrefs.copy(prayerNotificationsEnabled = enabled)
+            latestPrefs = updated
             if (enabled) {
-                current.schedule?.let {
-                    prayerAlarmScheduler.scheduleDailyAlarms(
-                        schedule = it,
-                        alertMode = latestPrefs.adhanAlertMode,
-                        enabledPrayers = latestPrefs.enabledPrayerReminders,
-                    )
-                }
+                prayerAlarmScheduler.scheduleFromPreferences(updated)
             } else {
                 prayerAlarmScheduler.cancelAll()
             }
+        }
+    }
+
+    /** Toggles an individual prayer's alarm and immediately updates scheduled alarms. */
+    fun setPrayerReminderEnabled(prayer: com.bootscreen.hidaya.domain.model.PrayerType, enabled: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setPrayerReminderEnabled(prayer, enabled)
+            val updatedSet = if (enabled) {
+                latestPrefs.enabledPrayerReminders + prayer
+            } else {
+                latestPrefs.enabledPrayerReminders - prayer
+            }
+            val updated = latestPrefs.copy(enabledPrayerReminders = updatedSet)
+            latestPrefs = updated
+            prayerAlarmScheduler.scheduleFromPreferences(updated)
         }
     }
 
@@ -473,6 +483,7 @@ class HomeViewModel @Inject constructor(
                 calculationMethod = prefs.prayerMethod,
                 asrMadhab = prefs.asrMadhab,
                 notificationsEnabled = prefs.prayerNotificationsEnabled,
+                enabledPrayerReminders = prefs.enabledPrayerReminders,
                 use24HourClock = prefs.use24HourClock,
                 themeMode = prefs.themeMode,
                 appLanguage = prefs.appLanguage,
@@ -484,11 +495,9 @@ class HomeViewModel @Inject constructor(
         }
 
         if (prefs.prayerNotificationsEnabled) {
-            prayerAlarmScheduler.scheduleDailyAlarms(
-                schedule = schedule,
-                alertMode = prefs.adhanAlertMode,
-                enabledPrayers = prefs.enabledPrayerReminders,
-            )
+            prayerAlarmScheduler.scheduleFromPreferences(prefs, now)
+        } else {
+            prayerAlarmScheduler.cancelAll()
         }
 
         val widgetKey = "$label|$lat|$lon|${zoneId.id}|${prefs.prayerMethod}|${prefs.asrMadhab}|${prefs.use24HourClock}"

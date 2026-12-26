@@ -105,6 +105,8 @@ import com.bootscreen.hidaya.core.theme.shortLabelRes
 import com.bootscreen.hidaya.domain.LocationFailureReason
 import com.bootscreen.hidaya.domain.LocationSource
 import com.bootscreen.hidaya.domain.NightPrayerCalculator
+import com.bootscreen.hidaya.domain.PrayerPeriodStatus
+import com.bootscreen.hidaya.domain.PrayerStateEngine
 import com.bootscreen.hidaya.domain.model.AppLanguage
 import com.bootscreen.hidaya.domain.model.AsrMadhab
 import com.bootscreen.hidaya.domain.model.DailyAyah
@@ -150,6 +152,7 @@ fun HomeScreen(
     var showCitySheet by remember { mutableStateOf(false) }
     var showLanguageSheet by remember { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
+    var selectedPrayerEntry by remember { mutableStateOf<PrayerTimeEntry?>(null) }
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val drawerScope = rememberCoroutineScope()
     val closeDrawer: () -> Unit = { drawerScope.launch { drawerState.close() } }
@@ -394,6 +397,7 @@ fun HomeScreen(
 
             if (schedule != null) {
                 NextPrayerHeroCard(
+                    currentPrayer = schedule.currentPrayer,
                     nextPrayer = schedule.nextPrayer,
                     nextPrayerTimeFormatted = timeFormatter.format(
                         Instant.ofEpochMilli(schedule.nextPrayerTimeEpochMillis),
@@ -539,6 +543,7 @@ fun HomeScreen(
                     zoneId = uiState.zoneId,
                     use24HourClock = uiState.use24HourClock,
                     jummahTimeLabel = uiState.jummahTimeLabel,
+                    onSelectPrayer = { entry -> selectedPrayerEntry = entry },
                 )
             }
 
@@ -564,6 +569,157 @@ fun HomeScreen(
 
     if (showUpdateDialog) {
         InAppUpdateDialog(onDismiss = { showUpdateDialog = false })
+    }
+
+    selectedPrayerEntry?.let { entry ->
+        val activeSchedule = uiState.schedule
+        if (activeSchedule != null) {
+            val status = PrayerStateEngine.statusFor(entry, System.currentTimeMillis())
+            val endMillis = PrayerStateEngine.endTimeEpochMillis(entry.type, activeSchedule)
+            val isFridayToday = LocalDate.now(uiState.zoneId).dayOfWeek == DayOfWeek.FRIDAY
+            val jamahText = when {
+                !entry.type.isFard -> "Not applicable"
+                isFridayToday && entry.type == PrayerType.DHUHR -> uiState.jummahTimeLabel
+                else -> PrayerStateEngine.jamahTimeEpochMillis(entry.type, entry.timeEpochMillis)
+                    ?.let { timeFormatter.format(Instant.ofEpochMilli(it)) } ?: "Not set"
+            }
+            val alertEnabled = entry.type in uiState.enabledPrayerReminders && uiState.notificationsEnabled
+            ModalBottomSheet(
+                onDismissRequest = { selectedPrayerEntry = null },
+                containerColor = colors.surface,
+                contentColor = colors.textPrimary,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(
+                                text = stringResource(entry.type.labelRes()),
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.textPrimary,
+                            )
+                            Text(
+                                text = when (status) {
+                                    PrayerPeriodStatus.CURRENT -> "Current prayer · Its time has begun"
+                                    PrayerPeriodStatus.UPCOMING -> "Upcoming prayer"
+                                    PrayerPeriodStatus.COMPLETED -> "Completed prayer"
+                                    PrayerPeriodStatus.MILESTONE -> "Solar milestone"
+                                },
+                                style = MaterialTheme.typography.labelLarge,
+                                color = when (status) {
+                                    PrayerPeriodStatus.CURRENT -> colors.primaryGreen
+                                    PrayerPeriodStatus.UPCOMING -> colors.goldAccent
+                                    else -> colors.textMuted
+                                },
+                            )
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = colors.surfaceHigh.copy(alpha = 0.6f),
+                        border = BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text("Starts at", style = MaterialTheme.typography.bodyMedium, color = colors.textMuted)
+                                Text(
+                                    text = timeFormatter.format(Instant.ofEpochMilli(entry.timeEpochMillis)),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.textPrimary,
+                                )
+                            }
+                            if (endMillis != null) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Text("Ends at", style = MaterialTheme.typography.bodyMedium, color = colors.textMuted)
+                                    Text(
+                                        text = timeFormatter.format(Instant.ofEpochMilli(endMillis)),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        color = colors.textPrimary,
+                                    )
+                                }
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Text("Jama'ah", style = MaterialTheme.typography.bodyMedium, color = colors.textMuted)
+                                Text(
+                                    text = jamahText,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.selectedAccentText,
+                                )
+                            }
+                        }
+                    }
+
+                    Text(
+                        text = PrayerStateEngine.guidanceNote(entry.type),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textMuted,
+                    )
+
+                    if (entry.type.isFard) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Button(
+                                onClick = {
+                                    if (!uiState.notificationsEnabled) {
+                                        viewModel.setNotificationsEnabled(true)
+                                        viewModel.setPrayerReminderEnabled(entry.type, true)
+                                    } else {
+                                        viewModel.setPrayerReminderEnabled(
+                                            entry.type,
+                                            entry.type !in uiState.enabledPrayerReminders,
+                                        )
+                                    }
+                                },
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (alertEnabled) colors.primaryGreen else colors.surfaceHigh,
+                                    contentColor = if (alertEnabled) colors.onHeroPrimary else colors.textPrimary,
+                                ),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text(if (alertEnabled) "Alert On" else "Enable Alert")
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    selectedPrayerEntry = null
+                                    onOpenSettings()
+                                },
+                                border = BorderStroke(1.dp, colors.outline),
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("All Settings", color = colors.textPrimary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 
     if (showLanguageSheet) {
@@ -1173,6 +1329,7 @@ private fun HomeLocationStatusNotice(
 
 @Composable
 private fun NextPrayerHeroCard(
+    currentPrayer: PrayerType?,
     nextPrayer: PrayerType,
     nextPrayerTimeFormatted: String,
     countdownText: String,
@@ -1247,7 +1404,7 @@ private fun NextPrayerHeroCard(
                                 .background(gold, CircleShape),
                         )
                         Text(
-                            text = stringResource(R.string.next_prayer_label).uppercase(Locale.getDefault()),
+                            text = "UPCOMING PRAYER",
                             style = MaterialTheme.typography.labelMedium,
                             color = gold,
                             fontWeight = FontWeight.SemiBold,
@@ -1303,10 +1460,17 @@ private fun NextPrayerHeroCard(
                             color = onCardPrimary,
                         )
                         Text(
-                            text = nextPrayerTimeFormatted,
+                            text = "Starts at $nextPrayerTimeFormatted",
                             style = MaterialTheme.typography.bodyMedium,
                             color = onCardMuted,
                         )
+                        if (currentPrayer != null && currentPrayer.isFard) {
+                            Text(
+                                text = "Current: ${stringResource(currentPrayer.labelRes())} · In progress",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = gold.copy(alpha = 0.9f),
+                            )
+                        }
                     }
 
                     Column(horizontalAlignment = Alignment.End) {
@@ -1395,6 +1559,7 @@ private fun PrayerTimetableCard(
     zoneId: ZoneId,
     use24HourClock: Boolean,
     jummahTimeLabel: String = "1:30 PM",
+    onSelectPrayer: (PrayerTimeEntry) -> Unit = {},
 ) {
     val colors = IslamicThemeTokens.colors
     val activeLocale = Locale.getDefault()
@@ -1403,19 +1568,13 @@ private fun PrayerTimetableCard(
         DateTimeFormatter.ofPattern(pattern, activeLocale).withZone(zoneId)
     }
     val isFriday = remember(zoneId) { LocalDate.now(zoneId).dayOfWeek == DayOfWeek.FRIDAY }
+    val nowMillis = System.currentTimeMillis()
 
     fun jamahLabelFor(entry: PrayerTimeEntry): String {
         if (!entry.type.isFard) return "—"
         if (isFriday && entry.type == PrayerType.DHUHR) return jummahTimeLabel
-        val offsetMinutes = when (entry.type) {
-            PrayerType.FAJR -> 20L
-            PrayerType.DHUHR -> 15L
-            PrayerType.ASR -> 15L
-            PrayerType.MAGHRIB -> 5L
-            PrayerType.ISHA -> 15L
-            PrayerType.SUNRISE -> return "—"
-        }
-        return formatter.format(Instant.ofEpochMilli(entry.timeEpochMillis + offsetMinutes * 60_000L))
+        return PrayerStateEngine.jamahTimeEpochMillis(entry.type, entry.timeEpochMillis)
+            ?.let { formatter.format(Instant.ofEpochMilli(it)) } ?: "—"
     }
 
     Surface(
@@ -1471,8 +1630,10 @@ private fun PrayerTimetableCard(
                 }
                 PrayerTimeRow(
                     entry = entry,
+                    status = PrayerStateEngine.statusFor(entry, nowMillis),
                     formattedTime = formatter.format(Instant.ofEpochMilli(entry.timeEpochMillis)),
                     formattedJamah = jamahLabelFor(entry),
+                    onClick = { onSelectPrayer(entry) },
                 )
                 if (index < entries.lastIndex) {
                     HorizontalDivider(
@@ -1549,13 +1710,18 @@ private fun SolarMilestoneRow(
 @Composable
 private fun PrayerTimeRow(
     entry: PrayerTimeEntry,
+    status: PrayerPeriodStatus,
     formattedTime: String,
     formattedJamah: String,
+    onClick: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
+    val isCompleted = status == PrayerPeriodStatus.COMPLETED
+    val isCurrent = status == PrayerPeriodStatus.CURRENT
+    val isUpcoming = status == PrayerPeriodStatus.UPCOMING
     val rowBg = when {
-        entry.isNext -> colors.deepGreen.copy(alpha = if (colors.isDark) 0.48f else 0.10f)
-        entry.isCurrent -> colors.surfaceHigh.copy(alpha = 0.7f)
+        isCurrent -> colors.deepGreen.copy(alpha = if (colors.isDark) 0.52f else 0.12f)
+        isUpcoming -> colors.surfaceHigh.copy(alpha = 0.55f)
         else -> Color.Transparent
     }
     val icon = when (entry.type) {
@@ -1572,7 +1738,10 @@ private fun PrayerTimeRow(
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(horizontal = 6.dp, vertical = 2.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .alpha(if (isCompleted) 0.58f else 1f),
     ) {
         Row(
             modifier = Modifier
@@ -1590,8 +1759,8 @@ private fun PrayerTimeRow(
                     imageVector = icon,
                     contentDescription = null,
                     tint = when {
-                        entry.isNext -> colors.goldAccent
-                        entry.isCurrent -> colors.primaryGreen
+                        isCurrent -> colors.primaryGreen
+                        isUpcoming -> colors.goldAccent
                         else -> colors.textMuted
                     },
                     modifier = Modifier.size(18.dp),
@@ -1600,35 +1769,25 @@ private fun PrayerTimeRow(
                     text = stringResource(entry.type.labelRes()),
                     style = MaterialTheme.typography.titleMedium,
                     color = if (entry.type.isFard) colors.textPrimary else colors.textMuted,
-                    fontWeight = if (entry.isNext || entry.isCurrent) FontWeight.SemiBold else FontWeight.Medium,
+                    fontWeight = if (isCurrent || isUpcoming) FontWeight.SemiBold else FontWeight.Medium,
                     maxLines = 1,
                 )
-                if (entry.isNext) {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = colors.goldAccent.copy(alpha = 0.16f),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.badge_next),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.goldAccent,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            maxLines = 1,
-                        )
-                    }
-                } else if (entry.isCurrent) {
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = colors.primaryGreen.copy(alpha = 0.16f),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.badge_now),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.primaryGreen,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                            maxLines = 1,
-                        )
-                    }
+                if (isCurrent) {
+                    Text(
+                        text = "Current",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.primaryGreen,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                } else if (isUpcoming) {
+                    Text(
+                        text = "Next",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.goldAccent,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
                 }
             }
 
@@ -1637,8 +1796,8 @@ private fun PrayerTimeRow(
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontFeatureSettings = "tnum",
                 ),
-                color = if (entry.isNext) colors.goldAccent else colors.textPrimary,
-                fontWeight = if (entry.isNext) FontWeight.SemiBold else FontWeight.Medium,
+                color = if (isUpcoming) colors.goldAccent else colors.textPrimary,
+                fontWeight = if (isCurrent || isUpcoming) FontWeight.SemiBold else FontWeight.Medium,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End,
                 modifier = Modifier.weight(0.85f),
             )

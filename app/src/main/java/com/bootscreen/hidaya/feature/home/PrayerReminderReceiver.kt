@@ -19,19 +19,63 @@ import com.bootscreen.hidaya.core.theme.LocalizationHelper
 import com.bootscreen.hidaya.core.theme.labelRes
 import com.bootscreen.hidaya.domain.model.AdhanAlertMode
 import com.bootscreen.hidaya.domain.model.PrayerType
+import com.bootscreen.hidaya.domain.repository.AppPreferencesRepository
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.EntryPointAccessors
+import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
- * Broadcast receiver displaying calm prayer time notifications when scheduled alarms fire.
+ * Broadcast receiver displaying prayer/Adhan notifications when scheduled alarms fire,
+ * and chaining tomorrow's prayer alarms so reminders continue indefinitely.
  */
 class PrayerReminderReceiver : BroadcastReceiver() {
 
+    @EntryPoint
+    @InstallIn(SingletonComponent::class)
+    interface ReceiverEntryPoint {
+        fun preferencesRepository(): AppPreferencesRepository
+        fun prayerAlarmScheduler(): PrayerAlarmScheduler
+    }
+
     override fun onReceive(context: Context, intent: Intent) {
+        val isTest = intent.getBooleanExtra(EXTRA_IS_TEST, false)
+        showNotification(context, intent, isTest)
+
+        if (!isTest) {
+            val pendingResult = goAsync()
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val ep = EntryPointAccessors.fromApplication(
+                        context.applicationContext,
+                        ReceiverEntryPoint::class.java,
+                    )
+                    val prefs = ep.preferencesRepository().preferences.first()
+                    if (prefs.prayerNotificationsEnabled) {
+                        ep.prayerAlarmScheduler().scheduleFromPreferences(prefs)
+                    }
+                } finally {
+                    pendingResult.finish()
+                }
+            }
+        }
+    }
+
+    private fun showNotification(
+        context: Context,
+        intent: Intent,
+        isTest: Boolean,
+    ): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS,
             ) == PackageManager.PERMISSION_GRANTED
-            if (!granted) return
+            if (!granted) return false
         }
 
         val prayerName = intent.getStringExtra(EXTRA_PRAYER_NAME) ?: "Prayer"
@@ -63,6 +107,7 @@ class PrayerReminderReceiver : BroadcastReceiver() {
             ).apply {
                 description = "Plays an alarm alert at prayer times"
                 enableVibration(true)
+                vibrationPattern = longArrayOf(0, 400, 200, 400)
                 setSound(
                     alarmUri,
                     AudioAttributes.Builder()
@@ -78,6 +123,7 @@ class PrayerReminderReceiver : BroadcastReceiver() {
             ).apply {
                 setSound(null, null)
                 enableVibration(true)
+                vibrationPattern = longArrayOf(0, 350, 150, 350)
             }
             AdhanAlertMode.SILENT -> NotificationChannel(
                 CHANNEL_SILENT_ID,
@@ -100,23 +146,51 @@ class PrayerReminderReceiver : BroadcastReceiver() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
 
-        val notification = NotificationCompat.Builder(context, channelId)
+        val title = if (isTest) {
+            "Test Alert · $localizedPrayerName"
+        } else {
+            locContext.getString(R.string.notif_prayer_title, localizedPrayerName)
+        }
+        val body = if (isTest) {
+            when (alertMode) {
+                AdhanAlertMode.SOUND -> "Adhan alarm channel is active. You should hear your alarm tone."
+                AdhanAlertMode.VIBRATE -> "Vibrate mode is active. No audio should play."
+                AdhanAlertMode.SILENT -> "Silent mode is active. No sound or vibration."
+            }
+        } else {
+            locContext.getString(R.string.notif_prayer_body, localizedPrayerName)
+        }
+
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification_hidaya)
-            .setContentTitle(locContext.getString(R.string.notif_prayer_title, localizedPrayerName))
-            .setContentText(locContext.getString(R.string.notif_prayer_body, localizedPrayerName))
-            .setCategory(NotificationCompat.CATEGORY_ALARM)
-            .setPriority(
-                if (alertMode == AdhanAlertMode.SOUND) {
-                    NotificationCompat.PRIORITY_HIGH
-                } else {
-                    NotificationCompat.PRIORITY_DEFAULT
-                },
-            )
+            .setContentTitle(title)
+            .setContentText(body)
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
-            .build()
 
-        notificationManager.notify(NOTIFICATION_ID_BASE + prayerId, notification)
+        when (alertMode) {
+            AdhanAlertMode.SOUND -> {
+                builder
+                    .setCategory(NotificationCompat.CATEGORY_ALARM)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setSound(alarmUri)
+            }
+            AdhanAlertMode.VIBRATE -> {
+                builder
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .setSound(null)
+                    .setVibrate(longArrayOf(0, 350, 150, 350))
+            }
+            AdhanAlertMode.SILENT -> {
+                builder
+                    .setPriority(NotificationCompat.PRIORITY_LOW)
+                    .setSilent(true)
+            }
+        }
+
+        val notificationId = if (isTest) TEST_NOTIFICATION_ID else NOTIFICATION_ID_BASE + prayerId
+        notificationManager.notify(notificationId, builder.build())
+        return true
     }
 
     companion object {
@@ -127,16 +201,19 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         const val EXTRA_PRAYER_NAME = "extra_prayer_name"
         const val EXTRA_PRAYER_ORDINAL = "extra_prayer_ordinal"
         const val EXTRA_ALERT_MODE = "extra_alert_mode"
+        const val EXTRA_IS_TEST = "extra_is_test"
         private const val NOTIFICATION_ID_BASE = 4100
+        private const val TEST_NOTIFICATION_ID = 4199
 
         /** Immediately sends a sample Adhan/prayer notification using the selected [alertMode]. */
-        fun showTestNotification(context: Context, alertMode: AdhanAlertMode) {
+        fun showTestNotification(context: Context, alertMode: AdhanAlertMode): Boolean {
             val testIntent = Intent(context, PrayerReminderReceiver::class.java).apply {
                 putExtra(EXTRA_PRAYER_NAME, PrayerType.FAJR.displayName)
                 putExtra(EXTRA_PRAYER_ORDINAL, PrayerType.FAJR.ordinal)
                 putExtra(EXTRA_ALERT_MODE, alertMode.name)
+                putExtra(EXTRA_IS_TEST, true)
             }
-            PrayerReminderReceiver().onReceive(context, testIntent)
+            return PrayerReminderReceiver().showNotification(context, testIntent, isTest = true)
         }
     }
 }

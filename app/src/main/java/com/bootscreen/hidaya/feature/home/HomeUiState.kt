@@ -38,6 +38,8 @@ data class HomeUiState(
     val calculationMethod: PrayerCalculationMethod = PrayerCalculationMethod.MUSLIM_WORLD_LEAGUE,
     val asrMadhab: AsrMadhab = AsrMadhab.SHAFI,
     val notificationsEnabled: Boolean = false,
+    val enabledPrayerReminders: Set<com.bootscreen.hidaya.domain.model.PrayerType> =
+        com.bootscreen.hidaya.domain.model.PrayerType.entries.filter { it.isFard }.toSet(),
     val use24HourClock: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.DARK,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
