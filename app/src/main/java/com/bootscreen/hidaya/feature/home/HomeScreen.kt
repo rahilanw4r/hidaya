@@ -1720,7 +1720,8 @@ private fun PrayerTimeRow(
     val colors = IslamicThemeTokens.colors
     val isCompleted = status == PrayerPeriodStatus.COMPLETED
     val isCurrent = status == PrayerPeriodStatus.CURRENT
-    val isUpcoming = status == PrayerPeriodStatus.UPCOMING && entry.isNext
+    val isNextImmediate = entry.isNext
+    val isUpcoming = status == PrayerPeriodStatus.UPCOMING && isNextImmediate
     val rowBg = when {
         isCurrent -> colors.deepGreen.copy(alpha = if (colors.isDark) 0.52f else 0.12f)
         isUpcoming -> colors.surfaceHigh.copy(alpha = 0.55f)
@@ -1774,7 +1775,6 @@ private fun PrayerTimeRow(
                     fontWeight = if (isCurrent || isUpcoming) FontWeight.SemiBold else FontWeight.Medium,
                     maxLines = 1,
                 )
-                val isNextImmediate = entry.isNext
                 if (isCurrent) {
                     Text(
                         text = "Current",
