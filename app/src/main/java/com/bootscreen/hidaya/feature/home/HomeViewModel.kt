@@ -261,6 +261,27 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    /** Updates both the user's Fiqh preference and the Asr shadow-length calculation method. */
+    fun selectMadhhab(fiqh: com.bootscreen.hidaya.domain.model.FiqhPreference) {
+        viewModelScope.launch {
+            val asrMadhab = if (fiqh == com.bootscreen.hidaya.domain.model.FiqhPreference.HANAFI) {
+                com.bootscreen.hidaya.domain.model.AsrMadhab.HANAFI
+            } else {
+                com.bootscreen.hidaya.domain.model.AsrMadhab.SHAFI
+            }
+            preferencesRepository.setFiqhPreference(fiqh, markCompleted = true)
+            preferencesRepository.setAsrMadhab(asrMadhab)
+            val updated = latestPrefs.copy(
+                fiqhPreference = fiqh,
+                asrMadhab = asrMadhab,
+            )
+            latestPrefs = updated
+            if (updated.prayerNotificationsEnabled) {
+                prayerAlarmScheduler.scheduleFromPreferences(updated)
+            }
+        }
+    }
+
     /** Toggles prayer notification reminders and reschedules upcoming alarms. */
     fun setNotificationsEnabled(enabled: Boolean) {
         viewModelScope.launch {
