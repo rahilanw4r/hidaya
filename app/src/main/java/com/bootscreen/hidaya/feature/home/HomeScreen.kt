@@ -50,6 +50,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -110,6 +112,7 @@ import com.bootscreen.hidaya.domain.PrayerStateEngine
 import com.bootscreen.hidaya.domain.model.AppLanguage
 import com.bootscreen.hidaya.domain.model.AsrMadhab
 import com.bootscreen.hidaya.domain.model.DailyAyah
+import com.bootscreen.hidaya.domain.model.FiqhPreference
 import com.bootscreen.hidaya.domain.model.PrayerTimeEntry
 import com.bootscreen.hidaya.domain.model.PrayerType
 import com.bootscreen.hidaya.domain.model.ThemeMode
@@ -358,21 +361,97 @@ fun HomeScreen(
                 .padding(horizontal = 20.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(
-                    text = stringResource(R.string.greeting_salam),
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary,
-                )
-                Text(
-                    text = schedule?.let { "${it.hijriDateLabel}  •  ${it.gregorianDateLabel}" }
-                        ?: stringResource(R.string.home_daily_timetable),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            var showMadhhabMenu by remember { mutableStateOf(false) }
+            val currentMadhhabLabel = when (uiState.fiqhPreference) {
+                FiqhPreference.HANAFI -> "Hanafi"
+                FiqhPreference.SHAFI -> "Shafi'i"
+                FiqhPreference.MALIKI -> "Maliki"
+                FiqhPreference.HANBALI -> "Hanbali"
+                else -> if (uiState.asrMadhab == AsrMadhab.HANAFI) "Hanafi" else "Shafi'i"
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                    modifier = Modifier.weight(1f),
+                ) {
+                    Text(
+                        text = stringResource(R.string.greeting_salam),
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = schedule?.let { "${it.hijriDateLabel}  •  ${it.gregorianDateLabel}" }
+                            ?: stringResource(R.string.home_daily_timetable),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Box {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = colors.surface,
+                        border = BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable(role = Role.Button) { showMadhhabMenu = true },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = currentMadhhabLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = colors.selectedAccentText,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                            Icon(
+                                imageVector = IslamicIcons.ChevronDown,
+                                contentDescription = "Select Madhhab",
+                                tint = colors.textMuted,
+                                modifier = Modifier.size(14.dp),
+                            )
+                        }
+                    }
+                    DropdownMenu(
+                        expanded = showMadhhabMenu,
+                        onDismissRequest = { showMadhhabMenu = false },
+                    ) {
+                        listOf(
+                            FiqhPreference.HANAFI to "Hanafi",
+                            FiqhPreference.SHAFI to "Shafi'i",
+                            FiqhPreference.MALIKI to "Maliki",
+                            FiqhPreference.HANBALI to "Hanbali",
+                        ).forEach { (fiqh, label) ->
+                            val isSelected = uiState.fiqhPreference == fiqh
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = label,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (isSelected) colors.goldAccent else colors.textPrimary,
+                                    )
+                                },
+                                onClick = {
+                                    showMadhhabMenu = false
+                                    viewModel.selectMadhhab(fiqh)
+                                },
+                            )
+                        }
+                    }
+                }
             }
 
             val showLocationNotice = uiState.isGpsPreferenceEnabled && (
@@ -1640,13 +1719,21 @@ private fun PrayerTimetableCard(
                         modifier = Modifier.padding(horizontal = 18.dp),
                     )
                 }
-                PrayerTimeRow(
-                    entry = entry,
-                    status = PrayerStateEngine.statusFor(entry, nowMillis),
-                    formattedTime = formatter.format(Instant.ofEpochMilli(entry.timeEpochMillis)),
-                    formattedJamah = jamahLabelFor(entry),
-                    onClick = { onSelectPrayer(entry) },
-                )
+                if (entry.type == PrayerType.SUNRISE) {
+                    SolarMilestoneRow(
+                        label = stringResource(R.string.prayer_sunrise),
+                        icon = IslamicIcons.Sunrise,
+                        formattedTime = formatter.format(Instant.ofEpochMilli(entry.timeEpochMillis)),
+                    )
+                } else {
+                    PrayerTimeRow(
+                        entry = entry,
+                        status = PrayerStateEngine.statusFor(entry, nowMillis),
+                        formattedTime = formatter.format(Instant.ofEpochMilli(entry.timeEpochMillis)),
+                        formattedJamah = jamahLabelFor(entry),
+                        onClick = { onSelectPrayer(entry) },
+                    )
+                }
                 if (index < entries.lastIndex) {
                     HorizontalDivider(
                         color = colors.outline.copy(alpha = 0.6f),
