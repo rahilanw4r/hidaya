@@ -216,35 +216,60 @@ fun TasbihScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                DHIKR_PRESETS.forEachIndexed { index, item ->
-                    val selected = index == selectedPresetIndex
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = if (selected) colors.deepGreen else colors.surface,
-                        border = BorderStroke(1.dp, if (selected) colors.primaryGreen else colors.outline),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .clickable {
-                                selectedPresetIndex = index
-                                count = 0
-                                cycles = 0
-                                persist()
-                            },
+            val selectPreset: (Int) -> Unit = { index ->
+                selectedPresetIndex = index
+                count = 0
+                cycles = 0
+                persist()
+            }
+            @Composable
+            fun PresetPill(index: Int, modifier: Modifier = Modifier) {
+                val item = DHIKR_PRESETS[index]
+                val selected = index == selectedPresetIndex
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = if (selected) colors.deepGreen else colors.surface,
+                    border = BorderStroke(1.dp, if (selected) colors.primaryGreen else colors.outline),
+                    modifier = modifier
+                        .defaultMinSize(minHeight = 40.dp)
+                        .clip(RoundedCornerShape(50))
+                        .clickable { selectPreset(index) },
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
                     ) {
                         Text(
                             text = item.transliteration,
                             style = MaterialTheme.typography.labelLarge,
                             color = if (selected) colors.goldAccent else colors.textPrimary,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }
+            }
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PresetPill(0, Modifier.fillMaxWidth())
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PresetPill(1, Modifier.weight(1f))
+                    PresetPill(2, Modifier.weight(1f))
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PresetPill(3, Modifier.weight(1f))
+                    PresetPill(4, Modifier.weight(1f))
+                }
+                PresetPill(5, Modifier.fillMaxWidth())
             }
 
             Column(
