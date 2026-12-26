@@ -83,7 +83,9 @@ class BootAndTimezoneReceiver : BroadcastReceiver() {
                 )
 
                 if (prefs.prayerNotificationsEnabled) {
-                    ep.prayerAlarmScheduler().scheduleDailyAlarms(schedule, prefs.adhanAlertMode)
+                    ep.prayerAlarmScheduler().scheduleFromPreferences(prefs)
+                } else {
+                    ep.prayerAlarmScheduler().cancelAll()
                 }
 
                 runCatching {

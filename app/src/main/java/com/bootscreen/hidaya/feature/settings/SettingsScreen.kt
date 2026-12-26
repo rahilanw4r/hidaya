@@ -410,6 +410,30 @@ fun SettingsScreen(
             // 4. NOTIFICATIONS
             SettingsGroupLabel(title = "Notifications")
             SettingsSectionCard {
+                val alarmStatus = remember(prefs.prayerNotificationsEnabled, prefs.adhanAlertMode) {
+                    viewModel.alarmPermissionStatus()
+                }
+                SettingsRowWithIcon(
+                    icon = if (alarmStatus.notificationsGranted) IslamicIcons.CheckCircle else IslamicIcons.BellOff,
+                    title = if (alarmStatus.notificationsGranted) {
+                        "Notifications allowed"
+                    } else {
+                        "Notifications blocked"
+                    },
+                    subtitle = if (alarmStatus.exactAlarmsAllowed) {
+                        "Exact alarm scheduling enabled"
+                    } else {
+                        "Approximate timing — tap to allow exact alarms"
+                    },
+                    onClick = {
+                        if (!alarmStatus.notificationsGranted) {
+                            com.bootscreen.hidaya.feature.home.PrayerAlarmScheduler.openNotificationSettings(context)
+                        } else if (!alarmStatus.exactAlarmsAllowed) {
+                            com.bootscreen.hidaya.feature.home.PrayerAlarmScheduler.openExactAlarmSettings(context)
+                        }
+                    },
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsToggleRowWithIcon(
                     icon = IslamicIcons.Bell,
                     title = stringResource(R.string.settings_prayer_notif),
@@ -498,13 +522,22 @@ fun SettingsScreen(
                     subtitle = "Send an instant prayer alert preview",
                     onClick = {
                         ensureNotificationPermissionThen {
-                            com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.showTestNotification(
+                            val sent = com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.showTestNotification(
                                 context = context,
                                 alertMode = prefs.adhanAlertMode,
                             )
+                            val message = if (sent) {
+                                when (prefs.adhanAlertMode) {
+                                    AdhanAlertMode.SOUND -> "Test Adhan alarm notification sent"
+                                    AdhanAlertMode.VIBRATE -> "Test vibrate notification sent"
+                                    AdhanAlertMode.SILENT -> "Test silent notification sent"
+                                }
+                            } else {
+                                "Notification permission is blocked. Enable it in Settings."
+                            }
                             android.widget.Toast.makeText(
                                 context,
-                                "Test prayer alert sent",
+                                message,
                                 android.widget.Toast.LENGTH_SHORT,
                             ).show()
                         }
