@@ -8,6 +8,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -47,16 +49,28 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         } ?: prayerName
 
         val channelId = when (alertMode) {
-            AdhanAlertMode.SOUND -> CHANNEL_SOUND_ID
+            AdhanAlertMode.SOUND -> CHANNEL_ADHAN_ID
             AdhanAlertMode.VIBRATE -> CHANNEL_VIBRATE_ID
             AdhanAlertMode.SILENT -> CHANNEL_SILENT_ID
         }
+        val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
         val channel = when (alertMode) {
             AdhanAlertMode.SOUND -> NotificationChannel(
-                CHANNEL_SOUND_ID,
-                locContext.getString(R.string.notif_channel_prayer_sound),
+                CHANNEL_ADHAN_ID,
+                "Adhan prayer alarm",
                 NotificationManager.IMPORTANCE_HIGH,
-            )
+            ).apply {
+                description = "Plays an alarm alert at prayer times"
+                enableVibration(true)
+                setSound(
+                    alarmUri,
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                )
+            }
             AdhanAlertMode.VIBRATE -> NotificationChannel(
                 CHANNEL_VIBRATE_ID,
                 locContext.getString(R.string.notif_channel_prayer_vibrate),
@@ -90,6 +104,14 @@ class PrayerReminderReceiver : BroadcastReceiver() {
             .setSmallIcon(R.drawable.ic_notification_hidaya)
             .setContentTitle(locContext.getString(R.string.notif_prayer_title, localizedPrayerName))
             .setContentText(locContext.getString(R.string.notif_prayer_body, localizedPrayerName))
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setPriority(
+                if (alertMode == AdhanAlertMode.SOUND) {
+                    NotificationCompat.PRIORITY_HIGH
+                } else {
+                    NotificationCompat.PRIORITY_DEFAULT
+                },
+            )
             .setAutoCancel(true)
             .setContentIntent(contentIntent)
             .build()
@@ -98,6 +120,7 @@ class PrayerReminderReceiver : BroadcastReceiver() {
     }
 
     companion object {
+        const val CHANNEL_ADHAN_ID = "prayer_reminders_adhan"
         const val CHANNEL_SOUND_ID = "prayer_reminders"
         const val CHANNEL_VIBRATE_ID = "prayer_reminders_vibrate"
         const val CHANNEL_SILENT_ID = "prayer_reminders_silent"
@@ -105,5 +128,15 @@ class PrayerReminderReceiver : BroadcastReceiver() {
         const val EXTRA_PRAYER_ORDINAL = "extra_prayer_ordinal"
         const val EXTRA_ALERT_MODE = "extra_alert_mode"
         private const val NOTIFICATION_ID_BASE = 4100
+
+        /** Immediately sends a sample Adhan/prayer notification using the selected [alertMode]. */
+        fun showTestNotification(context: Context, alertMode: AdhanAlertMode) {
+            val testIntent = Intent(context, PrayerReminderReceiver::class.java).apply {
+                putExtra(EXTRA_PRAYER_NAME, PrayerType.FAJR.displayName)
+                putExtra(EXTRA_PRAYER_ORDINAL, PrayerType.FAJR.ordinal)
+                putExtra(EXTRA_ALERT_MODE, alertMode.name)
+            }
+            PrayerReminderReceiver().onReceive(context, testIntent)
+        }
     }
 }
