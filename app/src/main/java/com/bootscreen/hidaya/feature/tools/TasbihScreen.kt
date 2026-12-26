@@ -1,5 +1,6 @@
 package com.bootscreen.hidaya.feature.tools
 
+import android.content.Context
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -24,18 +25,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -58,6 +60,7 @@ import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.ArabicTypography
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
+import java.time.LocalDate
 
 private data class DhikrPreset(
     val arabic: String,
@@ -70,12 +73,23 @@ private val DHIKR_PRESETS = listOf(
     DhikrPreset("الْحَمْدُ لِلَّهِ", "Alhamdulillah", "All praise is for Allah"),
     DhikrPreset("اللَّهُ أَكْبَرُ", "Allahu Akbar", "Allah is the Greatest"),
     DhikrPreset("أَسْتَغْفِرُ اللَّهَ", "Astaghfirullah", "I seek forgiveness from Allah"),
+    DhikrPreset("لَا إِلَٰهَ إِلَّا اللَّهُ", "La ilaha illallah", "There is no god but Allah"),
+    DhikrPreset("اللَّهُمَّ صَلِّ عَلَىٰ مُحَمَّدٍ", "Salawat", "O Allah, send peace upon Muhammad ﷺ"),
 )
 
-private val TARGET_OPTIONS = listOf(33, 99, 0)
+private val TARGET_OPTIONS = listOf(33, 99, 100, 0)
+
+private const val TASBIH_PREFS = "hidaya_tasbih_prefs"
+private const val KEY_PRESET = "preset_index"
+private const val KEY_TARGET = "target_count"
+private const val KEY_COUNT = "current_count"
+private const val KEY_CYCLES = "cycles_count"
+private const val KEY_TODAY_TOTAL = "today_total"
+private const val KEY_TODAY_DATE = "today_date"
 
 /**
- * Tactile digital Tasbih counter with Amiri Quran Arabic typography and haptic feedback.
+ * Persistent, tactile digital Tasbih counter with authentic dhikr presets, cycle tracking,
+ * daily total, Amiri Quran Arabic typography, and haptic feedback.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -85,10 +99,33 @@ fun TasbihScreen(
 ) {
     val colors = IslamicThemeTokens.colors
     val view = LocalView.current
+    val context = LocalContext.current
+    val prefs = remember { context.getSharedPreferences(TASBIH_PREFS, Context.MODE_PRIVATE) }
+    val todayKey = remember { LocalDate.now().toString() }
 
-    var selectedPresetIndex by rememberSaveable { mutableIntStateOf(0) }
-    var targetCount by rememberSaveable { mutableIntStateOf(33) }
-    var count by rememberSaveable { mutableIntStateOf(0) }
+    var selectedPresetIndex by remember {
+        mutableIntStateOf(prefs.getInt(KEY_PRESET, 0).coerceIn(DHIKR_PRESETS.indices))
+    }
+    var targetCount by remember { mutableIntStateOf(prefs.getInt(KEY_TARGET, 33)) }
+    var count by remember { mutableIntStateOf(prefs.getInt(KEY_COUNT, 0)) }
+    var cycles by remember { mutableIntStateOf(prefs.getInt(KEY_CYCLES, 0)) }
+    var todayTotal by remember {
+        mutableIntStateOf(
+            if (prefs.getString(KEY_TODAY_DATE, null) == todayKey) prefs.getInt(KEY_TODAY_TOTAL, 0) else 0,
+        )
+    }
+    var showResetDialog by remember { mutableStateOf(false) }
+
+    fun persist() {
+        prefs.edit()
+            .putInt(KEY_PRESET, selectedPresetIndex)
+            .putInt(KEY_TARGET, targetCount)
+            .putInt(KEY_COUNT, count)
+            .putInt(KEY_CYCLES, cycles)
+            .putInt(KEY_TODAY_TOTAL, todayTotal)
+            .putString(KEY_TODAY_DATE, todayKey)
+            .apply()
+    }
 
     val preset = DHIKR_PRESETS[selectedPresetIndex]
     val progress = if (targetCount > 0) {
@@ -103,8 +140,8 @@ fun TasbihScreen(
         label = "tasbih_progress",
     )
     val tapScale = remember { Animatable(1f) }
-    LaunchedEffect(count) {
-        if (!reduceMotion && count > 0) {
+    LaunchedEffect(todayTotal) {
+        if (!reduceMotion && todayTotal > 0) {
             tapScale.snapTo(0.95f)
             tapScale.animateTo(
                 targetValue = 1f,
@@ -117,13 +154,42 @@ fun TasbihScreen(
     }
 
     val onTapCounter: () -> Unit = {
+        todayTotal += 1
         val next = count + 1
-        count = next
-        if (targetCount > 0 && next % targetCount == 0) {
+        if (targetCount > 0 && next >= targetCount) {
+            cycles += 1
+            count = 0
             view.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
         } else {
+            count = next
             view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         }
+        persist()
+    }
+
+    if (showResetDialog) {
+        AlertDialog(
+            onDismissRequest = { showResetDialog = false },
+            title = { Text("Reset counter?") },
+            text = { Text("This clears the current count and cycles for this session. Your daily total stays saved.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        count = 0
+                        cycles = 0
+                        persist()
+                        showResetDialog = false
+                    },
+                ) {
+                    Text("Reset", color = colors.goldAccent)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetDialog = false }) {
+                    Text("Cancel", color = colors.textMuted)
+                }
+            },
+        )
     }
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -135,7 +201,11 @@ fun TasbihScreen(
             onNavigationClick = onBack,
             actionIcon = IslamicIcons.RotateCcw,
             actionContentDescription = "Reset counter",
-            onActionClick = { count = 0 },
+            onActionClick = {
+                if (count > 0 || cycles > 0) {
+                    showResetDialog = true
+                }
+            },
         )
 
         Column(
@@ -147,7 +217,7 @@ fun TasbihScreen(
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
             FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -162,6 +232,8 @@ fun TasbihScreen(
                             .clickable {
                                 selectedPresetIndex = index
                                 count = 0
+                                cycles = 0
+                                persist()
                             },
                     ) {
                         Text(
@@ -169,7 +241,7 @@ fun TasbihScreen(
                             style = MaterialTheme.typography.labelLarge,
                             color = if (selected) colors.goldAccent else colors.textPrimary,
                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp),
                         )
                     }
                 }
@@ -195,54 +267,64 @@ fun TasbihScreen(
                 )
             }
 
-            Box(
-                modifier = Modifier
-                    .size(232.dp)
-                    .scale(tapScale.value)
-                    .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onTapCounter)
-                    .semantics {
-                        contentDescription = "Tap to count dhikr. Current count $count"
-                    },
-                contentAlignment = Alignment.Center,
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Surface(
-                    shape = CircleShape,
-                    color = colors.surface,
-                    modifier = Modifier.size(204.dp),
-                ) {}
-                Canvas(modifier = Modifier.fillMaxSize()) {
-                    val strokeWidth = 8.dp.toPx()
-                    drawCircle(
-                        color = colors.outline,
-                        style = Stroke(width = strokeWidth),
-                    )
-                    val sweepProgress = if (reduceMotion) progress else animatedProgress
-                    if (targetCount > 0 && sweepProgress > 0f) {
-                        drawArc(
-                            color = if (count >= targetCount) colors.goldAccent else colors.primaryGreen,
-                            startAngle = -90f,
-                            sweepAngle = 360f * sweepProgress,
-                            useCenter = false,
-                            style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                Box(
+                    modifier = Modifier
+                        .size(232.dp)
+                        .scale(tapScale.value)
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = onTapCounter)
+                        .semantics {
+                            contentDescription = "Tap to count dhikr. Current count $count"
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = colors.surface,
+                        modifier = Modifier.size(204.dp),
+                    ) {}
+                    Canvas(modifier = Modifier.fillMaxSize()) {
+                        val strokeWidth = 8.dp.toPx()
+                        drawCircle(
+                            color = colors.outline,
+                            style = Stroke(width = strokeWidth),
+                        )
+                        val sweepProgress = if (reduceMotion) progress else animatedProgress
+                        if (targetCount > 0 && sweepProgress > 0f) {
+                            drawArc(
+                                color = if (count >= targetCount) colors.goldAccent else colors.primaryGreen,
+                                startAngle = -90f,
+                                sweepAngle = 360f * sweepProgress,
+                                useCenter = false,
+                                style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
+                            )
+                        }
+                    }
+
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = count.toString(),
+                            style = MaterialTheme.typography.displaySmall.copy(
+                                fontFeatureSettings = "tnum",
+                            ),
+                            color = colors.textPrimary,
+                        )
+                        Text(
+                            text = if (targetCount > 0) "of $targetCount" else "Tap to count",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.textMuted,
                         )
                     }
                 }
-
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = count.toString(),
-                        style = MaterialTheme.typography.displaySmall.copy(
-                            fontFeatureSettings = "tnum",
-                        ),
-                        color = colors.textPrimary,
-                    )
-                    Text(
-                        text = if (targetCount > 0) "of $targetCount" else "Tap to count",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colors.textMuted,
-                    )
-                }
+                Text(
+                    text = "Cycles: $cycles  •  Today: $todayTotal",
+                    style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                    color = colors.selectedAccentText,
+                )
             }
 
             Column(
@@ -262,7 +344,7 @@ fun TasbihScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         TARGET_OPTIONS.forEach { target ->
@@ -275,13 +357,19 @@ fun TasbihScreen(
                                     if (selected) colors.primaryGreen else colors.outline,
                                 ),
                                 modifier = Modifier
-                                    .defaultMinSize(minWidth = 72.dp, minHeight = 42.dp)
+                                    .defaultMinSize(minWidth = 64.dp, minHeight = 42.dp)
                                     .clip(RoundedCornerShape(50))
-                                    .clickable { targetCount = target },
+                                    .clickable {
+                                        targetCount = target
+                                        if (target > 0 && count >= target) {
+                                            count = 0
+                                        }
+                                        persist()
+                                    },
                             ) {
                                 Box(
                                     contentAlignment = Alignment.Center,
-                                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp),
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                                 ) {
                                     Text(
                                         text = if (target == 0) "Open" else target.toString(),
@@ -289,6 +377,8 @@ fun TasbihScreen(
                                         color = if (selected) colors.goldAccent else colors.textPrimary,
                                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
                                         textAlign = TextAlign.Center,
+                                        maxLines = 1,
+                                        softWrap = false,
                                     )
                                 }
                             }
@@ -297,7 +387,7 @@ fun TasbihScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
         }
     }
 }
