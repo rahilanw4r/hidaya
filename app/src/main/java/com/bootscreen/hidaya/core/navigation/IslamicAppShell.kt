@@ -40,6 +40,7 @@ import com.bootscreen.hidaya.feature.hadith.BooksScreen
 import com.bootscreen.hidaya.feature.hadith.HadithChapterReaderScreen
 import com.bootscreen.hidaya.feature.hadith.HadithChaptersScreen
 import com.bootscreen.hidaya.feature.hadith.HadithSearchScreen
+import com.bootscreen.hidaya.feature.guide.HidayaGuideScreen
 import com.bootscreen.hidaya.feature.home.HomeScreen
 import com.bootscreen.hidaya.feature.pro.ProScreen
 import com.bootscreen.hidaya.feature.qibla.QiblaScreen
@@ -210,6 +211,7 @@ fun IslamicAppShell(
                         navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
                     },
                     onOpenQuranReminders = { navController.navigate(AppRoutes.QURAN_REMINDERS) },
+                    onOpenGuide = { navController.navigate(AppRoutes.HIDAYA_GUIDE) },
                     onOpenSettings = { navController.navigate(AppRoutes.SETTINGS) },
                     onOpenFiqhPreference = { navController.navigate(AppRoutes.FIQH_PREFERENCE) },
                     onOpenSalahGuide = { navController.navigate(AppRoutes.SALAH_GUIDE) },
@@ -301,6 +303,9 @@ fun IslamicAppShell(
             }
             composable(BottomNavDestination.QIBLA.route) {
                 QiblaScreen()
+            }
+            composable(AppRoutes.HIDAYA_GUIDE) {
+                HidayaGuideScreen(onBack = { navController.popBackStack() })
             }
             composable(AppRoutes.SETTINGS) {
                 SettingsScreen(
