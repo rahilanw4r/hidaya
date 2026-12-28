@@ -66,7 +66,6 @@ data class RecitersUiState(
 class RecitersViewModel @Inject constructor(
     private val recitersRepository: RecitersRepository,
     private val quranRepository: QuranRepository,
-    private val audioController: QuranAudioController,
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
@@ -163,20 +162,6 @@ class RecitersViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = RecitersUiState(),
     )
-
-    fun playSurahWithReciter(reciter: ReciterInfo, surah: SurahInfo) {
-        val entry = ReciterCatalog.byId(reciter.id) ?: return
-        val track = ReciterTrack(
-            trackKey = "${reciter.id}_${surah.id}",
-            reciterId = reciter.id,
-            surahId = surah.id,
-            surahNameEnglish = surah.nameEnglish,
-            surahNameArabic = surah.nameArabic,
-            ayahCount = surah.ayahCount,
-            audioUrl = entry.fallbackUrl(surah.id),
-        )
-        audioController.playSurah(reciter, listOf(track), surah.id)
-    }
 
     fun onSearchQueryChanged(query: String) {
         searchQuery.value = query
@@ -389,6 +374,20 @@ class AudioPlayerViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = RecitationLyricsState(),
     )
+
+    fun playSurahWithReciter(reciter: ReciterInfo, surah: SurahInfo) {
+        val entry = ReciterCatalog.byId(reciter.id) ?: return
+        val track = ReciterTrack(
+            trackKey = "${reciter.id}_${surah.id}",
+            reciterId = reciter.id,
+            surahId = surah.id,
+            surahNameEnglish = surah.nameEnglish,
+            surahNameArabic = surah.nameArabic,
+            ayahCount = surah.ayahCount,
+            audioUrl = entry.fallbackUrl(surah.id),
+        )
+        audioController.playSurah(reciter, listOf(track), surah.id)
+    }
 
     fun togglePlayPause() = audioController.togglePlayPause()
     fun seekTo(positionMs: Long) = audioController.seekTo(positionMs)

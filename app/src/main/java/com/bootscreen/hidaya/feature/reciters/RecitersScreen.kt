@@ -68,6 +68,7 @@ fun RecitersScreen(
     onOpenReciter: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecitersViewModel = hiltViewModel(),
+    audioPlayerViewModel: AudioPlayerViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val colors = IslamicThemeTokens.colors
@@ -211,7 +212,7 @@ fun RecitersScreen(
                             reciter = reciter,
                             onClick = {
                                 if (primarySurah != null) {
-                                    viewModel.playSurahWithReciter(reciter, primarySurah)
+                                    audioPlayerViewModel.playSurahWithReciter(reciter, primarySurah)
                                 } else {
                                     onOpenReciter(reciter.id)
                                 }
