@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
+import com.bootscreen.hidaya.core.designsystem.components.VoiceSearchButton
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.ArabicTypography
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
@@ -118,6 +119,11 @@ fun HadithSearchScreen(
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
+                    VoiceSearchButton(
+                        prompt = "Speak a hadith, narrator, or topic",
+                        onResult = viewModel::onQueryChanged,
+                        buttonSize = 32.dp,
+                    )
                 }
             }
 

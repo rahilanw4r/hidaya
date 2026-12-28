@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.components.RubElHizbBadge
 import com.bootscreen.hidaya.core.designsystem.components.SectionHeader
+import com.bootscreen.hidaya.core.designsystem.components.VoiceSearchButton
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.ArabicTypography
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
@@ -121,6 +122,12 @@ fun QuranSearchScreen(
                             color = colors.primaryGreen,
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(18.dp),
+                        )
+                    } else {
+                        VoiceSearchButton(
+                            prompt = "Speak a surah, ayah, or keyword",
+                            onResult = viewModel::onQueryChanged,
+                            buttonSize = 32.dp,
                         )
                     }
                 }

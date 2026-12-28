@@ -925,6 +925,30 @@ object IslamicIcons {
         }
     }
 
+    val Mic: ImageVector by lazy {
+        lineIcon("Mic") {
+            strokePath {
+                moveTo(12f, 2f)
+                arcTo(3f, 3f, 0f, isMoreThanHalf = false, isPositiveArc = false, 9f, 5f)
+                verticalLineTo(12f)
+                arcTo(3f, 3f, 0f, isMoreThanHalf = false, isPositiveArc = false, 15f, 12f)
+                verticalLineTo(5f)
+                arcTo(3f, 3f, 0f, isMoreThanHalf = false, isPositiveArc = false, 12f, 2f)
+                close()
+            }
+            strokePath {
+                moveTo(19f, 10f)
+                verticalLineTo(12f)
+                arcTo(7f, 7f, 0f, isMoreThanHalf = false, isPositiveArc = true, 5f, 12f)
+                verticalLineTo(10f)
+            }
+            strokePath {
+                moveTo(12f, 19f)
+                verticalLineTo(22f)
+            }
+        }
+    }
+
     private fun lineIcon(
         name: String,
         content: ImageVector.Builder.() -> Unit,

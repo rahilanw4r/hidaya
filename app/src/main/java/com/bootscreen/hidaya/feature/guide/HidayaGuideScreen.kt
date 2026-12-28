@@ -65,6 +65,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.bootscreen.hidaya.core.designsystem.components.VoiceSearchButton
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.ArabicTypography
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
@@ -299,6 +300,15 @@ fun HidayaGuideScreen(
                                 )
                             }
                         }
+                    } else {
+                        VoiceSearchButton(
+                            prompt = "Speak your Islamic question or topic",
+                            onResult = { spoken ->
+                                searchQuery = spoken
+                                send(spoken)
+                            },
+                            buttonSize = 34.dp,
+                        )
                     }
                 }
             }
@@ -691,6 +701,14 @@ fun HidayaGuideScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                VoiceSearchButton(
+                    prompt = "Speak your question",
+                    onResult = { spoken ->
+                        chatInput = spoken
+                        send(spoken)
+                    },
+                    buttonSize = 36.dp,
+                )
                 Surface(
                     shape = CircleShape,
                     color = colors.primaryGreen,
