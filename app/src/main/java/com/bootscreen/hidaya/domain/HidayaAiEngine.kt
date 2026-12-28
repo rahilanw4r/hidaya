@@ -867,20 +867,20 @@ object HidayaAiEngine {
         val introLower = normalize(topic.intro)
         val pointsLower = normalize(topic.points.joinToString(" "))
 
-            if (fullQuery.length >= 3 && titleLower.contains(fullQuery)) {
-                score += 100
-            }
+        if (fullQuery.length >= 3 && titleLower.contains(fullQuery)) {
+            score += 100
+        }
 
-            for (token in tokens) {
-                if (token.length < 2) continue
-                when {
-                    token in titleWords -> score += 45
-                    token.length >= 4 && titleLower.contains(token) -> score += 22
-                }
-                if (keywordsText.split(" ").contains(token)) score += 30
-                if (token.length >= 4 && introLower.contains(token)) score += 8
-                if (token.length >= 4 && pointsLower.contains(token)) score += 5
+        for (token in tokens) {
+            if (token.length < 2) continue
+            when {
+                token in titleWords -> score += 45
+                token.length >= 4 && titleLower.contains(token) -> score += 22
             }
+            if (keywordsText.split(" ").contains(token)) score += 30
+            if (token.length >= 4 && introLower.contains(token)) score += 8
+            if (token.length >= 4 && pointsLower.contains(token)) score += 5
+        }
         return score
     }
 
