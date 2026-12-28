@@ -54,6 +54,7 @@ import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
 import com.bootscreen.hidaya.core.designsystem.components.IslamicGeometricMotif
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.components.SectionHeader
+import com.bootscreen.hidaya.core.designsystem.components.VoiceSearchButton
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
 import com.bootscreen.hidaya.domain.model.ReciterInfo
@@ -289,6 +290,11 @@ private fun ReciterSearchBar(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
+            VoiceSearchButton(
+                prompt = "Speak a reciter name or country",
+                onResult = onQueryChange,
+                buttonSize = 32.dp,
+            )
         }
     }
 }
