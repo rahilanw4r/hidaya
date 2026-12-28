@@ -621,15 +621,16 @@ fun HidayaGuideScreen(
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(50))
                                             .clickable {
-                                                val regen = HidayaAiEngine.respond(
-                                                    rawQuery = msg.query,
-                                                    selectedCategory = selectedCategory,
-                                                    mode = if (beginnerMode) HidayaResponseMode.BEGINNER else selectedMode,
-                                                    context = conversationContext,
-                                                )
-                                                val idx = messages.indexOfFirst { it.id == msg.id }
-                                                if (idx >= 0) {
-                                                    messages[idx] = msg.copy(reply = regen)
+                                                scope.launch {
+                                                    val regen = viewModel.ask(
+                                                        rawQuery = msg.query,
+                                                        mode = if (beginnerMode) HidayaResponseMode.BEGINNER else selectedMode,
+                                                        context = conversationContext,
+                                                    )
+                                                    val idx = messages.indexOfFirst { it.id == msg.id }
+                                                    if (idx >= 0) {
+                                                        messages[idx] = msg.copy(reply = regen)
+                                                    }
                                                 }
                                             },
                                     ) {
