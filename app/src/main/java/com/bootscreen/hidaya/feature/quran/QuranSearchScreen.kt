@@ -99,11 +99,10 @@ fun QuranSearchScreen(
                     Box(modifier = Modifier.weight(1f)) {
                         if (uiState.query.isEmpty()) {
                             Text(
-                                text = "Try 2:255, juz 30, page 604, Kahf, or mercy",
+                                text = "Surah, 2:255, juz or word",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textMuted,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         BasicTextField(

@@ -95,10 +95,12 @@ class QuranViewModel @Inject constructor(
  */
 @HiltViewModel
 class QuranSearchViewModel @Inject constructor(
+    savedStateHandle: androidx.lifecycle.SavedStateHandle,
     private val quranRepository: QuranRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(QuranSearchUiState())
+    private val initialQuery: String = savedStateHandle.get<String>("query").orEmpty()
+    private val _uiState = MutableStateFlow(QuranSearchUiState(query = initialQuery))
     val uiState: StateFlow<QuranSearchUiState> = _uiState.asStateFlow()
 
     private var searchJob: Job? = null
@@ -106,6 +108,9 @@ class QuranSearchViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             quranRepository.ensureInitialized()
+            if (initialQuery.isNotBlank()) {
+                executeSearch(initialQuery)
+            }
         }
     }
 

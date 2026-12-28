@@ -57,6 +57,7 @@ import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
 import com.bootscreen.hidaya.core.designsystem.components.IslamicGeometricMotif
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.components.RubElHizbBadge
+import com.bootscreen.hidaya.core.designsystem.components.VoiceSearchButton
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.ArabicTypography
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
@@ -78,6 +79,7 @@ fun QuranScreen(
     onOpenSurah: (surahId: Int, ayahNumber: Int?) -> Unit,
     onOpenJuz: (juzNumber: Int) -> Unit,
     modifier: Modifier = Modifier,
+    onVoiceSearch: (String) -> Unit = { onOpenSearch() },
     viewModel: QuranViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -124,7 +126,10 @@ fun QuranScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "search_bar") {
-                QuranSearchTrigger(onClick = onOpenSearch)
+                QuranSearchTrigger(
+                    onClick = onOpenSearch,
+                    onVoiceQuery = onVoiceSearch,
+                )
             }
 
             item(key = "continue_reading") {
@@ -239,7 +244,10 @@ fun QuranScreen(
 }
 
 @Composable
-private fun QuranSearchTrigger(onClick: () -> Unit) {
+private fun QuranSearchTrigger(
+    onClick: () -> Unit,
+    onVoiceQuery: (String) -> Unit,
+) {
     val colors = IslamicThemeTokens.colors
     Surface(
         shape = RoundedCornerShape(18.dp),
@@ -253,9 +261,9 @@ private fun QuranSearchTrigger(onClick: () -> Unit) {
         Row(
             modifier = Modifier
                 .defaultMinSize(minHeight = 48.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(
                 imageVector = IslamicIcons.Search,
@@ -268,7 +276,12 @@ private fun QuranSearchTrigger(onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textMuted,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            VoiceSearchButton(
+                prompt = "Speak a surah, ayah, or keyword",
+                onResult = onVoiceQuery,
+                buttonSize = 36.dp,
             )
         }
     }
@@ -589,11 +602,10 @@ private fun SurahListItemCard(
                         color = colors.textPrimary,
                     )
                     Text(
-                        text = "${surah.meaning}  •  ${surah.revelationPlace}  •  ${surah.ayahCount} ayahs",
+                        text = "${surah.meaning}  •  ${surah.ayahCount} ayahs",
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.textMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 2,
                     )
                 }
             }
