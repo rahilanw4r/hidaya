@@ -593,6 +593,63 @@ fun HomeScreen(
                 )
             }
 
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.large)
+                    .clickable(role = Role.Button, onClick = onOpenGuide),
+                shape = MaterialTheme.shapes.large,
+                color = colors.surface,
+                border = BorderStroke(1.dp, colors.goldAccent.copy(alpha = 0.45f)),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Surface(
+                        shape = CircleShape,
+                        color = colors.goldAccent.copy(alpha = 0.16f),
+                        modifier = Modifier.size(40.dp),
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = IslamicIcons.Lightbulb,
+                                contentDescription = null,
+                                tint = colors.goldAccent,
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = "Ask Hidaya AI",
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = colors.textPrimary,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = "Offline verified Q&A · Voice & text",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Icon(
+                        imageVector = IslamicIcons.ChevronRight,
+                        contentDescription = "Open Hidaya AI",
+                        tint = colors.goldAccent,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+
             if (schedule != null) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1344,8 +1401,8 @@ private fun HomeMenuSheetContent(
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
                     icon = IslamicIcons.Lightbulb,
-                    title = "Hidaya Guide",
-                    subtitle = "Offline verified Islamic Q&A",
+                    title = "Hidaya AI",
+                    subtitle = "Offline verified Q&A · Voice & text",
                     onClick = onOpenGuide,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))

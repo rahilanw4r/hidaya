@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -28,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,6 +72,11 @@ fun ReciterDetailScreen(
     val colors = IslamicThemeTokens.colors
     val reciter = uiState.reciter
     var gatedTrack by remember { mutableStateOf<ReciterTrack?>(null) }
+    val listState = rememberLazyListState()
+
+    LaunchedEffect(reciter?.id) {
+        listState.scrollToItem(0)
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         IslamicScreenHeader(
@@ -184,6 +191,7 @@ fun ReciterDetailScreen(
             }
 
             LazyColumn(
+                state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),

@@ -164,12 +164,13 @@ class ReciterDetailViewModel @Inject constructor(
         packScheduler.observeDownloads(),
         audioController.playbackState,
     ) { reciter, tracks, query, downloads, playback ->
-        allTracksCache = tracks
+        val sortedTracks = tracks.sortedBy { it.surahId }
+        allTracksCache = sortedTracks
         val trimmed = query.trim()
         val visibleTracks = if (trimmed.isEmpty()) {
-            tracks
+            sortedTracks
         } else {
-            tracks.filter { track ->
+            sortedTracks.filter { track ->
                 track.surahNameEnglish.contains(trimmed, ignoreCase = true) ||
                     track.surahNameArabic.contains(trimmed) ||
                     track.surahId.toString() == trimmed

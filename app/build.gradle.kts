@@ -17,8 +17,8 @@ android {
         applicationId = "com.bootscreen.hidaya"
         minSdk = 26
         targetSdk = 36
-        versionCode = 27
-        versionName = "1.14.0"
+        versionCode = 28
+        versionName = "1.14.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
