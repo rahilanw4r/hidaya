@@ -61,12 +61,53 @@ class QuranAudioController @Inject constructor(
         tracks: List<ReciterTrack>,
         surahId: Int,
     ) {
-        if (tracks.isEmpty()) return
+        val playableTracks = tracks.filter { track ->
+            track.audioUrl.isNotBlank() ||
+                (!track.localFilePath.isNullOrBlank() && File(track.localFilePath).exists())
+        }
+        if (playableTracks.isEmpty()) {
+            _playbackState.update {
+                it.copy(
+                    reciter = reciter,
+                    currentSurahId = surahId,
+                    isPlaying = false,
+                    isBuffering = false,
+                    errorMessage = "No audio stream is available for ${reciter.name}.",
+                )
+            }
+            return
+        }
+        val targetIndex = playableTracks.indexOfFirst { it.surahId == surahId }
+        if (targetIndex < 0) {
+            _playbackState.update {
+                it.copy(
+                    reciter = reciter,
+                    currentSurahId = surahId,
+                    isPlaying = false,
+                    isBuffering = false,
+                    errorMessage = "Surah $surahId is not available for ${reciter.name}.",
+                )
+            }
+            return
+        }
+
+        val targetTrack = playableTracks[targetIndex]
+        activeTracks = playableTracks
+        _playbackState.update {
+            it.copy(
+                reciter = reciter,
+                currentSurahId = targetTrack.surahId,
+                surahNameEnglish = targetTrack.surahNameEnglish,
+                surahNameArabic = targetTrack.surahNameArabic,
+                isBuffering = true,
+                errorMessage = null,
+            )
+        }
+
         scope.launch {
             runCatching {
-                val (mediaItems, startIndex) = withContext(Dispatchers.IO) {
-                    val idx = tracks.indexOfFirst { it.surahId == surahId }.coerceAtLeast(0)
-                    val items = tracks.map { track ->
+                val mediaItems = withContext(Dispatchers.IO) {
+                    playableTracks.map { track ->
                         val uri = if (!track.localFilePath.isNullOrBlank() && File(track.localFilePath).exists()) {
                             Uri.fromFile(File(track.localFilePath))
                         } else {
@@ -85,32 +126,20 @@ class QuranAudioController @Inject constructor(
                             )
                             .build()
                     }
-                    items to idx
                 }
                 val controller = ensureController()
-                activeTracks = tracks
 
-                val targetTrack = tracks[startIndex]
-                _playbackState.update {
-                    it.copy(
-                        reciter = reciter,
-                        currentSurahId = targetTrack.surahId,
-                        surahNameEnglish = targetTrack.surahNameEnglish,
-                        surahNameArabic = targetTrack.surahNameArabic,
-                        isBuffering = true,
-                        errorMessage = null,
-                    )
-                }
-
-                controller.setMediaItems(mediaItems, startIndex, 0L)
+                controller.setMediaItems(mediaItems, targetIndex, 0L)
                 controller.prepare()
                 controller.play()
                 syncControllerState(controller)
             }.onFailure { error ->
                 _playbackState.update {
                     it.copy(
+                        isPlaying = false,
                         isBuffering = false,
-                        errorMessage = error.message ?: "Unable to start audio playback.",
+                        errorMessage = error.localizedMessage?.takeIf { m -> m.isNotBlank() }
+                            ?: "Unable to start audio playback. Please try again.",
                     )
                 }
             }
@@ -118,13 +147,36 @@ class QuranAudioController @Inject constructor(
     }
 
     fun togglePlayPause() {
-        val controller = mediaController ?: return
+        val controller = mediaController
+        if (controller == null) {
+            val state = _playbackState.value
+            val reciter = state.reciter
+            val surahId = state.currentSurahId
+            if (reciter != null && surahId != null && activeTracks.isNotEmpty()) {
+                playSurah(reciter, activeTracks, surahId)
+            }
+            return
+        }
         if (controller.isPlaying) {
             controller.pause()
         } else {
+            if (controller.playbackState == Player.STATE_IDLE || controller.mediaItemCount == 0) {
+                val state = _playbackState.value
+                val reciter = state.reciter
+                val surahId = state.currentSurahId
+                if (reciter != null && surahId != null && activeTracks.isNotEmpty()) {
+                    playSurah(reciter, activeTracks, surahId)
+                    return
+                }
+            }
+            controller.prepare()
             controller.play()
         }
         syncControllerState(controller)
+    }
+
+    fun clearError() {
+        _playbackState.update { it.copy(errorMessage = null) }
     }
 
     fun seekTo(positionMs: Long) {
@@ -248,11 +300,13 @@ class QuranAudioController @Inject constructor(
                 }
 
                 override fun onPlayerError(error: PlaybackException) {
+                    val surahLabel = _playbackState.value.surahNameEnglish.takeIf { it.isNotBlank() }
+                        ?: "recitation"
                     _playbackState.update {
                         it.copy(
                             isPlaying = false,
                             isBuffering = false,
-                            errorMessage = error.localizedMessage ?: "Audio playback error.",
+                            errorMessage = "Could not play $surahLabel. Check your internet connection or try another reciter.",
                         )
                     }
                 }

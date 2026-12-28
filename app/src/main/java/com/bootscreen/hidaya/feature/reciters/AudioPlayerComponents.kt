@@ -135,9 +135,9 @@ fun MiniPlayerBar(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = reciter.name,
+                            text = playbackState.errorMessage?.takeIf { it.isNotBlank() } ?: reciter.name,
                             style = MaterialTheme.typography.labelMedium,
-                            color = colors.textMuted,
+                            color = if (!playbackState.errorMessage.isNullOrBlank()) colors.error else colors.textMuted,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )

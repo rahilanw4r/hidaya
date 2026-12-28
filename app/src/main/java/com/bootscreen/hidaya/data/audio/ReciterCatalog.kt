@@ -197,7 +197,7 @@ object ReciterCatalog {
                 style = "Mujawwad",
                 isPopular = false,
             ),
-            baseUrl = "https://download.quranicaudio.com/qdc/siddiq_al-minshawi/mujawwad",
+            baseUrl = "https://download.quranicaudio.com/quran/minshawi_mujawwad",
             zeroPadSurah = true,
         ),
         CatalogEntry(
@@ -373,7 +373,7 @@ object ReciterCatalog {
                 style = "Warsh",
                 isPopular = false,
             ),
-            baseUrl = "https://server15.mp3quran.net/m-gharbi/Rewayat-Warsh-A-n-Nafi",
+            baseUrl = "https://cdn.mp3quran.net/audio/mustapha-gharbi/r1",
             zeroPadSurah = true,
         ),
         // Saudi Arabia (additional portraits & renowned reciters)
@@ -496,7 +496,7 @@ object ReciterCatalog {
                 style = "Tajweed",
                 isPopular = true,
             ),
-            baseUrl = "https://server15.mp3quran.net/a-rushdi/Almusshaf-Al-Mo-lim",
+            baseUrl = "https://cdn.mp3quran.net/audio/ayman-rushdi-swaid/r1",
             zeroPadSurah = true,
         ),
         CatalogEntry(

@@ -70,7 +70,10 @@ class RoomRecitersRepository @Inject constructor(
             surahs.map { surah ->
                 val dl = downloadMap[surah.id]
                 val localFileExists = dl != null && File(dl.localPath).exists()
-                val audioUrl = urlMap[surah.id]?.audioUrl
+                val cachedUrl = urlMap[surah.id]?.audioUrl?.takeIf { url ->
+                    url.isNotBlank() && !url.contains("siddiq_al-minshawi/mujawwad")
+                }
+                val audioUrl = cachedUrl
                     ?: catalogEntry?.fallbackUrl(surah.id)
                     ?: ""
                 ReciterTrack(
@@ -100,7 +103,8 @@ class RoomRecitersRepository @Inject constructor(
     override suspend fun refreshTracksFromNetwork(reciterId: Int) {
         withContext(Dispatchers.IO) {
             importer.ensureImported()
-            if (reciterId >= 1000) return@withContext
+            // Skip reciters >= 1000 (external CDN) and reciter 8 (upstream API returns 404 mirror).
+            if (reciterId >= 1000 || reciterId == 8) return@withContext
             runCatching {
                 val body = TranslationDownloadWorker.fetchUrl(
                     "https://api.quran.com/api/v4/chapter_recitations/$reciterId",

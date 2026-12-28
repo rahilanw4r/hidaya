@@ -15,6 +15,7 @@ import com.bootscreen.hidaya.domain.model.AyahTimingWindow
 import com.bootscreen.hidaya.domain.model.MushafLine
 import com.bootscreen.hidaya.domain.model.OfflineContentPack
 import com.bootscreen.hidaya.domain.model.ReciterInfo
+import com.bootscreen.hidaya.domain.model.ReciterTrack
 import com.bootscreen.hidaya.domain.model.SurahInfo
 import com.bootscreen.hidaya.domain.model.TranslationPack
 import com.bootscreen.hidaya.domain.repository.AppPreferencesRepository
@@ -78,6 +79,7 @@ data class QuranReaderUiState(
     val activePlaybackSurahId: Int? = null,
     val isAudioPlaying: Boolean = false,
     val activeRecitedAyahNumber: Int? = null,
+    val audioErrorMessage: String? = null,
 )
 
 private data class RiwayahAudioOverlay(
@@ -92,6 +94,7 @@ private data class RiwayahAudioOverlay(
     val isAudioPlaying: Boolean,
     val positionMs: Long,
     val durationMs: Long,
+    val audioErrorMessage: String?,
 )
 
 /**
@@ -198,6 +201,7 @@ class QuranReaderViewModel @Inject constructor(
             isAudioPlaying = playback.isPlaying,
             positionMs = playback.positionMs,
             durationMs = playback.durationMs,
+            audioErrorMessage = playback.errorMessage,
         )
     }
 
@@ -334,6 +338,7 @@ class QuranReaderViewModel @Inject constructor(
             activePlaybackSurahId = overlay.activePlaybackSurahId,
             isAudioPlaying = overlay.isAudioPlaying,
             activeRecitedAyahNumber = activeRecitedAyah,
+            audioErrorMessage = overlay.audioErrorMessage,
         )
     }.stateIn(
         scope = viewModelScope,
@@ -523,21 +528,52 @@ class QuranReaderViewModel @Inject constructor(
         playSurahById(targetSurahId, forceRestart = false)
     }
 
+    fun clearAudioError() {
+        audioController.clearError()
+    }
+
     private fun playSurahById(targetSurahId: Int, forceRestart: Boolean) {
         val playback = audioController.playbackState.value
         val reciter = uiState.value.selectedReciter
         if (!forceRestart &&
             playback.reciter?.id == reciter.id &&
-            playback.currentSurahId == targetSurahId
+            playback.currentSurahId == targetSurahId &&
+            playback.errorMessage.isNullOrBlank()
         ) {
             audioController.togglePlayPause()
             return
         }
+        val catalogEntry = ReciterCatalog.byId(reciter.id)
+        val surahMapSnapshot = uiState.value.surahMap
         viewModelScope.launch {
             quranRepository.ensureInitialized()
-            val tracks = recitersRepository.observeTracksForReciter(reciter.id).first()
-            if (tracks.isNotEmpty()) {
-                audioController.playSurah(reciter, tracks, targetSurahId)
+            val dbTracks = recitersRepository.observeTracksForReciter(reciter.id).first()
+            val tracks = if (dbTracks.isNotEmpty() && dbTracks.any { it.surahId == targetSurahId }) {
+                dbTracks
+            } else if (catalogEntry != null) {
+                val surahIds = if (surahMapSnapshot.isNotEmpty()) {
+                    surahMapSnapshot.keys.sorted()
+                } else {
+                    (1..114).toList()
+                }
+                surahIds.map { id ->
+                    val info = surahMapSnapshot[id]
+                    ReciterTrack(
+                        trackKey = "${reciter.id}_$id",
+                        reciterId = reciter.id,
+                        surahId = id,
+                        surahNameEnglish = info?.nameEnglish ?: "Surah $id",
+                        surahNameArabic = info?.nameArabic ?: "",
+                        ayahCount = info?.ayahCount ?: 0,
+                        audioUrl = catalogEntry.fallbackUrl(id),
+                    )
+                }
+            } else {
+                emptyList()
+            }
+            audioController.playSurah(reciter, tracks, targetSurahId)
+            launch(Dispatchers.IO) {
+                recitersRepository.refreshTracksFromNetwork(reciter.id)
             }
         }
     }

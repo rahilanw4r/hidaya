@@ -14,6 +14,7 @@ import com.bootscreen.hidaya.domain.LocationSource
 import com.bootscreen.hidaya.domain.PrayerTimeProvider
 import com.bootscreen.hidaya.domain.model.AppLanguage
 import com.bootscreen.hidaya.domain.model.DailyAyah
+import com.bootscreen.hidaya.domain.model.ReciterTrack
 import com.bootscreen.hidaya.domain.model.ThemeMode
 import com.bootscreen.hidaya.domain.model.UserLocation
 import com.bootscreen.hidaya.domain.repository.AppPreferences
@@ -101,17 +102,34 @@ class HomeViewModel @Inject constructor(
     fun toggleDailyAyahPlayback() {
         val ayah = _uiState.value.dailyAyah ?: return
         val playback = audioController.playbackState.value
-        if (playback.reciter != null && playback.currentSurahId == ayah.surahId) {
+        if (playback.reciter != null &&
+            playback.currentSurahId == ayah.surahId &&
+            playback.errorMessage.isNullOrBlank()
+        ) {
             audioController.togglePlayPause()
             return
         }
         viewModelScope.launch {
             quranRepository.ensureInitialized()
-            val defaultReciter = ReciterCatalog.ENTRIES.first().info
-            val tracks = recitersRepository.observeTracksForReciter(defaultReciter.id).first()
-            if (tracks.isNotEmpty()) {
-                audioController.playSurah(defaultReciter, tracks, ayah.surahId)
+            val defaultEntry = ReciterCatalog.ENTRIES.first()
+            val defaultReciter = defaultEntry.info
+            val dbTracks = recitersRepository.observeTracksForReciter(defaultReciter.id).first()
+            val tracks = if (dbTracks.isNotEmpty() && dbTracks.any { it.surahId == ayah.surahId }) {
+                dbTracks
+            } else {
+                listOf(
+                    ReciterTrack(
+                        trackKey = "${defaultReciter.id}_${ayah.surahId}",
+                        reciterId = defaultReciter.id,
+                        surahId = ayah.surahId,
+                        surahNameEnglish = ayah.surahNameEnglish,
+                        surahNameArabic = ayah.surahNameArabic,
+                        ayahCount = 0,
+                        audioUrl = defaultEntry.fallbackUrl(ayah.surahId),
+                    ),
+                )
             }
+            audioController.playSurah(defaultReciter, tracks, ayah.surahId)
         }
     }
 
