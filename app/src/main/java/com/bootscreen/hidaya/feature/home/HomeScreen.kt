@@ -140,6 +140,7 @@ fun HomeScreen(
     onOpenTools: () -> Unit,
     onOpenQuranReader: (surahId: Int, ayahNumber: Int?) -> Unit,
     onOpenQuranReminders: () -> Unit = {},
+    onOpenGuide: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onOpenFiqhPreference: () -> Unit = {},
     onOpenSalahGuide: () -> Unit = {},
@@ -296,6 +297,10 @@ fun HomeScreen(
                             onOpenFiqhPreference = {
                                 closeDrawer()
                                 onOpenFiqhPreference()
+                            },
+                            onOpenGuide = {
+                                closeDrawer()
+                                onOpenGuide()
                             },
                             onOpenSettings = {
                                 closeDrawer()
@@ -1183,6 +1188,7 @@ private fun HomeMenuSheetContent(
     onSelectTheme: (ThemeMode) -> Unit,
     onOpenLanguage: () -> Unit,
     onOpenFiqhPreference: () -> Unit,
+    onOpenGuide: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenReminders: () -> Unit,
     onOpenDownloads: () -> Unit,
@@ -1334,6 +1340,13 @@ private fun HomeMenuSheetContent(
                     title = "Fiqh Preference",
                     subtitle = "$currentFiqhLabel · Change",
                     onClick = onOpenFiqhPreference,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
+                    icon = IslamicIcons.Lightbulb,
+                    title = "Hidaya Guide",
+                    subtitle = "Offline verified Islamic Q&A",
+                    onClick = onOpenGuide,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
