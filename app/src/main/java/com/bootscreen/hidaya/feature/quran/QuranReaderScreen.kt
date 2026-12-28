@@ -165,6 +165,14 @@ fun QuranReaderScreen(
         }
     }
 
+    LaunchedEffect(uiState.audioErrorMessage) {
+        val err = uiState.audioErrorMessage
+        if (!err.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(err)
+            viewModel.clearAudioError()
+        }
+    }
+
     LaunchedEffect(readerRows, uiState.initialTargetSurahId, uiState.initialTargetAyahNumber, uiState.mode) {
         if (!didScrollToInitial && uiState.mode == QuranReaderMode.AYAH && readerRows.isNotEmpty()) {
             val targetSurah = uiState.initialTargetSurahId
