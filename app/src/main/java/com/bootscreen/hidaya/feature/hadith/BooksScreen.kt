@@ -275,8 +275,10 @@ fun BooksScreen(
 
             when (uiState.selectedTab) {
                 BooksTab.COLLECTIONS -> {
-                    val gridEntries = uiState.collections.map { BookGridEntry.Collection(it) } +
-                        BookGridEntry.HisnulMuslim
+                    val gridEntries: List<BookGridEntry> =
+                        uiState.collections.map<HadithCollectionInfo, BookGridEntry> {
+                            BookGridEntry.Collection(it)
+                        } + BookGridEntry.HisnulMuslim
                     items(
                         items = gridEntries.chunked(2),
                         key = { pair -> pair.joinToString("_") { it.key } },
