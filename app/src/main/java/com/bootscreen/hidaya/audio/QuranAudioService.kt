@@ -17,11 +17,11 @@ import com.bootscreen.hidaya.MainActivity
  * Foreground Media3 MediaSessionService managing background Quran tilawah playback
  * and lockscreen / notification media controls.
  */
-@UnstableApi
 class QuranAudioService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
 
+    @androidx.annotation.OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
         val audioAttributes = AudioAttributes.Builder()
