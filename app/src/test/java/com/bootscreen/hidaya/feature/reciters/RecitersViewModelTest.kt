@@ -3,7 +3,10 @@ package com.bootscreen.hidaya.feature.reciters
 import com.bootscreen.hidaya.data.audio.ReciterCatalog
 import com.bootscreen.hidaya.domain.model.ReciterInfo
 import com.bootscreen.hidaya.domain.model.ReciterTrack
+import com.bootscreen.hidaya.domain.model.SurahInfo
+import com.bootscreen.hidaya.domain.repository.QuranRepository
 import com.bootscreen.hidaya.domain.repository.RecitersRepository
+import java.lang.reflect.Proxy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -40,7 +43,7 @@ class RecitersViewModelTest {
     @Test
     fun `filters reciters by country and search query`() = runTest(testDispatcher) {
         val repo = FakeRecitersRepository()
-        val viewModel = RecitersViewModel(repo)
+        val viewModel = RecitersViewModel(repo, fakeQuranRepository())
         val collectJob = launch { viewModel.uiState.collect {} }
 
         advanceUntilIdle()
@@ -64,7 +67,7 @@ class RecitersViewModelTest {
     @Test
     fun `toggling favourite updates favourites section`() = runTest(testDispatcher) {
         val repo = FakeRecitersRepository()
-        val viewModel = RecitersViewModel(repo)
+        val viewModel = RecitersViewModel(repo, fakeQuranRepository())
         val collectJob = launch { viewModel.uiState.collect {} }
 
         advanceUntilIdle()
@@ -103,4 +106,15 @@ class RecitersViewModelTest {
         override suspend fun deleteDownloadedTrack(reciterId: Int, surahId: Int) = Unit
         override fun reciterOfTheDay(reciters: List<ReciterInfo>): ReciterInfo? = reciters.firstOrNull()
     }
+
+    private fun fakeQuranRepository(): QuranRepository = Proxy.newProxyInstance(
+        QuranRepository::class.java.classLoader,
+        arrayOf(QuranRepository::class.java),
+    ) { _, method, _ ->
+        when (method.name) {
+            "observeSurahs" -> flowOf(emptyList<SurahInfo>())
+            "ensureInitialized" -> Unit
+            else -> null
+        }
+    } as QuranRepository
 }
