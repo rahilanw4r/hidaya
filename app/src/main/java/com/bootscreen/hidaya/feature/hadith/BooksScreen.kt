@@ -274,32 +274,46 @@ fun BooksScreen(
 
             when (uiState.selectedTab) {
                 BooksTab.COLLECTIONS -> {
+                    val gridEntries = uiState.collections.map { BookGridEntry.Collection(it) } +
+                        BookGridEntry.HisnulMuslim
                     items(
-                        items = uiState.collections.chunked(2),
-                        key = { pair -> pair.joinToString("_") { it.id } },
+                        items = gridEntries.chunked(2),
+                        key = { pair -> pair.joinToString("_") { it.key } },
                     ) { rowPair ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            rowPair.forEach { collection ->
-                                val progress = uiState.activeDownloads[
-                                    HadithCollectionDownloadWorker.packKey(collection.id),
-                                ]
-                                HadithBookCoverCard(
-                                    collection = collection,
-                                    downloadProgress = progress,
-                                    onClick = { onOpenCollection(collection.id) },
-                                    onDownloadClick = {
-                                        if (monetizationState.hasAdFreeAccess) {
-                                            viewModel.downloadCollection(collection.id)
-                                        } else {
-                                            gatedCollection = collection
-                                        }
-                                    },
-                                    onCancelDownload = { viewModel.cancelDownload(collection.id) },
-                                    modifier = Modifier.weight(1f),
-                                )
+                            rowPair.forEach { entry ->
+                                when (entry) {
+                                    is BookGridEntry.Collection -> {
+                                        val collection = entry.info
+                                        val progress = uiState.activeDownloads[
+                                            HadithCollectionDownloadWorker.packKey(collection.id),
+                                        ]
+                                        HadithBookCoverCard(
+                                            collection = collection,
+                                            downloadProgress = progress,
+                                            onClick = { onOpenCollection(collection.id) },
+                                            onDownloadClick = {
+                                                if (monetizationState.hasAdFreeAccess) {
+                                                    viewModel.downloadCollection(collection.id)
+                                                } else {
+                                                    gatedCollection = collection
+                                                }
+                                            },
+                                            onCancelDownload = { viewModel.cancelDownload(collection.id) },
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+
+                                    BookGridEntry.HisnulMuslim -> {
+                                        HisnulMuslimBookCoverCard(
+                                            onClick = onOpenHisnulMuslim,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                    }
+                                }
                             }
                             if (rowPair.size == 1) {
                                 Spacer(modifier = Modifier.weight(1f))
@@ -353,93 +367,6 @@ fun BooksScreen(
             }
 
             if (uiState.selectedTab == BooksTab.COLLECTIONS) {
-                item(key = "hisnul_muslim_card") {
-                    Surface(
-                        shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp),
-                        color = Color(0xFF14513A),
-                        border = BorderStroke(1.dp, Color(0xFFE0B861).copy(alpha = 0.40f)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp))
-                            .clickable(role = Role.Button, onClick = onOpenHisnulMuslim),
-                    ) {
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            Box(
-                                modifier = Modifier
-                                    .width(10.dp)
-                                    .height(92.dp)
-                                    .background(Color.Black.copy(alpha = 0.28f)),
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .width(1.dp)
-                                    .height(92.dp)
-                                    .background(Color(0xFFE0B861).copy(alpha = 0.45f)),
-                            )
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = Color.Black.copy(alpha = 0.24f),
-                                    modifier = Modifier.size(44.dp),
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Icon(
-                                            imageVector = IslamicIcons.Books,
-                                            contentDescription = null,
-                                            tint = Color(0xFFE0B861),
-                                            modifier = Modifier.size(22.dp),
-                                        )
-                                    }
-                                }
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                                ) {
-                                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                                        Text(
-                                            text = "حصن المسلم",
-                                            style = ArabicTypography.title,
-                                            color = Color(0xFFE0B861),
-                                            maxLines = 1,
-                                        )
-                                    }
-                                    Text(
-                                        text = "Hisn al-Muslim",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = Color(0xFFF2F5F3),
-                                        maxLines = 1,
-                                    )
-                                    Text(
-                                        text = "132 chapters • 267 supplications",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFFC8D3CC),
-                                        maxLines = 1,
-                                    )
-                                }
-                                Surface(
-                                    shape = RoundedCornerShape(50),
-                                    color = Color.Black.copy(alpha = 0.28f),
-                                ) {
-                                    Text(
-                                        text = "Offline",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = Color(0xFFE0B861),
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
                 item(key = "hadith_attribution_card") {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
@@ -811,10 +738,11 @@ private fun HadithBookCoverCard(
                         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                             Text(
                                 text = collection.nameArabic,
-                                style = ArabicTypography.title,
+                                style = ArabicTypography.title.copy(
+                                    fontSize = androidx.compose.ui.unit.TextUnit(17f, androidx.compose.ui.unit.TextUnitType.Sp),
+                                ),
                                 color = gold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                                maxLines = 2,
                             )
                         }
                         Text(
@@ -822,14 +750,12 @@ private fun HadithBookCoverCard(
                             style = MaterialTheme.typography.titleMedium,
                             color = onCoverPrimary,
                             maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
                         )
                         Text(
                             text = collection.author,
                             style = MaterialTheme.typography.labelSmall,
                             color = onCoverMuted,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
+                            maxLines = 2,
                         )
                     }
 
@@ -851,11 +777,10 @@ private fun HadithBookCoverCard(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "${formatter.format(collection.totalHadiths)} hadiths",
+                                text = formatter.format(collection.totalHadiths),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = onCoverMuted,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f),
                             )
 
@@ -975,6 +900,112 @@ private fun BookmarkedHadithCard(
                 style = MaterialTheme.typography.labelSmall,
                 color = colors.primaryGreen,
             )
+        }
+    }
+}
+
+private sealed class BookGridEntry(val key: String) {
+    data class Collection(val info: HadithCollectionInfo) : BookGridEntry(info.id)
+    data object HisnulMuslim : BookGridEntry("hisnul_muslim_book")
+}
+
+@Composable
+private fun HisnulMuslimBookCoverCard(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val gold = Color(0xFFE0B861)
+    val onCoverPrimary = Color(0xFFF2F5F3)
+    val onCoverMuted = Color(0xFFC8D3CC)
+
+    Surface(
+        modifier = modifier
+            .height(216.dp)
+            .clip(RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+        shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp, topEnd = 20.dp, bottomEnd = 20.dp),
+        color = Color(0xFF14513A),
+        border = BorderStroke(1.dp, gold.copy(alpha = 0.35f)),
+    ) {
+        Row(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .width(10.dp)
+                    .fillMaxHeight()
+                    .background(Color.Black.copy(alpha = 0.28f)),
+            )
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .fillMaxHeight()
+                    .background(gold.copy(alpha = 0.4f)),
+            )
+
+            Box(modifier = Modifier.fillMaxSize()) {
+                IslamicGeometricMotif(
+                    modifier = Modifier.matchParentSize(),
+                    accentColor = gold,
+                )
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                            Text(
+                                text = "حصن المسلم",
+                                style = ArabicTypography.title.copy(
+                                    fontSize = androidx.compose.ui.unit.TextUnit(17f, androidx.compose.ui.unit.TextUnitType.Sp),
+                                ),
+                                color = gold,
+                                maxLines = 2,
+                            )
+                        }
+                        Text(
+                            text = "Hisn al-Muslim",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = onCoverPrimary,
+                            maxLines = 2,
+                        )
+                        Text(
+                            text = "Fortress of the Muslim",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = onCoverMuted,
+                            maxLines = 2,
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "267 duas",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = onCoverMuted,
+                            maxLines = 1,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = Color.Black.copy(alpha = 0.28f),
+                        ) {
+                            Text(
+                                text = "Offline",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = gold,
+                                maxLines = 1,
+                                softWrap = false,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

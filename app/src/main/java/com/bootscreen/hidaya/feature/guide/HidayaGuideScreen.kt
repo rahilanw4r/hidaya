@@ -32,6 +32,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -42,6 +44,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +52,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,7 +69,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.bootscreen.hidaya.core.designsystem.components.VoiceSearchButton
+import kotlinx.coroutines.launch
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.ArabicTypography
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
@@ -96,17 +102,20 @@ private const val KEY_RECENT_QUERIES = "recent_queries"
 fun HidayaGuideScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: HidayaGuideViewModel = hiltViewModel(),
 ) {
     val colors = IslamicThemeTokens.colors
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     val clipboard = LocalClipboardManager.current
     val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences(GUIDE_PREFS, Context.MODE_PRIVATE) }
 
     var searchQuery by remember { mutableStateOf("") }
     var chatInput by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(HidayaGuideCategory.ALL) }
+    var isThinking by remember { mutableStateOf(false) }
+    var showClearDialog by remember { mutableStateOf(false) }
     var selectedMode by remember { mutableStateOf(HidayaResponseMode.SIMPLE) }
     var beginnerMode by remember { mutableStateOf(false) }
     var conversationContext by remember { mutableStateOf(HidayaConversationContext()) }
@@ -120,8 +129,8 @@ fun HidayaGuideScreen(
         }
     }
 
-    val liveSuggestions = remember(searchQuery, selectedCategory) {
-        HidayaAiEngine.searchTopics(searchQuery, selectedCategory, limit = 5)
+    val liveSuggestions = remember(searchQuery) {
+        HidayaAiEngine.searchTopics(searchQuery, HidayaGuideCategory.ALL, limit = 5)
     }
 
     fun saveRecent(query: String) {
@@ -133,6 +142,14 @@ fun HidayaGuideScreen(
         prefs.edit().putString(KEY_RECENT_QUERIES, recentSearches.joinToString("||")).apply()
     }
 
+    fun clearHistory() {
+        messages.clear()
+        recentSearches.clear()
+        conversationContext = HidayaConversationContext()
+        prefs.edit().remove(KEY_RECENT_QUERIES).apply()
+        Toast.makeText(context, "Chat history cleared", Toast.LENGTH_SHORT).show()
+    }
+
     fun send(raw: String) {
         val trimmed = raw.trim()
         val effectiveMode = if (beginnerMode) HidayaResponseMode.BEGINNER else selectedMode
@@ -141,16 +158,19 @@ fun HidayaGuideScreen(
             messages.add(GuideMessage(isUser = true, query = trimmed))
             saveRecent(trimmed)
         }
-        val reply = HidayaAiEngine.respond(
-            rawQuery = trimmed,
-            selectedCategory = selectedCategory,
-            mode = effectiveMode,
-            context = conversationContext,
-        )
-        conversationContext = reply.updatedContext
-        messages.add(GuideMessage(isUser = false, query = trimmed, reply = reply))
         searchQuery = ""
         chatInput = ""
+        isThinking = true
+        scope.launch {
+            val reply = viewModel.ask(
+                rawQuery = trimmed,
+                mode = effectiveMode,
+                context = conversationContext,
+            )
+            conversationContext = reply.updatedContext
+            messages.add(GuideMessage(isUser = false, query = trimmed, reply = reply))
+            isThinking = false
+        }
     }
 
     LaunchedEffect(messages.size) {
@@ -191,7 +211,7 @@ fun HidayaGuideScreen(
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Hidaya Guide",
+                    text = "Hidaya AI",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = colors.textPrimary,
@@ -203,7 +223,7 @@ fun HidayaGuideScreen(
                     border = BorderStroke(1.dp, colors.primaryGreen.copy(alpha = 0.4f)),
                 ) {
                     Text(
-                        text = "OFFLINE VERIFIED NOTES",
+                        text = "OFFLINE QURAN, HADITH & NOTES",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = colors.selectedAccentText,
@@ -212,19 +232,26 @@ fun HidayaGuideScreen(
                     )
                 }
             }
-            if (messages.isNotEmpty()) {
+            Surface(
+                shape = CircleShape,
+                color = colors.surface,
+                border = BorderStroke(1.dp, colors.outline),
+            ) {
                 IconButton(
                     onClick = {
-                        messages.clear()
-                        conversationContext = HidayaConversationContext()
+                        if (messages.isNotEmpty() || recentSearches.isNotEmpty()) {
+                            showClearDialog = true
+                        } else {
+                            Toast.makeText(context, "Chat history is already empty", Toast.LENGTH_SHORT).show()
+                        }
                     },
                     modifier = Modifier.size(44.dp),
                 ) {
                     Icon(
                         imageVector = IslamicIcons.Trash,
-                        contentDescription = "Clear chat",
-                        tint = colors.textMuted,
-                        modifier = Modifier.size(20.dp),
+                        contentDescription = "Delete chat history",
+                        tint = if (messages.isNotEmpty() || recentSearches.isNotEmpty()) colors.textPrimary else colors.textMuted.copy(alpha = 0.45f),
+                        modifier = Modifier.size(19.dp),
                     )
                 }
             }
@@ -256,11 +283,10 @@ fun HidayaGuideScreen(
                     Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         if (searchQuery.isEmpty()) {
                             Text(
-                                text = "Search any Islamic topic or question...",
+                                text = "Ask anything about Islam",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = colors.textMuted,
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         BasicTextField(
@@ -360,36 +386,12 @@ fun HidayaGuideScreen(
             }
         }
 
-        // Subject filter chips
+        // Response mode chips + Beginner toggle (category filter removed so AI searches everything)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            HidayaGuideCategory.entries.forEach { cat ->
-                val selected = selectedCategory == cat
-                FilterChip(
-                    selected = selected,
-                    onClick = { selectedCategory = cat },
-                    label = { Text(cat.label, maxLines = 1) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = colors.deepGreen,
-                        selectedLabelColor = colors.onHeroPrimary,
-                        containerColor = colors.surface,
-                        labelColor = colors.textMuted,
-                    ),
-                )
-            }
-        }
-
-        // Response mode chips + Beginner toggle
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -683,11 +685,10 @@ fun HidayaGuideScreen(
                 Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                     if (chatInput.isEmpty()) {
                         Text(
-                            text = "Ask a follow-up (e.g., \"source\", \"example\")...",
+                            text = if (isThinking) "Searching offline sources…" else "Ask a follow-up",
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textMuted,
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                     BasicTextField(
@@ -715,18 +716,60 @@ fun HidayaGuideScreen(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .clickable(role = Role.Button) { send(chatInput) },
+                        .clickable(enabled = !isThinking, role = Role.Button) { send(chatInput) },
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = IslamicIcons.Send,
-                            contentDescription = "Send",
-                            tint = colors.onHeroPrimary,
-                            modifier = Modifier.size(18.dp),
-                        )
+                        if (isThinking) {
+                            CircularProgressIndicator(
+                                color = colors.onHeroPrimary,
+                                strokeWidth = 2.dp,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        } else {
+                            Icon(
+                                imageVector = IslamicIcons.Send,
+                                contentDescription = "Send",
+                                tint = colors.onHeroPrimary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+
+    if (showClearDialog) {
+        AlertDialog(
+            onDismissRequest = { showClearDialog = false },
+            containerColor = colors.surface,
+            title = {
+                Text(
+                    text = "Clear chat history?",
+                    color = colors.textPrimary,
+                )
+            },
+            text = {
+                Text(
+                    text = "This will delete all messages and recent searches in Hidaya AI.",
+                    color = colors.textMuted,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        clearHistory()
+                        showClearDialog = false
+                    },
+                ) {
+                    Text("Delete", color = colors.error, fontWeight = FontWeight.SemiBold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showClearDialog = false }) {
+                    Text("Cancel", color = colors.textMuted)
+                }
+            },
+        )
     }
 }

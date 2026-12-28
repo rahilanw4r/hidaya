@@ -77,7 +77,7 @@
     <!-- Qur'an -->
     <string name="quran_subtitle">114 Surahs  •  30 Juz  •  Offline Uthmani</string>
     <string name="quran_preparing">Preparing offline Quran library</string>
-    <string name="quran_search_hint">Search Quran verses or surahs…</string>
+    <string name="quran_search_hint">Search Quran or surahs</string>
     <string name="quran_tab_surahs">Surahs</string>
     <string name="quran_tab_juz">Juz</string>
     <string name="quran_tab_favourites">Favourites</string>

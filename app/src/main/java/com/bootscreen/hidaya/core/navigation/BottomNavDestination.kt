@@ -39,7 +39,7 @@ object AppRoutes {
     const val NAMES_OF_ALLAH = "tools/names"
     const val ZAKAT = "tools/zakat"
     const val HIJRI_CALENDAR = "tools/calendar?tab={tab}"
-    const val QURAN_SEARCH = "quran/search"
+    const val QURAN_SEARCH = "quran/search?q={query}"
     const val QURAN_DOWNLOADS = "quran/downloads"
     const val QURAN_READER_SURAH = "quran/reader/surah/{surahId}?ayah={ayahNumber}"
     const val QURAN_READER_JUZ = "quran/reader/juz/{juzNumber}"
@@ -56,6 +56,13 @@ object AppRoutes {
             "quran/reader/surah/$surahId?ayah=$ayahNumber"
         } else {
             "quran/reader/surah/$surahId?ayah=0"
+        }
+
+    fun quranSearch(query: String? = null): String =
+        if (!query.isNullOrBlank()) {
+            "quran/search?q=${android.net.Uri.encode(query)}"
+        } else {
+            "quran/search?q="
         }
 
     fun quranReaderJuz(juzNumber: Int): String = "quran/reader/juz/$juzNumber"

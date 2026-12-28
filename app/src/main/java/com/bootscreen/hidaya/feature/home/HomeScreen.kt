@@ -364,8 +364,8 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 0.dp, bottom = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             var showMadhhabMenu by remember { mutableStateOf(false) }
             val currentMadhhabLabel = when (uiState.fiqhPreference) {
@@ -1168,7 +1168,7 @@ private fun HomeLocationTopBar(
             .fillMaxWidth()
             .background(colors.background)
             .statusBarsPadding()
-            .padding(start = 20.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
+            .padding(start = 20.dp, end = 12.dp, top = 6.dp, bottom = 0.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -1225,7 +1225,7 @@ private fun HomeLocationTopBar(
             onClick = onClickMenu,
             modifier = Modifier
                 .padding(start = 8.dp)
-                .size(48.dp),
+                .size(40.dp),
         ) {
             Icon(
                 imageVector = IslamicIcons.Menu,
@@ -1402,28 +1402,28 @@ private fun HomeMenuSheetContent(
                 HomeMenuRow(
                     icon = IslamicIcons.Lightbulb,
                     title = "Hidaya AI",
-                    subtitle = "Offline verified Q&A · Voice & text",
+                    subtitle = "Verified Q&A · Voice & text",
                     onClick = onOpenGuide,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
                     icon = IslamicIcons.Settings,
                     title = stringResource(R.string.nav_settings),
-                    subtitle = "Prayer times, audio, notifications & more",
+                    subtitle = "Prayer, audio & preferences",
                     onClick = onOpenSettings,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
                     icon = IslamicIcons.Bell,
                     title = "Daily Ayah Reminders",
-                    subtitle = "Random Qur'anic verse notifications",
+                    subtitle = "Daily Qur'anic verse alerts",
                     onClick = onOpenReminders,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
                     icon = IslamicIcons.Download,
                     title = "Offline Downloads",
-                    subtitle = "Translations, Tajweed & audio packs",
+                    subtitle = "Translations, Tajweed & audio",
                     onClick = onOpenDownloads,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
@@ -1444,7 +1444,7 @@ private fun HomeMenuSheetContent(
                 HomeMenuRow(
                     icon = IslamicIcons.User,
                     title = "Developer Contact",
-                    subtitle = "Contact the developer on Telegram",
+                    subtitle = "Message on Telegram",
                     onClick = onOpenSupport,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))

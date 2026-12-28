@@ -131,12 +131,55 @@ fun RecitersScreen(
             }
 
             if (uiState.isFiltering) {
+                val primarySurah = uiState.matchedSurahs.firstOrNull()
+                if (primarySurah != null) {
+                    item(key = "surah_match_header") {
+                        Surface(
+                            shape = MaterialTheme.shapes.large,
+                            color = colors.deepGreen.copy(alpha = if (colors.isDark) 0.55f else 0.14f),
+                            border = BorderStroke(1.dp, colors.goldAccent.copy(alpha = 0.45f)),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                            ) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
+                                    Text(
+                                        text = "Surah ${primarySurah.id} · ${primarySurah.nameEnglish}",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = colors.goldAccent,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        text = "${primarySurah.meaning} · Tap any reciter below to play",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.textMuted,
+                                    )
+                                }
+                                Icon(
+                                    imageVector = IslamicIcons.Play,
+                                    contentDescription = null,
+                                    tint = colors.goldAccent,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+
                 item(key = "filtered_header") {
                     SectionHeader(
-                        title = if (uiState.selectedCountry != RecitersUiState.ALL_COUNTRIES) {
-                            uiState.selectedCountry
-                        } else {
-                            stringResource(R.string.results_label)
+                        title = when {
+                            primarySurah != null -> "Play ${primarySurah.nameEnglish}"
+                            uiState.selectedCountry != RecitersUiState.ALL_COUNTRIES -> uiState.selectedCountry
+                            else -> stringResource(R.string.results_label)
                         },
                         trailing = stringResource(R.string.reciter_count_format, uiState.filteredReciters.size),
                     )
@@ -166,7 +209,13 @@ fun RecitersScreen(
                     ) { reciter ->
                         ReciterListRowCard(
                             reciter = reciter,
-                            onClick = { onOpenReciter(reciter.id) },
+                            onClick = {
+                                if (primarySurah != null) {
+                                    viewModel.playSurahWithReciter(reciter, primarySurah)
+                                } else {
+                                    onOpenReciter(reciter.id)
+                                }
+                            },
                             onToggleFavourite = { viewModel.toggleFavourite(reciter.id) },
                         )
                     }
@@ -276,7 +325,7 @@ private fun ReciterSearchBar(
             Box(modifier = Modifier.weight(1f)) {
                 if (query.isEmpty()) {
                     Text(
-                        text = "Search reciters, country, or style",
+                        text = "Search reciter or surah",
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textMuted,
                     )

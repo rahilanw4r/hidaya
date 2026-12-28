@@ -558,6 +558,86 @@ object HidayaAiEngine {
         }
     }
 
+    /** Parses explicit Hadith citation queries such as `Sahih Muslim 726`, `Bukhari 1`, or `Sunan Abu Dawud 112`. */
+    data class HadithCitationQuery(
+        val collectionId: String,
+        val displayName: String,
+        val hadithNumber: String,
+    )
+
+    /** Parses explicit Quran citation queries such as `2:255`, `Surah 18`, or `Surah Kahf`. */
+    data class QuranCitationQuery(
+        val surahId: Int? = null,
+        val ayahNumber: Int? = null,
+        val searchTerm: String? = null,
+    )
+
+    private val HADITH_COLLECTION_ALIASES: List<Pair<List<String>, Pair<String, String>>> = listOf(
+        listOf("sahih al bukhari", "sahih bukhari", "al bukhari", "bukhari") to ("bukhari" to "Sahih al-Bukhari"),
+        listOf("sahih muslim", "muslim") to ("muslim" to "Sahih Muslim"),
+        listOf("sunan abi dawud", "sunan abu dawud", "abi dawud", "abu dawud", "abudawud") to ("abudawud" to "Sunan Abi Dawud"),
+        listOf("jami at tirmidhi", "jami tirmidhi", "sunan tirmidhi", "tirmidhi") to ("tirmidhi" to "Jami at-Tirmidhi"),
+        listOf("sunan an nasai", "sunan nasai", "nasai") to ("nasai" to "Sunan an-Nasa'i"),
+        listOf("sunan ibn majah", "ibn majah", "ibnmajah") to ("ibnmajah" to "Sunan Ibn Majah"),
+        listOf("muwatta imam malik", "muwatta malik", "muwatta", "malik") to ("malik" to "Muwatta Imam Malik"),
+        listOf("riyad as salihin", "riyad us saliheen", "riyad salihin", "riyad") to ("riyad_assalihin" to "Riyad as-Salihin"),
+        listOf("forty hadith nawawi", "hadith nawawi", "40 hadith nawawi", "nawawi") to ("nawawi" to "40 Hadith an-Nawawi"),
+        listOf("forty hadith qudsi", "hadith qudsi", "qudsi") to ("qudsi" to "Forty Hadith Qudsi"),
+        listOf("forty hadith dehlawi", "dehlawi") to ("dehlawi" to "Forty Hadith Dehlawi"),
+        listOf("musnad ahmad", "ahmad ibn hanbal", "ahmed") to ("ahmed" to "Musnad Ahmad"),
+        listOf("sunan al darimi", "sunan darimi", "darimi") to ("darimi" to "Sunan al-Darimi"),
+        listOf("al adab al mufrad", "adab mufrad") to ("aladab_almufrad" to "Al-Adab Al-Mufrad"),
+        listOf("shamail muhammadiyah", "shamail") to ("shamail_muhammadiyah" to "Shama'il Muhammadiyah"),
+        listOf("mishkat al masabih", "mishkat") to ("mishkat_almasabih" to "Mishkat al-Masabih"),
+        listOf("bulugh al maram", "bulugh") to ("bulugh_almaram" to "Bulugh al-Maram"),
+    )
+
+    fun parseHadithCitation(rawQuery: String): HadithCitationQuery? {
+        val norm = normalize(rawQuery)
+        if (norm.isBlank()) return null
+        val numberMatch = Regex("""\b(\d{1,5})\b""").find(norm) ?: return null
+        val num = numberMatch.groupValues[1]
+        for ((aliases, idAndName) in HADITH_COLLECTION_ALIASES) {
+            if (aliases.any { alias -> norm.contains(alias) }) {
+                return HadithCitationQuery(
+                    collectionId = idAndName.first,
+                    displayName = idAndName.second,
+                    hadithNumber = num,
+                )
+            }
+        }
+        return null
+    }
+
+    fun parseQuranCitation(rawQuery: String): QuranCitationQuery? {
+        val trimmed = rawQuery.trim()
+        val refMatch = Regex("""^(\d{1,3})\s*[:\-]\s*(\d{1,3})$""").matchEntire(trimmed)
+        if (refMatch != null) {
+            val s = refMatch.groupValues[1].toIntOrNull()
+            val a = refMatch.groupValues[2].toIntOrNull()
+            if (s != null && s in 1..114 && a != null && a >= 1) {
+                return QuranCitationQuery(surahId = s, ayahNumber = a)
+            }
+        }
+        val norm = normalize(trimmed)
+        if (norm == "ayatul kursi" || norm == "ayat al kursi" || norm == "ayat kursi" || norm == "throne verse") {
+            return QuranCitationQuery(surahId = 2, ayahNumber = 255)
+        }
+        val surahNumMatch = Regex("""^(?:surah|surat|chapter)\s+(\d{1,3})$""").matchEntire(norm)
+        if (surahNumMatch != null) {
+            val s = surahNumMatch.groupValues[1].toIntOrNull()
+            if (s != null && s in 1..114) {
+                return QuranCitationQuery(surahId = s)
+            }
+        }
+        val surahNameMatch = Regex("""^(?:surah|surat|ayah|ayat)\s+(.+)$""").matchEntire(norm)
+        if (surahNameMatch != null) {
+            val term = surahNameMatch.groupValues[1].trim()
+            if (term.isNotBlank()) return QuranCitationQuery(searchTerm = term)
+        }
+        return null
+    }
+
     /** Instant autocomplete dropdown search returning up to [limit] matching topics. */
     fun searchTopics(
         query: String,
@@ -782,24 +862,25 @@ object HidayaAiEngine {
         var score = 0
         val titleLower = normalize(topic.title)
         val titleWords = titleLower.split(" ").toSet()
-        val keywordsText = normalize(topic.keywords.joinToString(" ") + " " + topic.source)
+        // Intentionally exclude topic.source so citations like "Sahih Muslim 726" never falsely match unrelated topics.
+        val keywordsText = normalize(topic.keywords.joinToString(" "))
         val introLower = normalize(topic.intro)
         val pointsLower = normalize(topic.points.joinToString(" "))
 
-        if (fullQuery.length >= 3 && titleLower.contains(fullQuery)) {
-            score += 100
-        }
-
-        for (token in tokens) {
-            if (token.length < 2) continue
-            when {
-                token in titleWords -> score += 45
-                titleLower.contains(token) -> score += 25
+            if (fullQuery.length >= 3 && titleLower.contains(fullQuery)) {
+                score += 100
             }
-            if (keywordsText.contains(token)) score += 30
-            if (introLower.contains(token)) score += 10
-            if (pointsLower.contains(token)) score += 6
-        }
+
+            for (token in tokens) {
+                if (token.length < 2) continue
+                when {
+                    token in titleWords -> score += 45
+                    token.length >= 4 && titleLower.contains(token) -> score += 22
+                }
+                if (keywordsText.split(" ").contains(token)) score += 30
+                if (token.length >= 4 && introLower.contains(token)) score += 8
+                if (token.length >= 4 && pointsLower.contains(token)) score += 5
+            }
         return score
     }
 

@@ -221,7 +221,8 @@ fun IslamicAppShell(
             }
             composable(BottomNavDestination.QURAN.route) {
                 QuranScreen(
-                    onOpenSearch = { navController.navigate(AppRoutes.QURAN_SEARCH) },
+                    onOpenSearch = { navController.navigate(AppRoutes.quranSearch()) },
+                    onVoiceSearch = { spoken -> navController.navigate(AppRoutes.quranSearch(spoken)) },
                     onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                     onOpenSurah = { surahId, ayahNumber ->
                         navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
@@ -418,7 +419,15 @@ fun IslamicAppShell(
                     onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
                 )
             }
-            composable(AppRoutes.QURAN_SEARCH) {
+            composable(
+                route = AppRoutes.QURAN_SEARCH,
+                arguments = listOf(
+                    navArgument("query") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    },
+                ),
+            ) {
                 QuranSearchScreen(
                     onBack = { navController.popBackStack() },
                     onOpenSurah = { surahId, ayahNumber ->

@@ -13,8 +13,10 @@ import com.bootscreen.hidaya.domain.model.PackDownloadProgress
 import com.bootscreen.hidaya.domain.model.RecitationLyricsState
 import com.bootscreen.hidaya.domain.model.ReciterInfo
 import com.bootscreen.hidaya.domain.model.ReciterTrack
+import com.bootscreen.hidaya.domain.model.SurahInfo
 import com.bootscreen.hidaya.domain.repository.QuranRepository
 import com.bootscreen.hidaya.domain.repository.RecitersRepository
+import com.bootscreen.hidaya.data.audio.ReciterCatalog
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
@@ -43,9 +45,13 @@ data class RecitersUiState(
     val favouriteReciters: List<ReciterInfo> = emptyList(),
     val groupedByCountry: Map<String, List<ReciterInfo>> = emptyMap(),
     val filteredReciters: List<ReciterInfo> = emptyList(),
+    val matchedSurahs: List<SurahInfo> = emptyList(),
 ) {
     val isFiltering: Boolean
         get() = searchQuery.isNotBlank() || selectedCountry != ALL_COUNTRIES
+
+    val isSurahSearch: Boolean
+        get() = searchQuery.isNotBlank() && matchedSurahs.isNotEmpty()
 
     companion object {
         const val ALL_COUNTRIES = "All"
@@ -53,15 +59,24 @@ data class RecitersUiState(
 }
 
 /**
- * ViewModel backing the Reciters directory with search, country chips, and favourites.
+ * ViewModel backing the Reciters directory with search (by reciter, country, style,
+ * or Surah/Ayah name), country chips, and favourites.
  */
 @HiltViewModel
 class RecitersViewModel @Inject constructor(
     private val recitersRepository: RecitersRepository,
+    private val quranRepository: QuranRepository,
+    private val audioController: QuranAudioController,
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
     private val selectedCountry = MutableStateFlow(RecitersUiState.ALL_COUNTRIES)
+
+    init {
+        viewModelScope.launch {
+            quranRepository.ensureInitialized()
+        }
+    }
 
     private data class ReciterDirectoryBase(
         val reciters: List<ReciterInfo>,
@@ -84,20 +99,52 @@ class RecitersViewModel @Inject constructor(
         )
     }
 
+    private fun normalizeSurahToken(text: String): String =
+        text.lowercase()
+            .replace(Regex("""^(surah|surat|al|an|ar|as|at|ad|ash|az|ayah|ayat)\s+"""), "")
+            .replace("-", "")
+            .replace("'", "")
+            .replace(" ", "")
+            .trim()
+
     /** Observable directory state for [RecitersScreen]. */
     val uiState: StateFlow<RecitersUiState> = combine(
         directoryBaseFlow,
+        quranRepository.observeSurahs(),
         searchQuery,
         selectedCountry,
-    ) { base, query, country ->
+    ) { base, surahs, query, country ->
         val trimmed = query.trim()
-        val filtered = base.reciters.filter { reciter ->
+        val refMatch = Regex("""^(\d{1,3})\s*:\s*\d{1,3}$""").matchEntire(trimmed)
+        val matchedSurahs = if (trimmed.length >= 2 || trimmed.toIntOrNull() in 1..114) {
+            val normQuery = normalizeSurahToken(trimmed)
+            val targetId = refMatch?.groupValues?.get(1)?.toIntOrNull() ?: trimmed.toIntOrNull()
+            surahs.filter { surah ->
+                val normName = normalizeSurahToken(surah.nameEnglish)
+                val normMeaning = normalizeSurahToken(surah.meaning)
+                (targetId != null && surah.id == targetId) ||
+                    (normQuery.length >= 2 && (normName.contains(normQuery) || normQuery.contains(normName))) ||
+                    (normQuery.length >= 3 && normMeaning.contains(normQuery)) ||
+                    surah.nameArabic.contains(trimmed)
+            }.take(5)
+        } else {
+            emptyList()
+        }
+
+        val matchingReciters = base.reciters.filter { reciter ->
             val matchesCountry = country == RecitersUiState.ALL_COUNTRIES || reciter.country == country
             val matchesQuery = trimmed.isEmpty() ||
                 reciter.name.contains(trimmed, ignoreCase = true) ||
                 reciter.country.contains(trimmed, ignoreCase = true) ||
                 reciter.style.contains(trimmed, ignoreCase = true)
             matchesCountry && matchesQuery
+        }
+
+        // If user searched a Surah/Ayah and no reciter name matched, show ALL reciters so they can pick any voice!
+        val finalFiltered = if (matchedSurahs.isNotEmpty() && matchingReciters.isEmpty()) {
+            base.reciters.filter { country == RecitersUiState.ALL_COUNTRIES || it.country == country }
+        } else {
+            matchingReciters
         }
 
         RecitersUiState(
@@ -108,13 +155,28 @@ class RecitersViewModel @Inject constructor(
             popularReciters = base.popularReciters,
             favouriteReciters = base.favouriteReciters,
             groupedByCountry = base.groupedByCountry,
-            filteredReciters = filtered,
+            filteredReciters = finalFiltered,
+            matchedSurahs = matchedSurahs,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = RecitersUiState(),
     )
+
+    fun playSurahWithReciter(reciter: ReciterInfo, surah: SurahInfo) {
+        val entry = ReciterCatalog.byId(reciter.id) ?: return
+        val track = ReciterTrack(
+            trackKey = "${reciter.id}_${surah.id}",
+            reciterId = reciter.id,
+            surahId = surah.id,
+            surahNameEnglish = surah.nameEnglish,
+            surahNameArabic = surah.nameArabic,
+            ayahCount = surah.ayahCount,
+            audioUrl = entry.fallbackUrl(surah.id),
+        )
+        audioController.playSurah(reciter, listOf(track), surah.id)
+    }
 
     fun onSearchQueryChanged(query: String) {
         searchQuery.value = query
