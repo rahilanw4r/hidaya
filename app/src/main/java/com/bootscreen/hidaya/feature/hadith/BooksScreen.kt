@@ -60,6 +60,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
@@ -739,7 +740,7 @@ private fun HadithBookCoverCard(
                             Text(
                                 text = collection.nameArabic,
                                 style = ArabicTypography.title.copy(
-                                    fontSize = androidx.compose.ui.unit.TextUnit(17f, androidx.compose.ui.unit.TextUnitType.Sp),
+                                    fontSize = 17.sp,
                                 ),
                                 color = gold,
                                 maxLines = 2,
@@ -958,7 +959,7 @@ private fun HisnulMuslimBookCoverCard(
                             Text(
                                 text = "حصن المسلم",
                                 style = ArabicTypography.title.copy(
-                                    fontSize = androidx.compose.ui.unit.TextUnit(17f, androidx.compose.ui.unit.TextUnitType.Sp),
+                                    fontSize = 17.sp,
                                 ),
                                 color = gold,
                                 maxLines = 2,
