@@ -257,7 +257,7 @@ fun FullAudioPlayerSheet(
                         onClick = { activeTab = FullPlayerTab.PLAYER },
                     )
                     PlayerChip(
-                        label = "Lyrics",
+                        label = "Ayahs",
                         selected = activeTab == FullPlayerTab.LYRICS,
                         onClick = { activeTab = FullPlayerTab.LYRICS },
                     )
@@ -352,7 +352,7 @@ fun FullAudioPlayerSheet(
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
-                                            text = "LYRICS  •  AYAH ${activeAyah.ayahNumber}",
+                                            text = "AYAH ${activeAyah.ayahNumber}",
                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                             color = Color(0xFFE0B861),
                                         )
@@ -522,38 +522,6 @@ fun FullAudioPlayerSheet(
                         },
                         selected = sleepSeconds != null,
                         onClick = { showSleepTimerSheet = true },
-                    )
-                }
-            }
-
-            // Prominent Stop & Close playback button
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = colors.error.copy(alpha = if (colors.isDark) 0.16f else 0.10f),
-                border = BorderStroke(1.dp, colors.error.copy(alpha = 0.45f)),
-                modifier = Modifier
-                    .heightIn(min = 44.dp)
-                    .clip(RoundedCornerShape(50))
-                    .clickable {
-                        onClosePlayback()
-                        onDismiss()
-                    },
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        imageVector = IslamicIcons.Close,
-                        contentDescription = "Stop playback",
-                        tint = colors.error,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        text = "Stop Playback",
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                        color = colors.error,
                     )
                 }
             }

@@ -579,12 +579,12 @@ object HidayaAiEngine {
     )
 
     private val HADITH_COLLECTION_ALIASES: List<Pair<List<String>, Pair<String, String>>> = listOf(
-        listOf("sahih al bukhari", "sahih bukhari", "al bukhari", "bukhari") to ("bukhari" to "Sahih al-Bukhari"),
-        listOf("sahih muslim", "muslim") to ("muslim" to "Sahih Muslim"),
-        listOf("sunan abi dawud", "sunan abu dawud", "abi dawud", "abu dawud", "abudawud") to ("abudawud" to "Sunan Abi Dawud"),
-        listOf("jami at tirmidhi", "jami tirmidhi", "sunan tirmidhi", "tirmidhi") to ("tirmidhi" to "Jami at-Tirmidhi"),
-        listOf("sunan an nasai", "sunan nasai", "nasai") to ("nasai" to "Sunan an-Nasa'i"),
-        listOf("sunan ibn majah", "ibn majah", "ibnmajah") to ("ibnmajah" to "Sunan Ibn Majah"),
+        listOf("sahih al bukhari", "sahih bukhari", "al bukhari", "bukhari", "buhari", "bokhari") to ("bukhari" to "Sahih al-Bukhari"),
+        listOf("sahih muslim", "muslim", "muslem") to ("muslim" to "Sahih Muslim"),
+        listOf("sunan abi dawud", "sunan abu dawud", "abi dawud", "abu dawud", "abudawud", "abi daud", "abu daud", "sunan abi daud", "daud", "dawud") to ("abudawud" to "Sunan Abi Dawud"),
+        listOf("jami at tirmidhi", "jami tirmidhi", "sunan tirmidhi", "tirmidhi", "tirmizi", "tirmidi") to ("tirmidhi" to "Jami at-Tirmidhi"),
+        listOf("sunan an nasai", "sunan nasai", "nasai", "nasayi") to ("nasai" to "Sunan an-Nasa'i"),
+        listOf("sunan ibn majah", "ibn majah", "ibnmajah", "majah", "maja") to ("ibnmajah" to "Sunan Ibn Majah"),
         listOf("muwatta imam malik", "muwatta malik", "muwatta", "malik") to ("malik" to "Muwatta Imam Malik"),
         listOf("riyad as salihin", "riyad us saliheen", "riyad salihin", "riyad") to ("riyad_assalihin" to "Riyad as-Salihin"),
         listOf("forty hadith nawawi", "hadith nawawi", "40 hadith nawawi", "nawawi") to ("nawawi" to "40 Hadith an-Nawawi"),
@@ -598,8 +598,49 @@ object HidayaAiEngine {
         listOf("bulugh al maram", "bulugh") to ("bulugh_almaram" to "Bulugh al-Maram"),
     )
 
+    /** Normalizes common voice-to-text (ASR) mishearings of Islamic terms before parsing. */
+    fun normalizeVoiceQuery(rawQuery: String): String {
+        var s = rawQuery.trim()
+        val replacements = listOf(
+            Regex("""(?i)\bsoon\s+abu\s+dhabi\b""") to "Sunan Abi Dawud",
+            Regex("""(?i)\bsunana\s+bhi\s+daud\b""") to "Sunan Abi Dawud",
+            Regex("""(?i)\bsunan\s+a?\s*bhi\s+daud\b""") to "Sunan Abi Dawud",
+            Regex("""(?i)\babu\s+dhabi\b""") to "Abi Dawud",
+            Regex("""(?i)\babi\s+daud\b""") to "Abi Dawud",
+            Regex("""(?i)\babu\s+daud\b""") to "Abi Dawud",
+            Regex("""(?i)\bsudhar\b""") to "Surah",
+            Regex("""(?i)\bsurah\s+fatiha\b""") to "Surah Al-Fatihah",
+            Regex("""(?i)\bsora\b""") to "Surah",
+            Regex("""(?i)\bbuhari\b""") to "Bukhari",
+            Regex("""(?i)\btirmizi\b""") to "Tirmidhi",
+            Regex("""(?i)\bmaja\b""") to "Majah",
+        )
+        for ((regex, repl) in replacements) {
+            s = regex.replace(s, repl)
+        }
+        return s
+    }
+
+    /** Cleans raw database punctuation quirks (backticks, missing space after colon, unbalanced quotes). */
+    fun cleanDisplayText(raw: String): String {
+        var s = raw
+            .replace('`', '\'')
+            .replace(Regex("""([A-Za-z'’]):([A-Za-z'’])"""), "$1: $2")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+        val quoteCount = s.count { it == '"' }
+        if (quoteCount % 2 == 1) {
+            s = "$s\""
+        }
+        return s
+    }
+
+    /** Formats single vs multi-page ranges cleanly (`Page 604` instead of `Pages 604–604`). */
+    fun formatPageRange(startPage: Int, endPage: Int): String =
+        if (startPage == endPage) "Page $startPage" else "Pages $startPage–$endPage"
+
     fun parseHadithCitation(rawQuery: String): HadithCitationQuery? {
-        val norm = normalize(rawQuery)
+        val norm = normalize(normalizeVoiceQuery(rawQuery))
         if (norm.isBlank()) return null
         val numberMatch = Regex("""\b(\d{1,5})\b""").find(norm) ?: return null
         val num = numberMatch.groupValues[1]
@@ -616,7 +657,7 @@ object HidayaAiEngine {
     }
 
     fun parseQuranCitation(rawQuery: String): QuranCitationQuery? {
-        val trimmed = rawQuery.trim()
+        val trimmed = normalizeVoiceQuery(rawQuery).trim()
         val refMatch = Regex("""^(\d{1,3})\s*[:\-]\s*(\d{1,3})$""").matchEntire(trimmed)
         if (refMatch != null) {
             val s = refMatch.groupValues[1].toIntOrNull()
@@ -740,7 +781,8 @@ object HidayaAiEngine {
         }
 
         // Layer 4 & 5 — NLP preprocessing, Levenshtein fuzzy correction, synonyms & weighted scoring
-        val rawTokens = tokenize(normalized).filter { it !in STOP_WORDS }
+        // Never let "sunan" fuzzy-match "sunnah" and falsely return a prayer guide.
+        val rawTokens = tokenize(normalized).filter { it !in STOP_WORDS && it != "sunan" }
         val expandedTokens = expandTokens(rawTokens.ifEmpty { tokenize(normalized) })
         val hits = poolFor(selectedCategory)
             .map { topic -> HidayaTopicHit(topic, scoreTopic(topic, normalized, expandedTokens)) }

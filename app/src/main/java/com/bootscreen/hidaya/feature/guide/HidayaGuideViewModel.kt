@@ -35,7 +35,7 @@ class HidayaGuideViewModel @Inject constructor(
         mode: HidayaResponseMode = HidayaResponseMode.SIMPLE,
         context: HidayaConversationContext,
     ): HidayaAiReply = withContext(Dispatchers.IO) {
-        val trimmed = rawQuery.trim()
+        val trimmed = HidayaAiEngine.normalizeVoiceQuery(rawQuery.trim())
         if (trimmed.isBlank()) {
             return@withContext HidayaAiEngine.respond(
                 rawQuery = trimmed,
@@ -52,14 +52,15 @@ class HidayaGuideViewModel @Inject constructor(
             val hadith = result.getOrNull()
             if (hadith != null) {
                 val gradeText = hadith.grading.takeIf { it.isNotBlank() }?.let { "Grade: $it" }
+                val cleanEnglish = HidayaAiEngine.cleanDisplayText(hadith.textEnglish)
                 val body = buildString {
-                    if (hadith.textEnglish.isNotBlank()) {
-                        append(hadith.textEnglish.trim())
+                    if (cleanEnglish.isNotBlank()) {
+                        append(cleanEnglish)
                     } else {
                         append("Arabic text is shown above.")
                     }
                     if (hadith.narrator.isNotBlank()) {
-                        append("\n\nNarrator: ${hadith.narrator}")
+                        append("\n\nNarrator: ${HidayaAiEngine.cleanDisplayText(hadith.narrator)}")
                     }
                 }
                 return@withContext HidayaAiReply(
@@ -137,8 +138,8 @@ class HidayaGuideViewModel @Inject constructor(
                     val firstAyah = quranRepository.findAyahReference(surah.id, 1)
                     return@withContext HidayaAiReply(
                         title = "Surah ${surah.nameEnglish} (${surah.id})",
-                        body = "${surah.meaning} · ${surah.revelationPlace} · ${surah.ayahCount} ayahs (Pages ${surah.startPage}–${surah.endPage})." +
-                            (firstAyah?.translationText?.let { "\n\nOpening verse: $it" } ?: ""),
+                        body = "${surah.meaning} · ${surah.revelationPlace} · ${surah.ayahCount} ayahs (${HidayaAiEngine.formatPageRange(surah.startPage, surah.endPage)})." +
+                            (firstAyah?.translationText?.let { "\n\nOpening verse: ${HidayaAiEngine.cleanDisplayText(it)}" } ?: ""),
                         category = HidayaGuideCategory.QURAN,
                         mode = mode,
                         arabic = firstAyah?.textUthmani ?: surah.nameArabic,
@@ -163,8 +164,8 @@ class HidayaGuideViewModel @Inject constructor(
                     val firstAyah = quranRepository.findAyahReference(surahMatch.id, 1)
                     return@withContext HidayaAiReply(
                         title = "Surah ${surahMatch.nameEnglish} (${surahMatch.id})",
-                        body = "${surahMatch.meaning} · ${surahMatch.revelationPlace} · ${surahMatch.ayahCount} ayahs (Pages ${surahMatch.startPage}–${surahMatch.endPage})." +
-                            (firstAyah?.translationText?.let { "\n\nOpening verse: $it" } ?: ""),
+                        body = "${surahMatch.meaning} · ${surahMatch.revelationPlace} · ${surahMatch.ayahCount} ayahs (${HidayaAiEngine.formatPageRange(surahMatch.startPage, surahMatch.endPage)})." +
+                            (firstAyah?.translationText?.let { "\n\nOpening verse: ${HidayaAiEngine.cleanDisplayText(it)}" } ?: ""),
                         category = HidayaGuideCategory.QURAN,
                         mode = mode,
                         arabic = firstAyah?.textUthmani ?: surahMatch.nameArabic,

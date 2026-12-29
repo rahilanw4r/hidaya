@@ -71,6 +71,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -345,7 +346,7 @@ fun SettingsScreen(
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsToggleRowWithIcon(
-                    icon = IslamicIcons.Calendar,
+                    icon = IslamicIcons.Clock,
                     title = stringResource(R.string.settings_clock_24h),
                     subtitle = "Show 14:30 instead of 2:30 PM",
                     checked = prefs.use24HourClock,
@@ -455,7 +456,7 @@ fun SettingsScreen(
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            horizontalArrangement = Arrangement.spacedBy(5.dp),
                         ) {
                             PrayerType.entries.filter { it.isFard }.forEach { prayer ->
                                 val enabled = prayer in prefs.enabledPrayerReminders
@@ -478,14 +479,19 @@ fun SettingsScreen(
                                             viewModel.setPrayerReminderEnabled(prayer, !enabled)
                                         },
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.padding(horizontal = 3.dp),
+                                    ) {
                                         Text(
                                             text = prayer.displayName,
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontWeight = if (enabled) FontWeight.SemiBold else FontWeight.Normal,
+                                                fontSize = 10.sp,
                                             ),
                                             color = if (enabled) colors.goldAccent else colors.textMuted,
                                             maxLines = 1,
+                                            softWrap = false,
                                         )
                                     }
                                 }
@@ -495,7 +501,7 @@ fun SettingsScreen(
                 }
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
-                    icon = IslamicIcons.BellOff,
+                    icon = if (prefs.adhanAlertMode == AdhanAlertMode.SILENT) IslamicIcons.BellOff else IslamicIcons.Bell,
                     title = stringResource(R.string.settings_adhan_mode),
                     subtitle = "Choose how prayer alerts notify you.",
                     trailingValue = when (prefs.adhanAlertMode) {
@@ -692,7 +698,7 @@ fun SettingsScreen(
                     trailingValue = when {
                         monetizationState.isPro -> "Pro Active"
                         monetizationState.isRewardedPassActive -> "24h Pass"
-                        else -> "₹29/mo"
+                        else -> "₹29/mo · ₹299 lifetime"
                     },
                     onClick = onOpenProUpgrade,
                 )
@@ -774,7 +780,7 @@ fun SettingsScreen(
                 )
             }
 
-            HidayaBrandFooter()
+            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 
@@ -1121,11 +1127,6 @@ private fun ThemeModeSegmentedRow(
                     text = stringResource(R.string.settings_theme_mode),
                     style = MaterialTheme.typography.titleMedium,
                     color = colors.textPrimary,
-                )
-                Text(
-                    text = "Switch between light, dark, or system default",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = colors.textMuted,
                 )
             }
         }

@@ -540,39 +540,6 @@ private fun ReaderControlsBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = if (isAudioPlaying) colors.primaryGreen else colors.deepGreen,
-                border = BorderStroke(
-                    1.dp,
-                    if (colors.isDark) colors.onHeroGold.copy(alpha = 0.5f) else colors.deepGreen,
-                ),
-                modifier = Modifier
-                    .defaultMinSize(minHeight = 38.dp)
-                    .clip(RoundedCornerShape(50))
-                    .clickable(onClick = onTogglePlayRecitation),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        imageVector = if (isAudioPlaying) IslamicIcons.Pause else IslamicIcons.Play,
-                        contentDescription = if (isAudioPlaying) "Pause recitation" else "Play recitation",
-                        tint = colors.onHeroPrimary,
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Text(
-                        text = if (isAudioPlaying) "Pause" else "Recite",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = colors.onHeroPrimary,
-                        maxLines = 1,
-                        softWrap = false,
-                    )
-                }
-            }
-
             ControlChip(
                 label = reciterName.substringBefore(" "),
                 selected = false,
@@ -613,8 +580,13 @@ private fun ReaderControlsBar(
                 )
             }
 
+            val fontSizeLabel = when {
+                fontSizeSp <= 26 -> "Small"
+                fontSizeSp <= 32 -> "Medium"
+                else -> "Large"
+            }
             ControlChip(
-                label = "${fontSizeSp}sp",
+                label = fontSizeLabel,
                 selected = false,
                 onClick = onCycleFontSize,
             )
@@ -876,7 +848,7 @@ private fun QuranBookPagerView(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ControlChip(
-                label = "< Prev Page",
+                label = "‹ Prev",
                 selected = false,
                 onClick = {
                     val prev = (pagerState.currentPage - 1).coerceAtLeast(0)
@@ -889,7 +861,7 @@ private fun QuranBookPagerView(
                 color = colors.textMuted,
             )
             ControlChip(
-                label = "Next Page >",
+                label = "Next ›",
                 selected = false,
                 onClick = {
                     val next = (pagerState.currentPage + 1).coerceAtMost(bookPages.lastIndex)
@@ -1104,7 +1076,7 @@ private fun MushafPagerView(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ControlChip(
-                label = "< Prev Page",
+                label = "‹ Prev",
                 selected = false,
                 onClick = {
                     val prev = (pagerState.currentPage - 1).coerceAtLeast(0)
@@ -1117,7 +1089,7 @@ private fun MushafPagerView(
                 color = colors.textMuted,
             )
             ControlChip(
-                label = "Next Page >",
+                label = "Next ›",
                 selected = false,
                 onClick = {
                     val next = (pagerState.currentPage + 1).coerceAtMost(603)
@@ -1155,16 +1127,18 @@ private fun SurahBannerCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Surah ${surah.id}  •  ${surah.nameEnglish}",
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                             color = colors.goldAccent,
+                            maxLines = 1,
                         )
                         Text(
                             text = "${surah.meaning}  •  ${surah.ayahCount} ayahs",
                             style = MaterialTheme.typography.labelMedium,
                             color = colors.textMuted,
+                            maxLines = 1,
                         )
                     }
                     Surface(
@@ -1172,7 +1146,7 @@ private fun SurahBannerCard(
                         color = if (isPlayingThisSurah) colors.primaryGreen else colors.surface,
                         border = BorderStroke(1.dp, colors.goldAccent.copy(alpha = 0.6f)),
                         modifier = Modifier
-                            .defaultMinSize(minHeight = 42.dp)
+                            .defaultMinSize(minWidth = 92.dp, minHeight = 40.dp)
                             .clip(RoundedCornerShape(50))
                             .clickable(onClick = onPlaySurah),
                     ) {
@@ -1191,6 +1165,8 @@ private fun SurahBannerCard(
                                 text = if (isPlayingThisSurah) "Pause" else "Recite",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = if (isPlayingThisSurah) colors.background else colors.goldAccent,
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         }
                     }

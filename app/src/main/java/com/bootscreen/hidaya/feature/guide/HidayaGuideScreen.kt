@@ -226,7 +226,7 @@ fun HidayaGuideScreen(
                 }
             }
             Text(
-                text = "Hidaya AI",
+                text = "Hidaya Guide",
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
                 color = colors.textPrimary,

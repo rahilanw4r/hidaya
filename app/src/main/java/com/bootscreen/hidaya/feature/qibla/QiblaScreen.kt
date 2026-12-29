@@ -187,7 +187,7 @@ fun QiblaScreen(
                 }
             }
 
-            HidayaBrandFooter()
+            Spacer(modifier = Modifier.height(com.bootscreen.hidaya.core.designsystem.components.LocalScaffoldBottomPadding.current + 20.dp))
         }
     }
 }
