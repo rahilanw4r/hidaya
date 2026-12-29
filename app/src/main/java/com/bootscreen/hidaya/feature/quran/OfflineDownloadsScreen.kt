@@ -198,8 +198,13 @@ private fun StudyPackCard(
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.textPrimary,
                     )
+                    val conciseSubtitle = when (pack.id) {
+                        "tajweed_uthmani" -> "Colour-coded Uthmani script"
+                        "mushaf_madani_lines" -> "604-page Madani layout"
+                        else -> pack.subtitle
+                    }
                     Text(
-                        text = "${pack.subtitle} (${pack.sizeLabel})",
+                        text = "$conciseSubtitle (${pack.sizeLabel})",
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.textMuted,
                     )
@@ -307,11 +312,13 @@ private fun TranslationPackCard(
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.textPrimary,
                     )
-                    Text(
-                        text = pack.author,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = colors.textMuted,
-                    )
+                    if (pack.author.isNotBlank() && !pack.author.equals(pack.name, ignoreCase = true)) {
+                        Text(
+                            text = pack.author,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = colors.textMuted,
+                        )
+                    }
                 }
 
                 when {

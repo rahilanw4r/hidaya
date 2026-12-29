@@ -513,124 +513,10 @@ fun SettingsScreen(
                     onClick = { activeSheet = SettingsSheet.ADHAN_MODE },
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
-                var testAudioPlaying by remember { mutableStateOf(false) }
-                androidx.compose.runtime.DisposableEffect(Unit) {
-                    onDispose {
-                        com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.stopTestPreview()
-                    }
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = colors.surfaceHigh,
-                        modifier = Modifier.size(38.dp),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = if (testAudioPlaying) IslamicIcons.BellOff else IslamicIcons.Bell,
-                                contentDescription = null,
-                                tint = colors.primaryGreen,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Text(
-                            text = "Test notification",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = colors.textPrimary,
-                            maxLines = 1,
-                        )
-                        Text(
-                            text = if (testAudioPlaying) {
-                                "Preview playing..."
-                            } else {
-                                "Preview your selected alert style"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = colors.textMuted,
-                            maxLines = 1,
-                        )
-                    }
-                    if (testAudioPlaying) {
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = colors.goldAccent.copy(alpha = 0.18f),
-                            border = BorderStroke(1.dp, colors.goldAccent),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .clickable {
-                                    com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.stopTestPreview()
-                                    testAudioPlaying = false
-                                },
-                        ) {
-                            Text(
-                                text = "Stop",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.goldAccent,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                            )
-                        }
-                    } else {
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = colors.primaryGreen.copy(alpha = 0.18f),
-                            border = BorderStroke(1.dp, colors.primaryGreen),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .clickable {
-                                    ensureNotificationPermissionThen {
-                                        val sent = com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.showTestNotification(
-                                            context = context,
-                                            alertMode = prefs.adhanAlertMode,
-                                            onPlaybackComplete = { testAudioPlaying = false },
-                                        )
-                                        if (sent && (prefs.adhanAlertMode == AdhanAlertMode.SOUND || prefs.adhanAlertMode == AdhanAlertMode.ALARM)) {
-                                            testAudioPlaying = true
-                                        }
-                                        val message = if (sent) {
-                                            when (prefs.adhanAlertMode) {
-                                                AdhanAlertMode.SOUND -> "Playing Adhan preview"
-                                                AdhanAlertMode.ALARM -> "Playing Alarm preview"
-                                                AdhanAlertMode.VIBRATE -> "Test vibrate notification sent"
-                                                AdhanAlertMode.SILENT -> "Test silent notification sent"
-                                            }
-                                        } else {
-                                            "Notification permission is blocked. Enable it in Settings."
-                                        }
-                                        android.widget.Toast.makeText(
-                                            context,
-                                            message,
-                                            android.widget.Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                                },
-                        ) {
-                            Text(
-                                text = "Test",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.selectedAccentText,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                            )
-                        }
-                    }
-                }
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
                     icon = IslamicIcons.Bell,
                     title = stringResource(R.string.quran_reminders_title),
-                    subtitle = "Quiet hours & daily reminder count",
+                    subtitle = "Daily verse schedule & frequency",
                     onClick = onOpenQuranReminders,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
@@ -836,15 +722,98 @@ fun SettingsScreen(
                         }
                     },
                 )
-                SettingsSheet.ADHAN_MODE -> OptionsSheetContent(
-                    title = stringResource(R.string.settings_adhan_mode),
-                    options = AdhanAlertMode.entries.map { mode ->
-                        PickerOption(mode.label, prefs.adhanAlertMode == mode) {
-                            viewModel.setAdhanAlertMode(mode)
-                            activeSheet = null
+                SettingsSheet.ADHAN_MODE -> {
+                    var testAudioPlaying by remember { mutableStateOf(false) }
+                    androidx.compose.runtime.DisposableEffect(Unit) {
+                        onDispose {
+                            com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.stopTestPreview()
                         }
-                    },
-                )
+                    }
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        OptionsSheetContent(
+                            title = stringResource(R.string.settings_adhan_mode),
+                            options = AdhanAlertMode.entries.map { mode ->
+                                PickerOption(mode.label, prefs.adhanAlertMode == mode) {
+                                    viewModel.setAdhanAlertMode(mode)
+                                }
+                            },
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 20.dp)
+                                .padding(bottom = 12.dp),
+                            horizontalArrangement = Arrangement.Start,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (testAudioPlaying) {
+                                    colors.goldAccent.copy(alpha = 0.18f)
+                                } else {
+                                    colors.primaryGreen.copy(alpha = 0.18f)
+                                },
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (testAudioPlaying) colors.goldAccent else colors.primaryGreen,
+                                ),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable {
+                                        if (testAudioPlaying) {
+                                            com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.stopTestPreview()
+                                            testAudioPlaying = false
+                                        } else {
+                                            ensureNotificationPermissionThen {
+                                                val sent = com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.showTestNotification(
+                                                    context = context,
+                                                    alertMode = prefs.adhanAlertMode,
+                                                    onPlaybackComplete = { testAudioPlaying = false },
+                                                )
+                                                if (sent && (prefs.adhanAlertMode == AdhanAlertMode.SOUND || prefs.adhanAlertMode == AdhanAlertMode.ALARM)) {
+                                                    testAudioPlaying = true
+                                                }
+                                                val message = if (sent) {
+                                                    when (prefs.adhanAlertMode) {
+                                                        AdhanAlertMode.SOUND -> "Playing Adhan preview"
+                                                        AdhanAlertMode.ALARM -> "Playing Alarm preview"
+                                                        AdhanAlertMode.VIBRATE -> "Test vibrate notification sent"
+                                                        AdhanAlertMode.SILENT -> "Test silent notification sent"
+                                                    }
+                                                } else {
+                                                    "Notification permission is blocked. Enable it in Settings."
+                                                }
+                                                android.widget.Toast.makeText(
+                                                    context,
+                                                    message,
+                                                    android.widget.Toast.LENGTH_SHORT,
+                                                ).show()
+                                            }
+                                        }
+                                    },
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = if (testAudioPlaying) IslamicIcons.BellOff else IslamicIcons.Bell,
+                                        contentDescription = null,
+                                        tint = if (testAudioPlaying) colors.goldAccent else colors.selectedAccentText,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                    Text(
+                                        text = if (testAudioPlaying) "Stop preview" else "Test notification",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (testAudioPlaying) colors.goldAccent else colors.selectedAccentText,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 SettingsSheet.AUDIO_QUALITY -> OptionsSheetContent(
                     title = stringResource(R.string.settings_audio_quality),
                     options = AudioQuality.entries.map { quality ->
