@@ -217,6 +217,7 @@ fun IslamicAppShell(
                     onOpenSalahGuide = { navController.navigate(AppRoutes.SALAH_GUIDE) },
                     onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                     onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
+                    onOpenCalendar = { navController.navigate(AppRoutes.hijriCalendar(ramadanTab = false)) },
                 )
             }
             composable(BottomNavDestination.QURAN.route) {
@@ -306,7 +307,30 @@ fun IslamicAppShell(
                 QiblaScreen()
             }
             composable(AppRoutes.HIDAYA_GUIDE) {
-                HidayaGuideScreen(onBack = { navController.popBackStack() })
+                HidayaGuideScreen(
+                    onBack = { navController.popBackStack() },
+                    onOpenQuran = {
+                        navController.navigate(BottomNavDestination.QURAN.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onOpenQuranSurah = { surahId, ayahNumber ->
+                        navController.navigate(AppRoutes.quranReaderSurah(surahId, ayahNumber))
+                    },
+                    onOpenHadithBooks = {
+                        navController.navigate(BottomNavDestination.BOOKS.route) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onOpenHadithCollection = { collectionId ->
+                        navController.navigate(AppRoutes.hadithChapters(collectionId))
+                    },
+                    onOpenHadithReader = { collectionId, chapterNumber, hadithNumber ->
+                        navController.navigate(
+                            AppRoutes.hadithReader(collectionId, chapterNumber, hadithNumber),
+                        )
+                    },
+                )
             }
             composable(AppRoutes.SETTINGS) {
                 SettingsScreen(

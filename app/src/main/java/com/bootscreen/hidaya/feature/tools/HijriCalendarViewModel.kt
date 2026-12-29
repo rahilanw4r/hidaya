@@ -100,11 +100,22 @@ class HijriCalendarViewModel @Inject constructor(
                 )
                 _uiState.update { state ->
                     val adj = prefs.hijriAdjustmentDays
-                    val nextGrid = if (adj != state.hijriAdjustmentDays) {
+                    val localToday = LocalDate.now(zoneId)
+                    val shouldRecenter = adj != state.hijriAdjustmentDays || zoneId != state.zoneId
+                    val (targetHijriYear, targetHijriMonth) = if (shouldRecenter) {
+                        IslamicCalendarProvider.currentHijriYearMonth(
+                            today = localToday,
+                            adjustmentDays = adj,
+                        )
+                    } else {
+                        state.grid.hijriYear to state.grid.hijriMonth
+                    }
+                    val nextGrid = if (shouldRecenter) {
                         runCatching {
                             IslamicCalendarProvider.buildHijriMonth(
-                                hijriYear = state.grid.hijriYear,
-                                hijriMonth = state.grid.hijriMonth,
+                                hijriYear = targetHijriYear,
+                                hijriMonth = targetHijriMonth,
+                                today = localToday,
                                 adjustmentDays = adj,
                             )
                         }.getOrDefault(state.grid)
