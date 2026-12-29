@@ -145,7 +145,7 @@ fun MiniPlayerBar(
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onTogglePlayPause, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = onTogglePlayPause, modifier = Modifier.size(48.dp)) {
                         if (playbackState.isBuffering) {
                             CircularProgressIndicator(
                                 color = colors.goldAccent,
@@ -161,7 +161,7 @@ fun MiniPlayerBar(
                             )
                         }
                     }
-                    IconButton(onClick = onSkipNext, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = onSkipNext, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = IslamicIcons.SkipNext,
                             contentDescription = "Next surah",
@@ -169,7 +169,7 @@ fun MiniPlayerBar(
                             modifier = Modifier.size(18.dp),
                         )
                     }
-                    IconButton(onClick = onClose, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = IslamicIcons.Close,
                             contentDescription = "Stop and close player",

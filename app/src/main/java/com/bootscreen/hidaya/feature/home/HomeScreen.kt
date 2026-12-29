@@ -2494,7 +2494,7 @@ private fun DailyAyahCard(
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     androidx.compose.material3.IconButton(
                         onClick = onOpenReminders,
-                        modifier = Modifier.size(38.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = IslamicIcons.Bell,
@@ -2505,7 +2505,7 @@ private fun DailyAyahCard(
                     }
                     androidx.compose.material3.IconButton(
                         onClick = onRefresh,
-                        modifier = Modifier.size(38.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = IslamicIcons.Refresh,

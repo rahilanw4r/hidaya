@@ -264,7 +264,7 @@ private fun SukoonDuaCard(
                     modifier = Modifier.weight(1f),
                 )
                 Row {
-                    IconButton(onClick = onCopy, modifier = Modifier.size(34.dp)) {
+                    IconButton(onClick = onCopy, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = IslamicIcons.Copy,
                             contentDescription = "Copy dua",
@@ -272,7 +272,7 @@ private fun SukoonDuaCard(
                             modifier = Modifier.size(17.dp),
                         )
                     }
-                    IconButton(onClick = onShare, modifier = Modifier.size(34.dp)) {
+                    IconButton(onClick = onShare, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = IslamicIcons.Share,
                             contentDescription = "Share dua",

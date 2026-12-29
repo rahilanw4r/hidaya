@@ -354,7 +354,7 @@ private fun HisnulChapterCard(
                                     )
                                 }
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    IconButton(onClick = { onCopy(item) }, modifier = Modifier.size(34.dp)) {
+                                    IconButton(onClick = { onCopy(item) }, modifier = Modifier.size(48.dp)) {
                                         Icon(
                                             imageVector = IslamicIcons.Copy,
                                             contentDescription = "Copy supplication",
@@ -362,7 +362,7 @@ private fun HisnulChapterCard(
                                             modifier = Modifier.size(17.dp),
                                         )
                                     }
-                                    IconButton(onClick = { onShare(item) }, modifier = Modifier.size(34.dp)) {
+                                    IconButton(onClick = { onShare(item) }, modifier = Modifier.size(48.dp)) {
                                         Icon(
                                             imageVector = IslamicIcons.Share,
                                             contentDescription = "Share supplication",
