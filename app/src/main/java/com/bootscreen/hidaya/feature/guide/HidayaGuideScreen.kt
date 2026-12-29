@@ -33,6 +33,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -64,6 +66,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.bootscreen.hidaya.core.designsystem.components.SUPPORTED_VOICE_LANGUAGES
 import com.bootscreen.hidaya.core.designsystem.components.VoiceSearchButton
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.ArabicTypography
@@ -87,6 +90,7 @@ private data class GuideExchange(
 
 private const val GUIDE_PREFS = "hidaya_guide_prefs"
 private const val KEY_RECENT_QUERIES = "recent_queries"
+private const val KEY_VOICE_LANG_TAG = "voice_lang_tag"
 
 /**
  * Clean Hidaya AI screen with a single bottom input bar (voice + text),
@@ -118,6 +122,14 @@ fun HidayaGuideScreen(
     var inputText by remember { mutableStateOf("") }
     var isThinking by remember { mutableStateOf(false) }
     var showClearAllDialog by remember { mutableStateOf(false) }
+    var showLangMenu by remember { mutableStateOf(false) }
+    var selectedVoiceLangTag by remember {
+        mutableStateOf(prefs.getString(KEY_VOICE_LANG_TAG, null)?.takeIf { it.isNotBlank() })
+    }
+    val activeVoiceLang = remember(selectedVoiceLangTag) {
+        SUPPORTED_VOICE_LANGUAGES.firstOrNull { it.bcp47Tag == selectedVoiceLangTag }
+            ?: SUPPORTED_VOICE_LANGUAGES.first()
+    }
     var conversationContext by remember { mutableStateOf(HidayaConversationContext()) }
     val exchanges = remember { mutableStateListOf<GuideExchange>() }
     val recentSearches = remember {
@@ -652,8 +664,48 @@ fun HidayaGuideScreen(
                         )
                     }
                 }
+                Box {
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = colors.surfaceHigh,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .clickable { showLangMenu = true },
+                    ) {
+                        Text(
+                            text = activeVoiceLang.shortCode,
+                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = colors.goldAccent,
+                            maxLines = 1,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showLangMenu,
+                        onDismissRequest = { showLangMenu = false },
+                    ) {
+                        SUPPORTED_VOICE_LANGUAGES.forEach { lang ->
+                            val selected = lang.bcp47Tag == selectedVoiceLangTag
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = lang.label,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                        color = if (selected) colors.goldAccent else colors.textPrimary,
+                                    )
+                                },
+                                onClick = {
+                                    selectedVoiceLangTag = lang.bcp47Tag
+                                    prefs.edit().putString(KEY_VOICE_LANG_TAG, lang.bcp47Tag.orEmpty()).apply()
+                                    showLangMenu = false
+                                },
+                            )
+                        }
+                    }
+                }
                 VoiceSearchButton(
-                    prompt = "Speak your question",
+                    prompt = "Speak in ${activeVoiceLang.label}",
+                    languageTag = selectedVoiceLangTag,
                     onResult = { spoken ->
                         inputText = spoken
                         send(spoken)
