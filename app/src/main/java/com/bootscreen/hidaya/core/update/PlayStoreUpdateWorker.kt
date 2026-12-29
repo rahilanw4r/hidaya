@@ -1,6 +1,7 @@
 package com.bootscreen.hidaya.core.update
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -73,7 +74,9 @@ class PlayStoreUpdateWorker @AssistedInject constructor(
         return NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
+    @SuppressLint("MissingPermission")
     private fun postUpdateNotification(context: Context, availableVersionCode: Int) {
+        if (!canPostNotifications(context)) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
