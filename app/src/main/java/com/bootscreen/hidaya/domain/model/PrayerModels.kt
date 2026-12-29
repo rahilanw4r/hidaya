@@ -77,8 +77,8 @@ enum class AppLanguage(
  * Streaming and offline audio quality preference.
  */
 enum class AudioQuality(val label: String) {
-    STANDARD("Standard (64 kbps)"),
-    HIGH("High (128 kbps)"),
+    STANDARD("Data Saver"),
+    HIGH("Clear"),
 }
 
 /**

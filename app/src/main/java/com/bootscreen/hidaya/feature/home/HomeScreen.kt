@@ -588,13 +588,13 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.spacedBy(2.dp),
                     ) {
                         Text(
-                            text = "Ask Hidaya AI",
+                            text = "Hidaya Guide",
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                             color = colors.textPrimary,
                             maxLines = 1,
                         )
                         Text(
-                            text = "Quran, Hadith & daily guidance · Voice & text",
+                            text = "Quran, Hadith & daily guidance",
                             style = MaterialTheme.typography.bodySmall,
                             color = colors.textMuted,
                             maxLines = 1,
@@ -602,7 +602,7 @@ fun HomeScreen(
                     }
                     Icon(
                         imageVector = IslamicIcons.ChevronRight,
-                        contentDescription = "Open Hidaya AI",
+                        contentDescription = "Open Hidaya Guide",
                         tint = colors.goldAccent,
                         modifier = Modifier.size(18.dp),
                     )
@@ -612,7 +612,7 @@ fun HomeScreen(
             SectionHeader(title = stringResource(R.string.quick_actions))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 QuickActionCard(
                     icon = IslamicIcons.Quran,
@@ -638,7 +638,7 @@ fun HomeScreen(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 QuickActionCard(
                     icon = IslamicIcons.Moon,
@@ -664,7 +664,7 @@ fun HomeScreen(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 QuickActionCard(
                     icon = IslamicIcons.Calendar,
@@ -706,44 +706,90 @@ fun HomeScreen(
                 )
             }
 
-            // Merged single card with clean segmented toggle: Daily Ayah | Daily Dhikr
+            // Merged single card with clean segmented toggle: Daily Ayah | Daily Dhikr + Language pill
             var dailyTab by remember { mutableStateOf(0) }
+            val dailyCardPrefs = remember {
+                context.getSharedPreferences("hidaya_daily_card_prefs", android.content.Context.MODE_PRIVATE)
+            }
+            var dailyCardLang by remember {
+                mutableStateOf(dailyCardPrefs.getString("language", "English") ?: "English")
+            }
+            var dailyShowPronunciation by remember {
+                mutableStateOf(dailyCardPrefs.getBoolean("show_pronunciation", true))
+            }
+            var showDailyLanguageSheet by remember { mutableStateOf(false) }
+
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = colors.surface,
-                    border = BorderStroke(1.dp, colors.outline),
+                Row(
                     modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = colors.surface,
+                        border = BorderStroke(1.dp, colors.outline),
+                        modifier = Modifier.weight(1f),
                     ) {
-                        listOf("Daily Ayah", "Daily Dhikr").forEachIndexed { index, label ->
-                            val selected = dailyTab == index
-                            Surface(
-                                shape = RoundedCornerShape(50),
-                                color = if (selected) colors.primaryGreen else Color.Transparent,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clip(RoundedCornerShape(50))
-                                    .clickable { dailyTab = index },
-                            ) {
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier.padding(vertical = 8.dp),
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            listOf("Daily Ayah", "Daily Dhikr").forEachIndexed { index, label ->
+                                val selected = dailyTab == index
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = if (selected) colors.primaryGreen else Color.Transparent,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(50))
+                                        .clickable { dailyTab = index },
                                 ) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                                        color = if (selected) colors.onHeroPrimary else colors.textMuted,
-                                        maxLines = 1,
-                                    )
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.padding(vertical = 8.dp),
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                            color = if (selected) colors.onHeroPrimary else colors.textMuted,
+                                            maxLines = 1,
+                                        )
+                                    }
                                 }
                             }
+                        }
+                    }
+
+                    Surface(
+                        shape = RoundedCornerShape(50),
+                        color = colors.surfaceHigh,
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 40.dp)
+                            .clip(RoundedCornerShape(50))
+                            .clickable(role = Role.Button) { showDailyLanguageSheet = true },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(
+                                text = if (dailyCardLang == "Arabic only") "Arabic" else dailyCardLang,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                color = colors.goldAccent,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                            Icon(
+                                imageVector = IslamicIcons.ChevronDown,
+                                contentDescription = "Choose Daily card language",
+                                tint = colors.goldAccent,
+                                modifier = Modifier.size(14.dp),
+                            )
                         }
                     }
                 }
@@ -752,17 +798,39 @@ fun HomeScreen(
                     uiState.dailyAyah?.let { ayah ->
                         DailyAyahCard(
                             ayah = ayah,
+                            selectedLanguage = dailyCardLang,
+                            showPronunciation = dailyShowPronunciation,
                             isPlaying = uiState.isDailyAyahPlaying,
                             onPlayToggle = viewModel::toggleDailyAyahPlayback,
                             onBookmarkToggle = viewModel::toggleDailyAyahBookmark,
                             onShare = {
-                                viewModel.dailyAyahShareText()?.let { text ->
-                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                                        type = "text/plain"
-                                        putExtra(Intent.EXTRA_TEXT, text)
+                                val text = buildString {
+                                    appendLine(ayah.textArabic)
+                                    if (dailyCardLang != "Arabic only") {
+                                        if (dailyShowPronunciation && !ayah.transliteration.isNullOrBlank()) {
+                                            appendLine()
+                                            appendLine(ayah.transliteration)
+                                        }
+                                        val localized = ayah.localizedTranslation?.takeIf {
+                                            it.isNotBlank() && it != ayah.translationEnglish
+                                        }
+                                        val body = if (dailyCardLang != "English" && localized != null) {
+                                            localized
+                                        } else {
+                                            ayah.translationEnglish
+                                        }
+                                        appendLine()
+                                        appendLine("\"$body\"")
                                     }
-                                    context.startActivity(Intent.createChooser(shareIntent, "Share Daily Ayah"))
+                                    appendLine()
+                                    appendLine("— Surah ${ayah.surahNameEnglish} (${ayah.surahId}:${ayah.ayahNumber})")
+                                    append("Shared from Hidaya")
                                 }
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, text)
+                                }
+                                context.startActivity(Intent.createChooser(shareIntent, "Share Daily Ayah"))
                             },
                             onOpenInQuran = { onOpenQuranReader(ayah.surahId, ayah.ayahNumber) },
                             onRefresh = viewModel::refreshDailyAyah,
@@ -772,6 +840,8 @@ fun HomeScreen(
                 } else {
                     SmartDailyDhikrCard(
                         zoneId = uiState.zoneId,
+                        selectedLanguage = dailyCardLang,
+                        showPronunciation = dailyShowPronunciation,
                         onOpenTasbih = onOpenTasbih,
                         onShare = { text ->
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
@@ -781,6 +851,108 @@ fun HomeScreen(
                             context.startActivity(Intent.createChooser(shareIntent, "Share Daily Dhikr"))
                         },
                     )
+                }
+            }
+
+            if (showDailyLanguageSheet) {
+                ModalBottomSheet(
+                    onDismissRequest = { showDailyLanguageSheet = false },
+                    containerColor = colors.surface,
+                    contentColor = colors.textPrimary,
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .verticalScroll(rememberScrollState())
+                            .navigationBarsPadding()
+                            .padding(horizontal = 20.dp)
+                            .padding(bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Text(
+                            text = "Daily Card Language",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = colors.textPrimary,
+                        )
+                        if (dailyCardLang != "Arabic only") {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = colors.surfaceHigh,
+                                border = BorderStroke(1.dp, colors.outline),
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable {
+                                            val next = !dailyShowPronunciation
+                                            dailyShowPronunciation = next
+                                            dailyCardPrefs.edit().putBoolean("show_pronunciation", next).apply()
+                                        }
+                                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "Show pronunciation",
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = colors.textPrimary,
+                                    )
+                                    androidx.compose.material3.Switch(
+                                        checked = dailyShowPronunciation,
+                                        onCheckedChange = { checked ->
+                                            dailyShowPronunciation = checked
+                                            dailyCardPrefs.edit().putBoolean("show_pronunciation", checked).apply()
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                        listOf("Arabic only", "English", "Hindi", "Hinglish", "Urdu", "Bengali").forEach { lang ->
+                            val selected = dailyCardLang == lang
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = if (selected) colors.deepGreen else colors.surfaceHigh,
+                                border = BorderStroke(
+                                    1.dp,
+                                    if (selected) colors.goldAccent.copy(alpha = 0.7f) else colors.outline,
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        dailyCardLang = lang
+                                        dailyCardPrefs.edit().putString("language", lang).apply()
+                                        showDailyLanguageSheet = false
+                                    },
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 13.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = lang,
+                                        style = MaterialTheme.typography.bodyLarge.copy(
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                        ),
+                                        color = if (selected) colors.goldAccent else colors.textPrimary,
+                                    )
+                                    if (selected) {
+                                        Icon(
+                                            imageVector = IslamicIcons.CheckCircle,
+                                            contentDescription = null,
+                                            tint = colors.goldAccent,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
                 }
@@ -1255,17 +1427,28 @@ private fun HomeLocationTopBar(
             }
         }
 
-        IconButton(
-            onClick = onClickMenu,
+        Column(
             modifier = Modifier
-                .padding(start = 8.dp)
-                .size(40.dp),
+                .padding(start = 6.dp)
+                .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button, onClick = onClickMenu)
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
             Icon(
                 imageVector = IslamicIcons.Menu,
                 contentDescription = "Open menu",
                 tint = colors.textPrimary,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(22.dp),
+            )
+            Text(
+                text = "Menu",
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                color = colors.textMuted,
+                maxLines = 1,
+                softWrap = false,
             )
         }
     }
@@ -1807,12 +1990,12 @@ private fun QuickActionCard(
     ) {
         Column(
             modifier = Modifier
-                .defaultMinSize(minHeight = 82.dp)
-                .padding(horizontal = 8.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+                .defaultMinSize(minHeight = 72.dp)
+                .padding(horizontal = 7.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(9.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = colors.surfaceHigh,
             ) {
                 Icon(
@@ -1820,16 +2003,16 @@ private fun QuickActionCard(
                     contentDescription = null,
                     tint = colors.goldAccent,
                     modifier = Modifier
-                        .padding(6.dp)
-                        .size(16.dp),
+                        .padding(5.dp)
+                        .size(15.dp),
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.titleSmall.copy(
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
                         letterSpacing = (-0.2).sp,
                     ),
                     color = colors.textPrimary,
@@ -1839,8 +2022,8 @@ private fun QuickActionCard(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 10.5.sp,
-                        letterSpacing = (-0.2).sp,
+                        fontSize = 11.sp,
+                        letterSpacing = (-0.25).sp,
                     ),
                     color = colors.textMuted,
                     maxLines = 1,
@@ -2253,6 +2436,8 @@ private fun HomeContinueReadingCard(
 @Composable
 private fun DailyAyahCard(
     ayah: DailyAyah,
+    selectedLanguage: String,
+    showPronunciation: Boolean,
     isPlaying: Boolean,
     onPlayToggle: () -> Unit,
     onBookmarkToggle: () -> Unit,
@@ -2360,34 +2545,53 @@ private fun DailyAyahCard(
                 )
             }
 
-            ayah.transliteration?.takeIf { it.isNotBlank() }?.let { translit ->
-                Text(
-                    text = translit,
-                    style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-                    color = colors.goldAccent.copy(alpha = 0.9f),
-                )
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = ayah.translationEnglish,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.textMuted,
-                )
-                ayah.localizedTranslation?.takeIf {
-                    it.isNotBlank() && it != ayah.translationEnglish
-                }?.let { localText ->
-                    Text(
-                        text = localText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = colors.textPrimary,
-                    )
-                    ayah.localizedTranslationSource?.takeIf { it.isNotBlank() }?.let { src ->
+            if (selectedLanguage != "Arabic only") {
+                if (showPronunciation) {
+                    ayah.transliteration?.takeIf { it.isNotBlank() }?.let { translit ->
                         Text(
-                            text = stringResource(R.string.daily_ayah_translation_src, src),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = colors.textMuted.copy(alpha = 0.8f),
+                            text = translit,
+                            style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                            color = colors.goldAccent.copy(alpha = 0.9f),
                         )
+                    }
+                }
+
+                val isRtlLanguage = selectedLanguage == "Urdu"
+                val localizedMatch = ayah.localizedTranslation?.takeIf {
+                    it.isNotBlank() && it != ayah.translationEnglish
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (selectedLanguage != "English" && localizedMatch != null) {
+                        CompositionLocalProvider(
+                            LocalLayoutDirection provides if (isRtlLanguage) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                        ) {
+                            Text(
+                                text = localizedMatch,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textPrimary,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        ayah.localizedTranslationSource?.takeIf { it.isNotBlank() }?.let { src ->
+                            Text(
+                                text = stringResource(R.string.daily_ayah_translation_src, src),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.textMuted.copy(alpha = 0.8f),
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = ayah.translationEnglish,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = colors.textMuted,
+                        )
+                        if (selectedLanguage != "English") {
+                            Text(
+                                text = "Showing English",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = colors.goldAccent.copy(alpha = 0.85f),
+                            )
+                        }
                     }
                 }
             }
@@ -2522,12 +2726,15 @@ private data class SmartDhikrEntry(
     val arabic: String,
     val transliteration: String,
     val translation: String,
+    val translationsByLang: Map<String, String> = emptyMap(),
     val reference: String,
 )
 
 @Composable
 private fun SmartDailyDhikrCard(
     zoneId: ZoneId,
+    selectedLanguage: String,
+    showPronunciation: Boolean,
     onOpenTasbih: () -> Unit,
     onShare: (String) -> Unit,
 ) {
@@ -2541,6 +2748,12 @@ private fun SmartDailyDhikrCard(
                 arabic = "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ",
                 transliteration = "Allahumma salli wa sallim 'ala nabiyyina Muhammad",
                 translation = "O Allah, send peace and blessings upon our Prophet Muhammad.",
+                translationsByLang = mapOf(
+                    "Hindi" to "ऐ अल्लाह, हमारे नबी मुहम्मद पर रहमत और सलाम नाज़िल फ़रमा।",
+                    "Hinglish" to "Aye Allah, hamare Nabi Muhammad par rehmat aur salam nazil farma.",
+                    "Urdu" to "اے اللہ! ہمارے نبی محمد ﷺ پر رحمت اور سلام نازل فرما۔",
+                    "Bengali" to "হে আল্লাহ, আমাদের নবী মুহাম্মদের উপর শান্তি ও রহমত বর্ষণ করুন।",
+                ),
                 reference = "Friday Sunnah Remembrance",
             )
             hour in 4..11 -> SmartDhikrEntry(
@@ -2548,6 +2761,12 @@ private fun SmartDailyDhikrCard(
                 arabic = "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ",
                 transliteration = "Asbahna wa asbahal-mulku lillah, wal-hamdu lillah",
                 translation = "We have reached the morning and all sovereignty belongs to Allah, and all praise is for Allah.",
+                translationsByLang = mapOf(
+                    "Hindi" to "हमने सुबह की और सारी बादशाहत अल्लाह ही की है, और तमाम तारीफ़ अल्लाह के लिए है।",
+                    "Hinglish" to "Humne subah ki aur sari badshahat Allah hi ki hai, aur tamam tareef Allah ke liye hai.",
+                    "Urdu" to "ہم نے صبح کی اور ساری بادشاہت اللہ ہی کی ہے، اور تمام تعریفیں اللہ کے لیے ہیں۔",
+                    "Bengali" to "আমরা সকালে উপনীত হয়েছি এবং সমস্ত সার্বভৌমত্ব আল্লাহরই, এবং সমস্ত প্রশংসা আল্লাহর জন্য।",
+                ),
                 reference = "Sahih Muslim 2723",
             )
             hour in 12..18 -> SmartDhikrEntry(
@@ -2555,6 +2774,12 @@ private fun SmartDailyDhikrCard(
                 arabic = "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ",
                 transliteration = "Amsayna wa amsal-mulku lillah, wal-hamdu lillah",
                 translation = "We have reached the evening and all sovereignty belongs to Allah, and all praise is for Allah.",
+                translationsByLang = mapOf(
+                    "Hindi" to "हमने शाम की और सारी बादशाहत अल्लाह ही की है, और तमाम तारीफ़ अल्लाह के लिए है।",
+                    "Hinglish" to "Humne shaam ki aur sari badshahat Allah hi ki hai, aur tamam tareef Allah ke liye hai.",
+                    "Urdu" to "ہم نے شام کی اور ساری بادشاہت اللہ ہی کی ہے، اور تمام تعریفیں اللہ کے لیے ہیں۔",
+                    "Bengali" to "আমরা সন্ধ্যায় উপনীত হয়েছি এবং সমস্ত সার্বভৌমত্ব আল্লাহরই, এবং সমস্ত প্রশংসা আল্লাহর জন্য।",
+                ),
                 reference = "Sahih Muslim 2723",
             )
             else -> SmartDhikrEntry(
@@ -2562,10 +2787,25 @@ private fun SmartDailyDhikrCard(
                 arabic = "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
                 transliteration = "Bismika Allahumma amutu wa ahya",
                 translation = "In Your name, O Allah, I die and I live.",
+                translationsByLang = mapOf(
+                    "Hindi" to "ऐ अल्लाह, मैं तेरे नाम के साथ मरता (सोता) हूँ और जीता (जागता) हूँ।",
+                    "Hinglish" to "Aye Allah, main tere naam ke saath marta (sota) hoon aur jeeta (jaagta) hoon.",
+                    "Urdu" to "اے اللہ! میں تیرے نام کے ساتھ مرتا ہوں اور زندہ ہوتا ہوں۔",
+                    "Bengali" to "হে আল্লাহ, আপনার নামেই আমি মৃত্যুবরণ করি এবং জীবিত হই।",
+                ),
                 reference = "Sahih al-Bukhari 6324",
             )
         }
     }
+    val resolvedDhikrTranslation = when (selectedLanguage) {
+        "Arabic only" -> null
+        "English" -> entry.translation
+        else -> entry.translationsByLang[selectedLanguage] ?: entry.translation
+    }
+    val isDhikrFallback = selectedLanguage != "Arabic only" &&
+        selectedLanguage != "English" &&
+        selectedLanguage !in entry.translationsByLang
+    val isDhikrRtl = selectedLanguage == "Urdu"
 
     Surface(
         shape = RoundedCornerShape(20.dp),
@@ -2610,17 +2850,35 @@ private fun SmartDailyDhikrCard(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            Text(
-                text = entry.transliteration,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.selectedAccentText,
-                fontStyle = FontStyle.Italic,
-            )
-            Text(
-                text = entry.translation,
-                style = MaterialTheme.typography.bodySmall,
-                color = colors.textMuted,
-            )
+            if (selectedLanguage != "Arabic only") {
+                if (showPronunciation) {
+                    Text(
+                        text = entry.transliteration,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.selectedAccentText,
+                        fontStyle = FontStyle.Italic,
+                    )
+                }
+                resolvedDhikrTranslation?.let { body ->
+                    CompositionLocalProvider(
+                        LocalLayoutDirection provides if (isDhikrRtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                    ) {
+                        Text(
+                            text = body,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.textMuted,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    if (isDhikrFallback) {
+                        Text(
+                            text = "Showing English",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colors.goldAccent.copy(alpha = 0.85f),
+                        )
+                    }
+                }
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -2637,7 +2895,22 @@ private fun SmartDailyDhikrCard(
                 ) {
                     IconButton(
                         onClick = {
-                            onShare("${entry.arabic}\n\n${entry.transliteration}\n${entry.translation}\n— ${entry.reference} (Hidaya)")
+                            val shareText = buildString {
+                                appendLine(entry.arabic)
+                                if (selectedLanguage != "Arabic only") {
+                                    if (showPronunciation) {
+                                        appendLine()
+                                        appendLine(entry.transliteration)
+                                    }
+                                    resolvedDhikrTranslation?.let {
+                                        appendLine()
+                                        appendLine(it)
+                                    }
+                                }
+                                appendLine()
+                                append("— ${entry.reference} (Hidaya)")
+                            }
+                            onShare(shareText)
                         },
                         modifier = Modifier.size(36.dp),
                     ) {

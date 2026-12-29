@@ -136,6 +136,9 @@ fun QuranReaderScreen(
     var didScrollToInitial by remember(uiState.initialTargetSurahId, uiState.initialTargetAyahNumber) {
         mutableStateOf(false)
     }
+    var showModeSheet by remember { mutableStateOf(false) }
+    var showLanguageSheet by remember { mutableStateOf(false) }
+    var showFontSheet by remember { mutableStateOf(false) }
     var showRiwayahSheet by remember { mutableStateOf(false) }
     var showReciterSheet by remember { mutableStateOf(false) }
 
@@ -230,26 +233,11 @@ fun QuranReaderScreen(
                 mode = uiState.mode,
                 showTranslation = uiState.showTranslation,
                 activeLanguage = uiState.activeTranslationLanguage,
-                isTajweedDownloaded = uiState.isTajweedDownloaded,
-                showTajweedColors = uiState.showTajweedColors,
-                fontSizeSp = uiState.arabicFontSizeSp,
-                selectedRiwayah = uiState.selectedRiwayah,
                 isLoadingRiwayah = uiState.isLoadingRiwayah,
-                isAudioPlaying = uiState.isAudioPlaying,
-                reciterName = uiState.selectedReciter.name,
-                onSelectMode = viewModel::setMode,
-                onToggleTranslation = viewModel::toggleTranslation,
-                onToggleTajweed = {
-                    if (uiState.isTajweedDownloaded) {
-                        viewModel.toggleTajweedColors()
-                    } else {
-                        onOpenDownloads()
-                    }
-                },
-                onOpenRiwayahPicker = { showRiwayahSheet = true },
-                onTogglePlayRecitation = viewModel::togglePlayRecitation,
-                onOpenReciterPicker = { showReciterSheet = true },
-                onCycleFontSize = viewModel::cycleFontSize,
+                selectedRiwayahLabel = uiState.selectedRiwayah.label,
+                onOpenModeSheet = { showModeSheet = true },
+                onOpenLanguageSheet = { showLanguageSheet = true },
+                onOpenFontSheet = { showFontSheet = true },
             )
 
             when (uiState.mode) {
@@ -347,6 +335,406 @@ fun QuranReaderScreen(
                         onPageChanged = viewModel::onMushafPageChanged,
                         onOpenDownloads = onOpenDownloads,
                     )
+                }
+            }
+        }
+    }
+
+    if (showModeSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showModeSheet = false },
+            containerColor = colors.surface,
+            contentColor = colors.textPrimary,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "Reading Mode",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        Triple(QuranReaderMode.AYAH, "Ayah Mode", "Verse-by-verse with translation & audio"),
+                        Triple(QuranReaderMode.BOOK, "Book Mode", "Turnable pages with Arabic & meaning together"),
+                        Triple(QuranReaderMode.MUSHAF, "Mushaf Mode", "Classic 604-page Madani layout"),
+                    ).forEach { (entry, title, desc) ->
+                        val selected = uiState.mode == entry
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) colors.deepGreen else colors.surfaceHigh,
+                            border = BorderStroke(
+                                1.dp,
+                                if (selected) colors.goldAccent.copy(alpha = 0.7f) else colors.outline,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable {
+                                    viewModel.setMode(entry)
+                                    showModeSheet = false
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = title,
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                        color = if (selected) colors.goldAccent else colors.textPrimary,
+                                    )
+                                    Text(
+                                        text = desc,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.textMuted,
+                                    )
+                                }
+                                if (selected) {
+                                    Icon(
+                                        imageVector = IslamicIcons.CheckCircle,
+                                        contentDescription = null,
+                                        tint = colors.goldAccent,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.5f))
+
+                Text(
+                    text = "Qira'at & Reciter",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = colors.textMuted,
+                )
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = colors.surfaceHigh,
+                    border = BorderStroke(1.dp, colors.outline),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            showModeSheet = false
+                            showRiwayahSheet = true
+                        },
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Qira'at / Script", style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+                            Text(uiState.selectedRiwayah.label, style = MaterialTheme.typography.bodySmall, color = colors.goldAccent)
+                        }
+                        Icon(IslamicIcons.ChevronRight, contentDescription = null, tint = colors.textMuted, modifier = Modifier.size(18.dp))
+                    }
+                }
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = colors.surfaceHigh,
+                    border = BorderStroke(1.dp, colors.outline),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable {
+                            showModeSheet = false
+                            showReciterSheet = true
+                        },
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text("Reciter", style = MaterialTheme.typography.titleSmall, color = colors.textPrimary)
+                            Text(uiState.selectedReciter.name, style = MaterialTheme.typography.bodySmall, color = colors.textMuted, maxLines = 1)
+                        }
+                        Icon(IslamicIcons.ChevronRight, contentDescription = null, tint = colors.textMuted, modifier = Modifier.size(18.dp))
+                    }
+                }
+                if (uiState.mode == QuranReaderMode.AYAH && uiState.selectedRiwayah == QuranRiwayah.HAFS) {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (uiState.showTajweedColors) colors.deepGreen else colors.surfaceHigh,
+                        border = BorderStroke(1.dp, if (uiState.showTajweedColors) colors.goldAccent.copy(alpha = 0.6f) else colors.outline),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable {
+                                if (uiState.isTajweedDownloaded) {
+                                    viewModel.toggleTajweedColors()
+                                } else {
+                                    showModeSheet = false
+                                    onOpenDownloads()
+                                }
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = if (uiState.isTajweedDownloaded) {
+                                    if (uiState.showTajweedColors) "Tajweed Colors: On" else "Tajweed Colors: Off"
+                                } else {
+                                    "Download Tajweed Colors"
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                color = if (uiState.showTajweedColors) colors.goldAccent else colors.textPrimary,
+                            )
+                            Icon(
+                                imageVector = if (uiState.isTajweedDownloaded) IslamicIcons.CheckCircle else IslamicIcons.Download,
+                                contentDescription = null,
+                                tint = colors.goldAccent,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showLanguageSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showLanguageSheet = false },
+            containerColor = colors.surface,
+            contentColor = colors.textPrimary,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    text = "Reading Language",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                )
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    item(key = "arabic_only") {
+                        val selected = !uiState.showTranslation
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (selected) colors.deepGreen else colors.surfaceHigh,
+                            border = BorderStroke(
+                                1.dp,
+                                if (selected) colors.goldAccent.copy(alpha = 0.7f) else colors.outline,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable {
+                                    viewModel.selectArabicOnly()
+                                    showLanguageSheet = false
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = "Arabic only",
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = if (selected) colors.goldAccent else colors.textPrimary,
+                                )
+                                if (selected) {
+                                    Icon(
+                                        imageVector = IslamicIcons.CheckCircle,
+                                        contentDescription = null,
+                                        tint = colors.goldAccent,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    items(uiState.translationPacks, key = { it.id }) { pack ->
+                        val isActive = uiState.showTranslation && pack.isEnabled
+                        val isReady = pack.isDownloaded || pack.isBundled
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (isActive) colors.deepGreen else colors.surfaceHigh,
+                            border = BorderStroke(
+                                1.dp,
+                                if (isActive) colors.goldAccent.copy(alpha = 0.7f) else colors.outline,
+                            ),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable {
+                                    viewModel.selectTranslationPack(pack)
+                                    if (isReady) {
+                                        showLanguageSheet = false
+                                    } else {
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar("Downloading ${pack.language}…")
+                                        }
+                                    }
+                                },
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = "Arabic + ${pack.language}",
+                                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                        color = if (isActive) colors.goldAccent else colors.textPrimary,
+                                    )
+                                    Text(
+                                        text = pack.name,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = colors.textMuted,
+                                        maxLines = 1,
+                                    )
+                                }
+                                if (isActive) {
+                                    Icon(
+                                        imageVector = IslamicIcons.CheckCircle,
+                                        contentDescription = null,
+                                        tint = colors.goldAccent,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                } else if (!isReady) {
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = colors.primaryGreen.copy(alpha = 0.16f),
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                        ) {
+                                            Icon(
+                                                imageVector = IslamicIcons.Download,
+                                                contentDescription = null,
+                                                tint = colors.goldAccent,
+                                                modifier = Modifier.size(13.dp),
+                                            )
+                                            Text(
+                                                text = "Download",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = colors.goldAccent,
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showFontSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showFontSheet = false },
+            containerColor = colors.surface,
+            contentColor = colors.textPrimary,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text(
+                    text = "Text Size",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.textPrimary,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    listOf(
+                        "Small" to 24,
+                        "Medium" to 28,
+                        "Large" to 34,
+                        "Extra Large" to 40,
+                    ).forEach { (label, sp) ->
+                        val selected = when (label) {
+                            "Small" -> uiState.arabicFontSizeSp <= 26
+                            "Medium" -> uiState.arabicFontSizeSp in 27..30
+                            "Large" -> uiState.arabicFontSizeSp in 31..36
+                            else -> uiState.arabicFontSizeSp >= 37
+                        }
+                        Surface(
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (selected) colors.primaryGreen else colors.surfaceHigh,
+                            border = BorderStroke(1.dp, if (selected) colors.primaryGreen else colors.outline),
+                            modifier = Modifier
+                                .weight(1f)
+                                .defaultMinSize(minHeight = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .clickable {
+                                    viewModel.setArabicFontSize(sp)
+                                },
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp),
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                        fontSize = 11.5.sp,
+                                    ),
+                                    color = if (selected) colors.onHeroPrimary else colors.textPrimary,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -515,81 +903,107 @@ private fun ReaderControlsBar(
     mode: QuranReaderMode,
     showTranslation: Boolean,
     activeLanguage: String,
-    isTajweedDownloaded: Boolean,
-    showTajweedColors: Boolean,
-    fontSizeSp: Int,
-    selectedRiwayah: QuranRiwayah,
     isLoadingRiwayah: Boolean,
-    isAudioPlaying: Boolean,
-    reciterName: String,
-    onSelectMode: (QuranReaderMode) -> Unit,
-    onToggleTranslation: () -> Unit,
-    onToggleTajweed: () -> Unit,
-    onOpenRiwayahPicker: () -> Unit,
-    onTogglePlayRecitation: () -> Unit,
-    onOpenReciterPicker: () -> Unit,
-    onCycleFontSize: () -> Unit,
+    selectedRiwayahLabel: String,
+    onOpenModeSheet: () -> Unit,
+    onOpenLanguageSheet: () -> Unit,
+    onOpenFontSheet: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 4.dp),
+                .padding(horizontal = 16.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ControlChip(
-                label = reciterName.substringBefore(" "),
-                selected = false,
-                onClick = onOpenReciterPicker,
-            )
-
-            ControlChip(
-                label = if (isLoadingRiwayah) "Loading ${selectedRiwayah.label}..." else "Qira'at: ${selectedRiwayah.label}",
-                selected = selectedRiwayah != QuranRiwayah.HAFS,
-                onClick = onOpenRiwayahPicker,
-            )
-
-            QuranReaderMode.entries.forEach { entry ->
-                val selected = mode == entry
-                ControlChip(
-                    label = entry.label,
-                    selected = selected,
-                    onClick = { onSelectMode(entry) },
-                )
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = colors.surface,
+                border = BorderStroke(1.dp, colors.outline),
+                modifier = Modifier
+                    .weight(1f)
+                    .defaultMinSize(minHeight = 42.dp)
+                    .clip(RoundedCornerShape(50))
+                    .clickable(onClick = onOpenModeSheet),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = mode.label,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        imageVector = IslamicIcons.ChevronDown,
+                        contentDescription = "Choose mode",
+                        tint = colors.goldAccent,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
 
-            if (mode != QuranReaderMode.MUSHAF) {
-                ControlChip(
-                    label = if (showTranslation) "Arabic + $activeLanguage" else "Arabic only",
-                    selected = showTranslation,
-                    onClick = onToggleTranslation,
-                )
-            }
-            if (mode == QuranReaderMode.AYAH && selectedRiwayah == QuranRiwayah.HAFS) {
-                ControlChip(
-                    label = if (isTajweedDownloaded) {
-                        if (showTajweedColors) "Tajweed on" else "Tajweed off"
-                    } else {
-                        "Get Tajweed"
-                    },
-                    selected = showTajweedColors,
-                    onClick = onToggleTajweed,
-                )
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = colors.surface,
+                border = BorderStroke(1.dp, colors.outline),
+                modifier = Modifier
+                    .weight(1.2f)
+                    .defaultMinSize(minHeight = 42.dp)
+                    .clip(RoundedCornerShape(50))
+                    .clickable(onClick = onOpenLanguageSheet),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = if (showTranslation) activeLanguage else "Arabic",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.textPrimary,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        imageVector = IslamicIcons.ChevronDown,
+                        contentDescription = "Choose language",
+                        tint = colors.goldAccent,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
 
-            val fontSizeLabel = when {
-                fontSizeSp <= 26 -> "Small"
-                fontSizeSp <= 32 -> "Medium"
-                else -> "Large"
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = colors.surface,
+                border = BorderStroke(1.dp, colors.outline),
+                modifier = Modifier
+                    .defaultMinSize(minWidth = 56.dp, minHeight = 42.dp)
+                    .clip(RoundedCornerShape(50))
+                    .clickable(onClick = onOpenFontSheet),
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        text = "Aa",
+                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                        color = colors.goldAccent,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
-            ControlChip(
-                label = fontSizeLabel,
-                selected = false,
-                onClick = onCycleFontSize,
-            )
         }
 
         if (isLoadingRiwayah) {
@@ -604,7 +1018,7 @@ private fun ReaderControlsBar(
                     color = colors.goldAccent,
                 )
                 Text(
-                    text = "Loading ${selectedRiwayah.label}...",
+                    text = "Loading $selectedRiwayahLabel...",
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textMuted,
                 )
@@ -684,7 +1098,7 @@ private fun QuranBookPagerView(
             .fillMaxSize()
             .navigationBarsPadding(),
     ) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier
@@ -840,34 +1254,86 @@ private fun QuranBookPagerView(
             }
         }
 
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PagerArrowChip(
+                    label = "Next",
+                    isLeftArrow = true,
+                    enabled = pagerState.currentPage < bookPages.lastIndex,
+                    onClick = {
+                        val next = (pagerState.currentPage + 1).coerceAtMost(bookPages.lastIndex)
+                        scope.launch { pagerState.animateScrollToPage(next) }
+                    },
+                )
+                Text(
+                    text = "Page ${pagerState.currentPage + 1} / ${bookPages.size}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.textMuted,
+                )
+                PagerArrowChip(
+                    label = "Prev",
+                    isLeftArrow = false,
+                    enabled = pagerState.currentPage > 0,
+                    onClick = {
+                        val prev = (pagerState.currentPage - 1).coerceAtLeast(0)
+                        scope.launch { pagerState.animateScrollToPage(prev) }
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PagerArrowChip(
+    label: String,
+    isLeftArrow: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    val contentColor = if (enabled) colors.textPrimary else colors.textMuted.copy(alpha = 0.45f)
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = colors.surface,
+        border = BorderStroke(1.dp, if (enabled) colors.outline else colors.outline.copy(alpha = 0.4f)),
+        modifier = Modifier
+            .defaultMinSize(minWidth = 88.dp, minHeight = 44.dp)
+            .clip(RoundedCornerShape(50))
+            .clickable(enabled = enabled, onClick = onClick),
+    ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
         ) {
-            ControlChip(
-                label = "‹ Prev",
-                selected = false,
-                onClick = {
-                    val prev = (pagerState.currentPage - 1).coerceAtLeast(0)
-                    scope.launch { pagerState.animateScrollToPage(prev) }
-                },
-            )
-            Text(
-                text = "Page ${pagerState.currentPage + 1} / ${bookPages.size}",
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.textMuted,
-            )
-            ControlChip(
-                label = "Next ›",
-                selected = false,
-                onClick = {
-                    val next = (pagerState.currentPage + 1).coerceAtMost(bookPages.lastIndex)
-                    scope.launch { pagerState.animateScrollToPage(next) }
-                },
-            )
+            if (isLeftArrow) {
+                Icon(
+                    imageVector = IslamicIcons.ArrowLeft,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(label, style = MaterialTheme.typography.labelLarge, color = contentColor, maxLines = 1)
+            } else {
+                Text(label, style = MaterialTheme.typography.labelLarge, color = contentColor, maxLines = 1)
+                Spacer(modifier = Modifier.width(6.dp))
+                Icon(
+                    imageVector = IslamicIcons.ArrowLeft,
+                    contentDescription = null,
+                    tint = contentColor,
+                    modifier = Modifier
+                        .size(16.dp)
+                        .graphicsLayer { scaleX = -1f },
+                )
+            }
         }
     }
 }
@@ -938,7 +1404,7 @@ private fun MushafPagerView(
             .fillMaxSize()
             .navigationBarsPadding(),
     ) {
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier
@@ -1068,34 +1534,38 @@ private fun MushafPagerView(
         }
         }
 
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ControlChip(
-                label = "‹ Prev",
-                selected = false,
-                onClick = {
-                    val prev = (pagerState.currentPage - 1).coerceAtLeast(0)
-                    scope.launch { pagerState.animateScrollToPage(prev) }
-                },
-            )
-            Text(
-                text = "Page ${pagerState.currentPage + 1} / 604",
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.textMuted,
-            )
-            ControlChip(
-                label = "Next ›",
-                selected = false,
-                onClick = {
-                    val next = (pagerState.currentPage + 1).coerceAtMost(603)
-                    scope.launch { pagerState.animateScrollToPage(next) }
-                },
-            )
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PagerArrowChip(
+                    label = "Next",
+                    isLeftArrow = true,
+                    enabled = pagerState.currentPage < 603,
+                    onClick = {
+                        val next = (pagerState.currentPage + 1).coerceAtMost(603)
+                        scope.launch { pagerState.animateScrollToPage(next) }
+                    },
+                )
+                Text(
+                    text = "Page ${pagerState.currentPage + 1} / 604",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.textMuted,
+                )
+                PagerArrowChip(
+                    label = "Prev",
+                    isLeftArrow = false,
+                    enabled = pagerState.currentPage > 0,
+                    onClick = {
+                        val prev = (pagerState.currentPage - 1).coerceAtLeast(0)
+                        scope.launch { pagerState.animateScrollToPage(prev) }
+                    },
+                )
+            }
         }
     }
 }
