@@ -148,15 +148,6 @@ fun ToolsHubScreen(
                 title = "Sukoon (Emotional Peace)",
                 subtitle = "Verified Quran & Sunnah duas for anxiety, sadness, anger, patience & calm",
                 onClick = onOpenSukoon,
-                accentGold = true,
-            )
-
-            ToolActionCard(
-                icon = IslamicIcons.Books,
-                title = "Hisnul Muslim (Fortress of the Muslim)",
-                subtitle = "Complete 132 authentic chapters with Arabic, sources, and tap counters",
-                onClick = onOpenHisnulMuslim,
-                accentGold = true,
             )
 
             ToolActionCard(
@@ -219,7 +210,6 @@ fun ToolsHubScreen(
                     "Find nearest mosques with distance and directions"
                 },
                 onClick = onOpenNearbyMosques,
-                accentGold = true,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
