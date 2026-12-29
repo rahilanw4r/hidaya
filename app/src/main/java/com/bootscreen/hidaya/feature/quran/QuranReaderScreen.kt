@@ -1770,9 +1770,9 @@ private fun AyahCard(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(0.dp),
                 ) {
-                    IconButton(onClick = onToggleBookmark, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = onToggleBookmark, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = IslamicIcons.Bookmark,
                             contentDescription = if (ayah.isBookmarked) "Remove bookmark" else "Bookmark Ayah",
@@ -1780,7 +1780,7 @@ private fun AyahCard(
                             modifier = Modifier.size(19.dp),
                         )
                     }
-                    IconButton(onClick = onMarkRead, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = onMarkRead, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = IslamicIcons.CheckCircle,
                             contentDescription = "Mark last read",
@@ -1788,7 +1788,7 @@ private fun AyahCard(
                             modifier = Modifier.size(19.dp),
                         )
                     }
-                    IconButton(onClick = onCopy, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = onCopy, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = IslamicIcons.Copy,
                             contentDescription = "Copy Ayah",
@@ -1796,7 +1796,7 @@ private fun AyahCard(
                             modifier = Modifier.size(18.dp),
                         )
                     }
-                    IconButton(onClick = onShare, modifier = Modifier.size(40.dp)) {
+                    IconButton(onClick = onShare, modifier = Modifier.size(48.dp)) {
                         Icon(
                             imageVector = IslamicIcons.Share,
                             contentDescription = "Share Ayah",

@@ -220,7 +220,7 @@ private fun StudyPackCard(
                                 checkedTrackColor = colors.primaryGreen,
                             ),
                         )
-                        IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
+                        IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                             Icon(
                                 imageVector = IslamicIcons.Trash,
                                 contentDescription = "Remove ${pack.title}",
@@ -367,7 +367,7 @@ private fun TranslationPackCard(
                                 onClick = onSelect,
                             )
                             if (!pack.isBundled) {
-                                IconButton(onClick = onDelete, modifier = Modifier.size(40.dp)) {
+                                IconButton(onClick = onDelete, modifier = Modifier.size(48.dp)) {
                                     Icon(
                                         imageVector = IslamicIcons.Trash,
                                         contentDescription = "Remove ${pack.name}",

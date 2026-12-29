@@ -64,8 +64,10 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bootscreen.hidaya.core.designsystem.components.HidayaBrandFooter
+import com.bootscreen.hidaya.core.designsystem.components.HidayaEmptyState
 import com.bootscreen.hidaya.core.designsystem.components.IslamicGeometricMotif
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
+import com.bootscreen.hidaya.core.designsystem.components.LocalScaffoldBottomPadding
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.ArabicTypography
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
@@ -115,7 +117,12 @@ fun BooksScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+            contentPadding = PaddingValues(
+                start = 20.dp,
+                end = 20.dp,
+                top = 10.dp,
+                bottom = LocalScaffoldBottomPadding.current + 16.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "books_search_bar") {
@@ -330,24 +337,13 @@ fun BooksScreen(
                             Surface(
                                 shape = MaterialTheme.shapes.large,
                                 color = colors.surface,
-                                border = BorderStroke(1.dp, colors.outline),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Column(
-                                    modifier = Modifier.padding(22.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.hadith_empty_bookmarks),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = colors.textPrimary,
-                                    )
-                                    Text(
-                                        text = "Bookmark any Hadith while reading to revisit it offline anytime.",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = colors.textMuted,
-                                    )
-                                }
+                                HidayaEmptyState(
+                                    icon = IslamicIcons.Bookmark,
+                                    title = stringResource(R.string.hadith_empty_bookmarks),
+                                    message = "Bookmark any Hadith while reading to revisit it offline anytime.",
+                                )
                             }
                         }
                     } else {

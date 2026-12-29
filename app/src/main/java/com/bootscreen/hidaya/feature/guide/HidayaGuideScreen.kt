@@ -432,7 +432,7 @@ fun HidayaGuideScreen(
                                             exchanges.removeAll { it.id == exchange.id }
                                             Toast.makeText(context, "Message deleted", Toast.LENGTH_SHORT).show()
                                         },
-                                        modifier = Modifier.size(32.dp),
+                                        modifier = Modifier.size(48.dp),
                                     ) {
                                         Icon(
                                             imageVector = IslamicIcons.Trash,
@@ -654,7 +654,7 @@ fun HidayaGuideScreen(
                 if (inputText.isNotEmpty()) {
                     IconButton(
                         onClick = { inputText = "" },
-                        modifier = Modifier.size(34.dp),
+                        modifier = Modifier.size(48.dp),
                     ) {
                         Icon(
                             imageVector = IslamicIcons.Close,

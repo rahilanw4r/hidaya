@@ -455,7 +455,7 @@ private fun ReciterHorizontalRow(
                         ReciterAvatar(reciter = reciter, size = 58.dp)
                         IconButton(
                             onClick = { onToggleFavourite(reciter.id) },
-                            modifier = Modifier.size(36.dp),
+                            modifier = Modifier.size(48.dp),
                         ) {
                             Icon(
                                 imageVector = IslamicIcons.Star,

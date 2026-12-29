@@ -236,13 +236,13 @@ fun HadithChapterReaderScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 IconButton(
                                     onClick = { translationFontSp = (translationFontSp - 1).coerceAtLeast(13) },
-                                    modifier = Modifier.size(34.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Text("A-", style = MaterialTheme.typography.labelMedium, color = colors.textMuted)
                                 }
                                 IconButton(
                                     onClick = { translationFontSp = (translationFontSp + 1).coerceAtMost(24) },
-                                    modifier = Modifier.size(34.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Text("A+", style = MaterialTheme.typography.labelMedium, color = colors.goldAccent)
                                 }
