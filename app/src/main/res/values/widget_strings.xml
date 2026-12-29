@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="widget_label_prayer_times">Prayer Times</string>
+    <string name="widget_desc_prayer_times">Next prayer countdown, all 5 daily timings, sunrise and sunset.</string>
+
+    <string name="widget_label_next_prayer">Next Prayer</string>
+    <string name="widget_desc_next_prayer">Compact card with next prayer, countdown, and Hijri date.</string>
+
+    <string name="widget_label_tasbih">Tasbih Counter</string>
+    <string name="widget_desc_tasbih">Tap to count dhikr with progress bar, reset, and phrase switch.</string>
+
+    <string name="widget_label_daily_ayah">Daily Ayah &amp; Dhikr</string>
+    <string name="widget_desc_daily_ayah">Curated Quranic verse and daily remembrance with Arabic and translation.</string>
+
+    <string name="widget_label_asma">99 Names of Allah</string>
+    <string name="widget_desc_asma">Reflect on Asma-ul-Husna with Arabic calligraphy and meaning.</string>
+
+    <string name="widget_label_fasting_night">Fasting &amp; Night</string>
+    <string name="widget_desc_fasting_night">Suhoor, Iftar, and last-third Tahajjud night prayer timings.</string>
+</resources>
