@@ -20,8 +20,28 @@ import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
 import java.util.Locale
 
+/** Supported speech recognition & offline assistant languages. */
+data class VoiceLanguage(
+    val shortCode: String,
+    val label: String,
+    val bcp47Tag: String?,
+)
+
+val SUPPORTED_VOICE_LANGUAGES: List<VoiceLanguage> = listOf(
+    VoiceLanguage(shortCode = "AUTO", label = "Auto (System)", bcp47Tag = null),
+    VoiceLanguage(shortCode = "EN", label = "English", bcp47Tag = "en-US"),
+    VoiceLanguage(shortCode = "AR", label = "العربية (Arabic)", bcp47Tag = "ar-SA"),
+    VoiceLanguage(shortCode = "UR", label = "اردو (Urdu)", bcp47Tag = "ur-PK"),
+    VoiceLanguage(shortCode = "HI", label = "हिन्दी (Hindi)", bcp47Tag = "hi-IN"),
+    VoiceLanguage(shortCode = "FA", label = "فارسی (Persian)", bcp47Tag = "fa-IR"),
+    VoiceLanguage(shortCode = "TR", label = "Türkçe (Turkish)", bcp47Tag = "tr-TR"),
+    VoiceLanguage(shortCode = "BN", label = "বাংলা (Bengali)", bcp47Tag = "bn-BD"),
+    VoiceLanguage(shortCode = "ID", label = "Bahasa Indonesia", bcp47Tag = "id-ID"),
+)
+
 /**
- * Compact microphone button that launches Android's built-in speech recognizer
+ * Compact microphone button that launches Android's speech recognizer with
+ * explicit multilingual BCP-47 language support and offline-pack preference
  * without requiring the RECORD_AUDIO runtime permission.
  */
 @Composable
@@ -29,6 +49,7 @@ fun VoiceSearchButton(
     prompt: String,
     onResult: (String) -> Unit,
     modifier: Modifier = Modifier,
+    languageTag: String? = null,
     buttonSize: Dp = 36.dp,
     iconSize: Dp = 18.dp,
     tint: Color? = null,
@@ -54,12 +75,17 @@ fun VoiceSearchButton(
 
     IconButton(
         onClick = {
+            val targetTag = languageTag?.takeIf { it.isNotBlank() } ?: Locale.getDefault().toLanguageTag()
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                 putExtra(
                     RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                     RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
                 )
-                putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE, targetTag)
+                putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, targetTag)
+                putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
+                putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
                 putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
             }
             try {

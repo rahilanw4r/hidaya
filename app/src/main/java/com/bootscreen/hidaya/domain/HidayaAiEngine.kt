@@ -110,14 +110,17 @@ object HidayaAiEngine {
     )
 
     private val GREETING_EXACT = setOf(
-        "hi", "hii", "hiii", "hello", "hey", "namaste",
+        "hi", "hii", "hiii", "hello", "hey", "namaste", "merhaba", "selam", "halo", "salamun",
         "salam", "salaam", "assalamu alaikum", "as salamu alaykum", "as-salamu alaykum",
         "assalam o alaikum", "aoa", "good morning", "good evening", "good afternoon",
+        "السلام عليكم", "سلام", "नमस्ते", "হ্যালো", "আসসালামু আলাইকুম", "درود",
     )
 
     private val THANKS_EXACT = setOf(
-        "thanks", "thank you", "thank u", "thx", "shukriya", "dhanyawad",
+        "thanks", "thank you", "thank u", "thx", "shukriya", "dhanyawad", "shukran",
         "jazakallah", "jazakallahu khair", "jazak allah", "barakallahu feek",
+        "tesekkurler", "teşekkürler", "terima kasih", "makasih", "mamnun", "ممنون", "شکریہ",
+        "شكرا", "ধন্যবাদ", "धन्यवाद",
     )
 
     private val STOP_WORDS = setOf(
@@ -125,29 +128,69 @@ object HidayaAiEngine {
         "what", "when", "where", "why", "how", "who", "which", "can", "do", "does", "did",
         "tell", "me", "about", "explain", "define", "please", "give", "show", "i", "my", "we",
         "kya", "hai", "hain", "batao", "samjhao", "mujhe", "ka", "ki", "ke", "mein", "se", "aur",
+        "कितनी", "क्या", "है", "हैं", "बताओ", "समझाओ", "का", "की", "के", "में", "और",
+        "کیا", "ہے", "ہیں", "بتائیں", "میں", "اور", "کا", "کی", "کے",
+        "ما", "هو", "هي", "في", "عن", "من", "كيف", "متى",
+        "nedir", "nasil", "nasıl", "kaç", "ve", "ile", "bir",
+        "apa", "bagaimana", "berapa", "dan", "di", "ke", "yang",
     )
 
     private val SYNONYM_MAP: Map<String, List<String>> = mapOf(
         "namaz" to listOf("salah", "prayer"),
         "namaaz" to listOf("salah", "prayer"),
         "salat" to listOf("salah", "prayer"),
+        "صلاة" to listOf("salah", "prayer"),
+        "نماز" to listOf("salah", "prayer"),
+        "नमाज़" to listOf("salah", "prayer"),
+        "नमाज" to listOf("salah", "prayer"),
+        "নামাজ" to listOf("salah", "prayer"),
         "wazoo" to listOf("wudu", "ablution"),
         "wuzu" to listOf("wudu", "ablution"),
+        "وضو" to listOf("wudu", "ablution"),
+        "वज़ू" to listOf("wudu", "ablution"),
+        "वुजू" to listOf("wudu", "ablution"),
+        "abdest" to listOf("wudu", "ablution"),
+        "wudhu" to listOf("wudu", "ablution"),
         "roza" to listOf("fasting", "ramadan"),
+        "ramzan" to listOf("fasting", "ramadan"),
+        "رمضان" to listOf("fasting", "ramadan"),
+        "روزہ" to listOf("fasting", "ramadan"),
+        "روزه" to listOf("fasting", "ramadan"),
+        "oruc" to listOf("fasting", "ramadan"),
+        "oruç" to listOf("fasting", "ramadan"),
+        "puasa" to listOf("fasting", "ramadan"),
+        "रमज़ान" to listOf("fasting", "ramadan"),
+        "रोज़ा" to listOf("fasting", "ramadan"),
+        "রমজান" to listOf("fasting", "ramadan"),
         "sehri" to listOf("suhoor", "fasting", "ramadan"),
         "iftari" to listOf("iftar", "fasting", "ramadan"),
         "jumma" to listOf("jummah", "friday"),
         "jumah" to listOf("jummah", "friday"),
+        "الجمعة" to listOf("jummah", "friday"),
+        "جمعہ" to listOf("jummah", "friday"),
         "kalma" to listOf("shahadah", "faith"),
         "stress" to listOf("anxiety", "sukoon", "worry"),
+        "pareshani" to listOf("anxiety", "sukoon", "worry"),
+        "chinta" to listOf("anxiety", "sukoon", "worry"),
+        "चिंता" to listOf("anxiety", "sukoon", "worry"),
+        "परेशानी" to listOf("anxiety", "sukoon", "worry"),
+        "قلق" to listOf("anxiety", "sukoon", "worry"),
+        "پریشانی" to listOf("anxiety", "sukoon", "worry"),
         "depressed" to listOf("anxiety", "sadness", "sukoon"),
         "tension" to listOf("anxiety", "sukoon", "worry"),
         "fear" to listOf("anxiety", "protection", "sukoon"),
         "scared" to listOf("anxiety", "protection", "sukoon"),
         "forgiveness" to listOf("istighfar", "tawbah", "repentance"),
+        "maafi" to listOf("istighfar", "tawbah", "repentance"),
+        "توبة" to listOf("istighfar", "tawbah", "repentance"),
+        "توبہ" to listOf("istighfar", "tawbah", "repentance"),
         "sorry" to listOf("istighfar", "tawbah"),
         "sleep" to listOf("night", "sleeping", "bedtime"),
         "charity" to listOf("zakat", "sadaqah"),
+        "zekat" to listOf("zakat"),
+        "زكاة" to listOf("zakat"),
+        "زکوٰۃ" to listOf("zakat"),
+        "ज़कात" to listOf("zakat"),
         "dhikr" to listOf("adhkar", "tasbih", "remembrance"),
         "zikr" to listOf("adhkar", "tasbih", "remembrance"),
         "tasbeeh" to listOf("tasbih", "dhikr"),
@@ -157,6 +200,13 @@ object HidayaAiEngine {
         "zohar" to listOf("dhuhr"),
         "asar" to listOf("asr"),
         "esha" to listOf("isha"),
+        "fajar" to listOf("fajr"),
+        "فجر" to listOf("fajr", "prayer"),
+        "فज़र" to listOf("fajr", "prayer"),
+        "फ़जर" to listOf("fajr", "prayer"),
+        "दुआ" to listOf("dua"),
+        "دعاء" to listOf("dua"),
+        "دعا" to listOf("dua"),
         "subah" to listOf("morning", "fajr"),
         "shaam" to listOf("evening", "maghrib"),
         "qiyam" to listOf("tahajjud", "night"),
@@ -598,9 +648,40 @@ object HidayaAiEngine {
         listOf("bulugh al maram", "bulugh") to ("bulugh_almaram" to "Bulugh al-Maram"),
     )
 
-    /** Normalizes common voice-to-text (ASR) mishearings of Islamic terms before parsing. */
+    /** Converts Arabic-Indic (٠-٩) and Persian (۰-۹) digits into ASCII 0-9. */
+    fun normalizeDigits(text: String): String = buildString(text.length) {
+        for (ch in text) {
+            when (ch) {
+                in '٠'..'٩' -> append((ch - '٠') + '0'.code)
+                in '۰'..'۹' -> append((ch - '۰') + '0'.code)
+                else -> append(ch)
+            }
+        }
+    }
+
+    /** Detects a concise language code (`en`, `ar`, `ur`, `hi`, `fa`, `tr`, `bn`, `id`) for natural replies. */
+    fun detectLanguage(rawQuery: String, preferredTag: String? = null): String {
+        preferredTag?.takeIf { it.isNotBlank() }?.let {
+            return it.substringBefore("-").lowercase()
+        }
+        val text = rawQuery.lowercase()
+        return when {
+            text.any { it in '\u0900'..'\u097F' } -> "hi"
+            text.any { it in '\u0980'..'\u09FF' } -> "bn"
+            text.any { it == 'پ' || it == 'چ' || it == 'ژ' || it == 'گ' } &&
+                !text.contains("ڈ") && !text.contains("ڑ") && !text.contains("ں") -> "fa"
+            text.any { it in listOf('ٹ', 'ڈ', 'ڑ', 'ں', 'ے', 'ہ') } -> "ur"
+            text.any { it in '\u0600'..'\u06FF' } -> "ar"
+            text.any { it in listOf('ğ', 'ş', 'ı', 'ç', 'ö', 'ü') } -> "tr"
+            Regex("""\b(namaz|roza|kya|hai|kitni|rakat|batao|mujhe|pareshani|shukriya|kaise|kab)\b""").containsMatchIn(text) -> "hi"
+            Regex("""\b(apa|bagaimana|sholat|puasa|terima kasih)\b""").containsMatchIn(text) -> "id"
+            else -> "en"
+        }
+    }
+
+    /** Normalizes common voice-to-text (ASR) & multilingual mishearings before parsing. */
     fun normalizeVoiceQuery(rawQuery: String): String {
-        var s = rawQuery.trim()
+        var s = normalizeDigits(rawQuery.trim())
         val replacements = listOf(
             Regex("""(?i)\bsoon\s+abu\s+dhabi\b""") to "Sunan Abi Dawud",
             Regex("""(?i)\bsunana\s+bhi\s+daud\b""") to "Sunan Abi Dawud",
@@ -611,9 +692,19 @@ object HidayaAiEngine {
             Regex("""(?i)\bsudhar\b""") to "Surah",
             Regex("""(?i)\bsurah\s+fatiha\b""") to "Surah Al-Fatihah",
             Regex("""(?i)\bsora\b""") to "Surah",
+            Regex("""(?i)\bsure\b""") to "Surah",
             Regex("""(?i)\bbuhari\b""") to "Bukhari",
             Regex("""(?i)\btirmizi\b""") to "Tirmidhi",
             Regex("""(?i)\bmaja\b""") to "Majah",
+            // Multilingual script equivalents for Hadith & Quran citations
+            Regex("""سورة|سورہ|सूरह|সূরা""") to "Surah",
+            Regex("""آية|آیت|आयत|আয়াত""") to "Ayah",
+            Regex("""صحيح\s+البخاري|صحیح\s+بخاری|सहीह\s+बुखारी|بخاري|بخاری|बुखारी""") to "Bukhari",
+            Regex("""صحيح\s+مسلم|صحیح\s+مسلم|सहीह\s+मुस्लिम|مسلم|मुस्लिम""") to "Muslim",
+            Regex("""سنن\s+أبي\s+داود|سنن\s+ابو\s+داؤد|अबू\s+दाऊद|أبي\s+داود|أبو\s+داود|ابو\s+داؤد""") to "Sunan Abi Dawud",
+            Regex("""الترمذي|ترمذی|तिर्मिज़ी""") to "Tirmidhi",
+            Regex("""النسائي|نسائی|नसाई""") to "Nasai",
+            Regex("""ابن\s+ماجه|ابن\s+ماجہ|इब्न\s+माजा""") to "Ibn Majah",
         )
         for ((regex, repl) in replacements) {
             s = regex.replace(s, repl)
@@ -723,19 +814,38 @@ object HidayaAiEngine {
         }
 
         // Layer 1 — Greeting / Thanks intent detection (exact boundary before search)
+        val lang = detectLanguage(rawQuery)
         if (normalized in GREETING_EXACT) {
+            val (gTitle, gBody) = when (lang) {
+                "ar" -> "وعليكم السلام" to "مرحباً بك في هداية. اسألني عن الصلاة، الوضوء، القرآن، الحديث، أو الأدعية بأي لغة."
+                "ur" -> "وعلیکم السلام" to "ہدایہ میں خوش آمدید۔ نماز، وضو، قرآن، حدیث یا دعا کے بارے میں پوچھیں۔"
+                "hi" -> "Wa Alaikum Assalam" to "Hidaya Guide me aapka swagat hai! Namaz, Wudu, Quran, Hadith ya Dua ke bare me poochhein."
+                "fa" -> "علیکم السلام" to "به هدایه خوش آمدید. درباره نماز، وضو، قرآن، حدیث یا دعا بپرسید."
+                "tr" -> "Ve Aleyküm Selam" to "Hidaya'ya hoş geldiniz. Namaz, abdest, Kur'an, hadis veya dualar hakkında sorabilirsiniz."
+                "bn" -> "ওয়া আলাইকুমুস সালাম" to "হিদায়া-তে স্বাগতম। নামাজ, ওজু, কুরআন, হাদিস বা দোয়া সম্পর্কে জিজ্ঞাসা করুন।"
+                "id" -> "Wa'alaikumussalam" to "Selamat datang di Hidaya. Tanyakan tentang shalat, wudhu, Al-Qur'an, hadits, atau doa."
+                else -> "Wa Alaikum Assalam" to "Welcome to Hidaya Guide! Ask me about prayer Rakahs, Wudu, Duas, Zakat, Ramadan, or specific Quran & Hadith references."
+            }
             return HidayaAiReply(
-                title = "Wa Alaikum Assalam",
-                body = "Welcome to Hidaya Guide! Everything here runs 100% offline using verified Islamic notes.\n\nAsk me about prayer Rakahs, Wudu, Duas, Zakat, Ramadan, or differences between terms like Fard and Wajib.",
+                title = gTitle,
+                body = gBody,
                 mode = mode,
                 isGreeting = true,
                 updatedContext = context,
             )
         }
         if (normalized in THANKS_EXACT) {
+            val (tTitle, tBody) = when (lang) {
+                "ar" -> "وإياكم" to "تقبل الله طاعتكم. يمكنك طرح أي سؤال آخر في أي وقت."
+                "ur" -> "وإیاکم" to "اللہ آپ کی کوششیں قبول فرمائے۔ کوئی اور سوال ہو تو ضرور پوچھیں۔"
+                "hi" -> "Wa Iyyakum" to "Allah aapki ibadat qubool kare. Aur kuch poochhna ho to zaroor poochhein!"
+                "tr" -> "Rica ederim" to "Allah kabul etsin. İstediğiniz zaman başka bir soru sorabilirsiniz."
+                "id" -> "Wa iyyakum" to "Semoga Allah menerima amal Anda. Silakan bertanya lagi kapan saja."
+                else -> "Wa Iyyakum" to "May Allah accept your efforts and keep you steadfast. Feel free to ask another question anytime."
+            }
             return HidayaAiReply(
-                title = "Wa Iyyakum",
-                body = "May Allah accept your efforts and keep you steadfast. Feel free to ask another question anytime.",
+                title = tTitle,
+                body = tBody,
                 mode = mode,
                 isGreeting = true,
                 updatedContext = context,
