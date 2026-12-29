@@ -86,6 +86,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
@@ -611,7 +612,7 @@ fun HomeScreen(
             SectionHeader(title = stringResource(R.string.quick_actions))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 QuickActionCard(
                     icon = IslamicIcons.Quran,
@@ -637,7 +638,7 @@ fun HomeScreen(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 QuickActionCard(
                     icon = IslamicIcons.Moon,
@@ -663,7 +664,7 @@ fun HomeScreen(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 QuickActionCard(
                     icon = IslamicIcons.Calendar,
@@ -1806,12 +1807,12 @@ private fun QuickActionCard(
     ) {
         Column(
             modifier = Modifier
-                .defaultMinSize(minHeight = 104.dp)
-                .padding(horizontal = 12.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+                .defaultMinSize(minHeight = 82.dp)
+                .padding(horizontal = 8.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(9.dp),
                 color = colors.surfaceHigh,
             ) {
                 Icon(
@@ -1819,26 +1820,31 @@ private fun QuickActionCard(
                     contentDescription = null,
                     tint = colors.goldAccent,
                     modifier = Modifier
-                        .padding(8.dp)
-                        .size(18.dp),
+                        .padding(6.dp)
+                        .size(16.dp),
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = (-0.2).sp,
+                    ),
                     color = colors.textPrimary,
                     maxLines = 1,
                     softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 10.5.sp,
+                        letterSpacing = (-0.2).sp,
+                    ),
                     color = colors.textMuted,
                     maxLines = 1,
                     softWrap = false,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

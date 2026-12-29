@@ -77,13 +77,13 @@ private enum class TimePickerTarget {
 }
 
 private val DAY_LABELS = listOf(
-    1 to "M",
-    2 to "T",
-    3 to "W",
-    4 to "T",
-    5 to "F",
-    6 to "S",
-    7 to "S",
+    7 to "Su",
+    1 to "Mo",
+    2 to "Tu",
+    3 to "We",
+    4 to "Th",
+    5 to "Fr",
+    6 to "Sa",
 )
 
 /**
@@ -269,43 +269,21 @@ fun QuranRemindersScreen(
                     }
 
                     Text(
-                        text = "Quiet hours (no notifications)",
+                        text = "Selected days",
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                         color = colors.textPrimary,
                     )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        TimeSlotChip(
-                            label = "Quiet from",
-                            value = QuranReminderSchedulerMath.formatMinuteOfDay(settings.quietStartMinuteOfDay),
-                            onClick = { activeTimePicker = TimePickerTarget.QUIET_START },
-                            modifier = Modifier.weight(1f),
-                        )
-                        TimeSlotChip(
-                            label = "Quiet until",
-                            value = QuranReminderSchedulerMath.formatMinuteOfDay(settings.quietEndMinuteOfDay),
-                            onClick = { activeTimePicker = TimePickerTarget.QUIET_END },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-
-                    Text(
-                        text = "Selected days",
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = colors.textPrimary,
-                    )
-                    FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         DAY_LABELS.forEach { (dayNum, shortLabel) ->
                             val selected = dayNum in settings.selectedDays
                             Box(
                                 modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 38.dp)
+                                    .clip(RoundedCornerShape(10.dp))
                                     .background(
                                         if (selected) colors.selectedTint else colors.surfaceHigh,
                                     )
@@ -314,8 +292,10 @@ fun QuranRemindersScreen(
                             ) {
                                 Text(
                                     text = shortLabel,
-                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                                     color = if (selected) colors.selectedAccentText else colors.textMuted,
+                                    maxLines = 1,
+                                    softWrap = false,
                                 )
                             }
                         }
@@ -333,35 +313,6 @@ fun QuranRemindersScreen(
                     modifier = Modifier.padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable(role = Role.Button) { showTranslationSheet = true }
-                            .padding(vertical = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Translation language",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = colors.textPrimary,
-                            )
-                            Text(
-                                text = selectedPackLabel,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = colors.goldAccent,
-                            )
-                        }
-                        Icon(
-                            imageVector = IslamicIcons.ChevronRight,
-                            contentDescription = null,
-                            tint = colors.textMuted,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    }
-
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,

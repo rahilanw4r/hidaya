@@ -241,7 +241,7 @@ class QuranAssetImporter @Inject constructor(
         OfflineContentPackEntity(
             id = PACK_TAJWEED,
             title = "Tajweed colour script",
-            subtitle = "Colour-coded Uthmani script highlighting Maddah, Ghunnah, Ikhfa, and Qalqalah",
+            subtitle = "Colour-coded Uthmani script",
             sizeLabel = "~1.9 MB",
             isDownloaded = false,
             isEnabled = false,
@@ -249,7 +249,7 @@ class QuranAssetImporter @Inject constructor(
         OfflineContentPackEntity(
             id = PACK_MUSHAF_LINES,
             title = "15-line Madani Mushaf",
-            subtitle = "Exact 604-page KFGQPC line-by-line Madani Mushaf layout for offline reading",
+            subtitle = "604-page Madani layout",
             sizeLabel = "~4.8 MB",
             isDownloaded = false,
             isEnabled = false,

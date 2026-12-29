@@ -98,7 +98,7 @@
 
     <!-- Qur'anic Reminders -->
     <string name="quran_reminders_title">Qur\'anic Reminders</string>
-    <string name="quran_reminders_sub">Meaningful verses delivered calmly during your day</string>
+    <string name="quran_reminders_sub">Daily verses on your schedule</string>
     <string name="enable_reminders">Enable reminders</string>
     <string name="reminders_per_day">Reminders per day</string>
     <string name="preferred_start_time">Preferred start</string>
