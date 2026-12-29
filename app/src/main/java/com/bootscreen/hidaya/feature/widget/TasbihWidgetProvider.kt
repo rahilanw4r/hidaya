@@ -7,14 +7,11 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
-import com.bootscreen.hidaya.MainActivity
 import com.bootscreen.hidaya.R
-import com.bootscreen.hidaya.core.navigation.AppRoutes
-import com.bootscreen.hidaya.core.theme.LocalizationHelper
 
 /**
- * Interactive Digital Tasbih Home-Screen AppWidget allowing instant +1 taps, phrase cycling,
- * and reset directly from the home screen without opening the app.
+ * Widget 3 — Interactive Tasbih Counter (2×2): entire central card taps +1 with a live
+ * progress bar beneath the count and thumb-friendly Reset / Next ↻ actions.
  */
 class TasbihWidgetProvider : AppWidgetProvider() {
 
@@ -35,12 +32,10 @@ class TasbihWidgetProvider : AppWidgetProvider() {
                 prefs.edit().putInt(KEY_COUNT, count).apply()
                 refreshWidgets(context)
             }
-
             ACTION_RESET -> {
                 prefs.edit().putInt(KEY_COUNT, 0).apply()
                 refreshWidgets(context)
             }
-
             ACTION_NEXT_DHIKR -> {
                 val nextIndex = (prefs.getInt(KEY_PHRASE_INDEX, 0) + 1) % PHRASES.size
                 prefs.edit()
@@ -63,10 +58,7 @@ class TasbihWidgetProvider : AppWidgetProvider() {
         private const val KEY_PHRASE_INDEX = "phrase_index"
         private const val TARGET_COUNT = 33
 
-        private data class DhikrWidgetPhrase(
-            val arabic: String,
-            val label: String,
-        )
+        private data class DhikrWidgetPhrase(val arabic: String, val label: String)
 
         private val PHRASES = listOf(
             DhikrWidgetPhrase("سُبْحَانَ اللَّهِ", "SubhanAllah"),
@@ -78,9 +70,7 @@ class TasbihWidgetProvider : AppWidgetProvider() {
 
         fun refreshWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(
-                ComponentName(context, TasbihWidgetProvider::class.java),
-            )
+            val ids = manager.getAppWidgetIds(ComponentName(context, TasbihWidgetProvider::class.java))
             if (ids.isNotEmpty()) {
                 updateWidgets(context, manager, ids)
             }
@@ -91,47 +81,31 @@ class TasbihWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetIds: IntArray,
         ) {
-            val locContext = LocalizationHelper.localizedContextFromPrefs(context)
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val count = prefs.getInt(KEY_COUNT, 0)
             val idx = prefs.getInt(KEY_PHRASE_INDEX, 0).mod(PHRASES.size)
             val phrase = PHRASES[idx]
+            val progressValue = (count % TARGET_COUNT).let { if (count > 0 && it == 0) TARGET_COUNT else it }
 
             val views = RemoteViews(context.packageName, R.layout.widget_tasbih).apply {
-                setTextViewText(R.id.widget_tasbih_header, locContext.getString(R.string.widget_tasbih_title))
-                setTextViewText(R.id.widget_tasbih_next_btn, locContext.getString(R.string.widget_refresh))
                 setTextViewText(R.id.widget_tasbih_arabic, phrase.arabic)
                 setTextViewText(R.id.widget_tasbih_label, phrase.label)
                 setTextViewText(R.id.widget_tasbih_count, "$count / $TARGET_COUNT")
-                setTextViewText(R.id.widget_tasbih_reset_btn, locContext.getString(R.string.widget_tasbih_reset))
-                setTextViewText(R.id.widget_tasbih_tap_btn, locContext.getString(R.string.widget_tasbih_tap))
-            }
+                setProgressBar(R.id.widget_tasbih_progress, TARGET_COUNT, progressValue, false)
 
-            val openIntent = Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                putExtra(EXTRA_OPEN_ROUTE, AppRoutes.TASBIH)
+                setOnClickPendingIntent(
+                    R.id.widget_tasbih_tap_area,
+                    actionPending(context, ACTION_INCREMENT, 4602),
+                )
+                setOnClickPendingIntent(
+                    R.id.widget_tasbih_reset_btn,
+                    actionPending(context, ACTION_RESET, 4603),
+                )
+                setOnClickPendingIntent(
+                    R.id.widget_tasbih_next_btn,
+                    actionPending(context, ACTION_NEXT_DHIKR, 4604),
+                )
             }
-            val openPending = PendingIntent.getActivity(
-                context,
-                4601,
-                openIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-            views.setOnClickPendingIntent(R.id.widget_tasbih_header_row, openPending)
-            views.setOnClickPendingIntent(R.id.widget_tasbih_count, openPending)
-
-            views.setOnClickPendingIntent(
-                R.id.widget_tasbih_tap_btn,
-                actionPending(context, ACTION_INCREMENT, 4602),
-            )
-            views.setOnClickPendingIntent(
-                R.id.widget_tasbih_reset_btn,
-                actionPending(context, ACTION_RESET, 4603),
-            )
-            views.setOnClickPendingIntent(
-                R.id.widget_tasbih_next_btn,
-                actionPending(context, ACTION_NEXT_DHIKR, 4604),
-            )
 
             appWidgetIds.forEach { appWidgetId ->
                 appWidgetManager.updateAppWidget(appWidgetId, views)
@@ -139,9 +113,7 @@ class TasbihWidgetProvider : AppWidgetProvider() {
         }
 
         private fun actionPending(context: Context, action: String, requestCode: Int): PendingIntent {
-            val intent = Intent(context, TasbihWidgetProvider::class.java).apply {
-                this.action = action
-            }
+            val intent = Intent(context, TasbihWidgetProvider::class.java).apply { this.action = action }
             return PendingIntent.getBroadcast(
                 context,
                 requestCode,

@@ -22,12 +22,10 @@ import com.bootscreen.hidaya.domain.repository.AppPreferencesRepository
 import com.bootscreen.hidaya.domain.repository.LocationRepository
 import com.bootscreen.hidaya.domain.repository.QuranRepository
 import com.bootscreen.hidaya.domain.repository.RecitersRepository
-import com.bootscreen.hidaya.feature.widget.DailyDhikrWidgetProvider
-import com.bootscreen.hidaya.feature.widget.JummahWidgetProvider
-import com.bootscreen.hidaya.feature.widget.MinimalPrayerWidgetProvider
-import com.bootscreen.hidaya.feature.widget.NightPrayerWidgetProvider
+import com.bootscreen.hidaya.feature.widget.DailyAyahWidgetProvider
+import com.bootscreen.hidaya.feature.widget.FastingNightWidgetProvider
+import com.bootscreen.hidaya.feature.widget.NextPrayerCompactWidgetProvider
 import com.bootscreen.hidaya.feature.widget.PrayerTimesWidgetProvider
-import com.bootscreen.hidaya.feature.widget.RamadanWidgetProvider
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDate
@@ -564,11 +562,9 @@ class HomeViewModel @Inject constructor(
                         madhab = prefs.asrMadhab,
                         use24HourClock = prefs.use24HourClock,
                     )
-                    DailyDhikrWidgetProvider.refreshWidgets(context)
-                    JummahWidgetProvider.refreshWidgets(context)
-                    RamadanWidgetProvider.refreshWidgets(context)
-                    NightPrayerWidgetProvider.refreshWidgets(context)
-                    MinimalPrayerWidgetProvider.refreshWidgets(context)
+                    DailyAyahWidgetProvider.refreshWidgets(context)
+                    FastingNightWidgetProvider.refreshWidgets(context)
+                    NextPrayerCompactWidgetProvider.refreshWidgets(context)
                 }
             }
         }

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light theme widget palette (day) -->
+    <color name="widget_card_bg">#FFF9FAF8</color>
+    <color name="widget_card_bg_alt">#FFEDF2EE</color>
+    <color name="widget_hero_start">#FF14513A</color>
+    <color name="widget_hero_end">#FF1F6E4E</color>
+    <color name="widget_tile_bg">#FFE8EFEA</color>
+    <color name="widget_pill_subtle">#1A14513A</color>
+    <color name="widget_pill_active">#FF14513A</color>
+    <color name="widget_pill_active_text">#FFF2F5F3</color>
+    <color name="widget_text_primary">#FF121915</color>
+    <color name="widget_text_secondary">#FF4E5D55</color>
+    <color name="widget_text_muted">#FF6C7A72</color>
+    <color name="widget_text_on_hero">#FFF2F5F3</color>
+    <color name="widget_text_on_hero_muted">#FFCBE0D4</color>
+    <color name="widget_accent">#FF1A6B46</color>
+    <color name="widget_gold">#FF9A6E1B</color>
+    <color name="widget_gold_on_hero">#FFE0B861</color>
+    <color name="widget_divider">#1F121915</color>
+    <color name="widget_progress_track">#22121915</color>
+    <color name="widget_progress_fill">#FF1A6B46</color>
+    <color name="widget_medallion_bg">#221A6B46</color>
+    <color name="widget_jummah_bg">#33E0B861</color>
+    <color name="widget_jummah_text">#FFFDF4DC</color>
+</resources>

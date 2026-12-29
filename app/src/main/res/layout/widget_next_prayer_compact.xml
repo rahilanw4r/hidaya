@@ -3,90 +3,112 @@
     android:id="@+id/widget_compact_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_glass_background"
+    android:background="@drawable/widget_hero_card_bg"
     android:orientation="vertical"
     android:padding="14dp">
 
+    <!-- Top row: circular medallion + Hidaya logo -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <FrameLayout
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/widget_hero_circle">
+
+            <ImageView
+                android:id="@+id/widget_compact_icon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_widget_moon" />
+        </FrameLayout>
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
         <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_marginEnd="6dp"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:contentDescription="@string/app_name"
             android:src="@drawable/hidaya_logo_emblem" />
-
-        <TextView
-            android:id="@+id/widget_compact_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/widget_next_prayer_title"
-            android:textColor="#E0B861"
-            android:textSize="11sp"
-            android:textStyle="bold" />
     </LinearLayout>
+
+    <Space
+        android:layout_width="1dp"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
     <TextView
         android:id="@+id/widget_compact_location"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Makkah"
-        android:textColor="#A6B7AD"
-        android:textSize="11sp" />
+        android:text="Allahpur"
+        android:textColor="@color/widget_text_on_hero_muted"
+        android:textSize="11.5sp" />
 
     <TextView
         android:id="@+id/widget_compact_prayer_name"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
         android:ellipsize="end"
         android:maxLines="1"
-        android:text="Asr"
-        android:textColor="#F4F7F4"
-        android:textSize="19sp"
+        android:text="Fajr"
+        android:textColor="@color/widget_text_on_hero"
+        android:textSize="24sp"
         android:textStyle="bold" />
 
     <TextView
         android:id="@+id/widget_compact_prayer_time"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
         android:maxLines="1"
-        android:text="3:20 pm"
-        android:textColor="#E0B861"
+        android:text="5:26 am"
+        android:textColor="@color/widget_gold_on_hero"
         android:textSize="17sp"
         android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/widget_compact_hijri"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="4dp"
-        android:layout_weight="1"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="14 Rajab 1448 AH"
-        android:textColor="#C5D4CC"
-        android:textSize="11sp" />
-
-    <TextView
-        android:id="@+id/widget_compact_solar"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="Sunrise 6:15  •  Sunset 5:45"
-        android:textColor="#9AA99F"
-        android:textSize="10sp" />
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_compact_countdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_hero_pill"
+            android:maxLines="1"
+            android:paddingStart="8dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="3dp"
+            android:text="in 5h 23m"
+            android:textColor="@color/widget_text_on_hero"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_compact_hijri"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:gravity="end"
+            android:maxLines="1"
+            android:text="21 Rajab"
+            android:textColor="@color/widget_text_on_hero_muted"
+            android:textSize="10sp" />
+    </LinearLayout>
 </LinearLayout>

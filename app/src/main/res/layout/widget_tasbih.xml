@@ -3,116 +3,102 @@
     android:id="@+id/widget_tasbih_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_glass_background"
+    android:background="@drawable/widget_card_bg"
     android:orientation="vertical"
-    android:padding="14dp">
+    android:padding="12dp">
 
+    <!-- Entire central area is tappable to increment +1 -->
     <LinearLayout
-        android:id="@+id/widget_tasbih_header_row"
+        android:id="@+id/widget_tasbih_tap_area"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:layout_marginEnd="6dp"
-            android:contentDescription="@string/app_name"
-            android:src="@drawable/hidaya_logo_emblem" />
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
 
         <TextView
-            android:id="@+id/widget_tasbih_header"
-            android:layout_width="0dp"
+            android:id="@+id/widget_tasbih_arabic"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:ellipsize="end"
+            android:gravity="center"
             android:maxLines="1"
-            android:text="@string/widget_tasbih_title"
-            android:textColor="#E0B861"
-            android:textSize="11sp"
+            android:text="سُبْحَانَ اللَّهِ"
+            android:textColor="@color/widget_text_primary"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/widget_tasbih_next_btn"
-            android:layout_width="wrap_content"
+            android:id="@+id/widget_tasbih_label"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="#262E9E6B"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="3dp"
-            android:text="@string/widget_refresh"
-            android:textColor="#E0B861"
-            android:textSize="11sp"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="SubhanAllah"
+            android:textColor="@color/widget_text_muted"
+            android:textSize="11.5sp" />
+
+        <TextView
+            android:id="@+id/widget_tasbih_count"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="6 / 33"
+            android:textColor="@color/widget_gold"
+            android:textSize="24sp"
             android:textStyle="bold" />
+
+        <ProgressBar
+            android:id="@+id/widget_tasbih_progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="8dp"
+            android:max="33"
+            android:progress="6"
+            android:progressDrawable="@drawable/widget_tasbih_progress" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_tasbih_arabic"
+    <!-- Bottom row: minimal thumb-friendly Reset / Next actions -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="1"
-        android:text="سُبْحَانَ اللَّهِ"
-        android:textColor="#F4F7F4"
-        android:textSize="18sp"
-        android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/widget_tasbih_label"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="1"
-        android:text="SubhanAllah"
-        android:textColor="#A6B7AD"
-        android:textSize="11sp" />
-
-    <TextView
-        android:id="@+id/widget_tasbih_count"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="4dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:text="0 / 33"
-        android:textColor="#E0B861"
-        android:textSize="22sp"
-        android:textStyle="bold" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <TextView
             android:id="@+id/widget_tasbih_reset_btn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:background="#26FFFFFF"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="6dp"
-            android:text="@string/widget_tasbih_reset"
-            android:textColor="#D0DBD4"
-            android:textSize="11sp"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_tile_bg"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="Reset"
+            android:textColor="@color/widget_text_secondary"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/widget_tasbih_tap_btn"
+            android:id="@+id/widget_tasbih_next_btn"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="34dp"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:background="#2E9E6B"
+            android:background="@drawable/widget_pill_active"
             android:gravity="center"
-            android:paddingVertical="6dp"
-            android:text="@string/widget_tasbih_tap"
-            android:textColor="#0A1410"
-            android:textSize="13sp"
+            android:maxLines="1"
+            android:text="Next ↻"
+            android:textColor="@color/widget_pill_active_text"
+            android:textSize="11.5sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

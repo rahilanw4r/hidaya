@@ -1,13 +1,12 @@
 package com.bootscreen.hidaya.feature.widget
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
+import android.view.View
 import android.widget.RemoteViews
-import com.bootscreen.hidaya.MainActivity
+import androidx.core.content.ContextCompat
 import com.bootscreen.hidaya.R
 import com.bootscreen.hidaya.core.theme.LocalizationHelper
 import com.bootscreen.hidaya.core.theme.labelRes
@@ -21,10 +20,10 @@ import com.bootscreen.hidaya.domain.model.PresetCities
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
- * Android Home-Screen AppWidget displaying today's prayer times and next upcoming prayer.
+ * Widget 1 — Prayer Times (4×2 resizable): emerald hero next-prayer header with contextual
+ * Jummah • Al-Kahf badge + 5 equal-width daily prayer columns with active highlight pill.
  */
 class PrayerTimesWidgetProvider : AppWidgetProvider() {
 
@@ -37,7 +36,6 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
-        private const val PREFS_NAME = "hidaya_widget_prefs"
         private const val KEY_LOCATION_LABEL = "location_label"
         private const val KEY_LAT = "lat"
         private const val KEY_LON = "lon"
@@ -56,7 +54,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             madhab: AsrMadhab,
             use24HourClock: Boolean,
         ) {
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE).edit()
                 .putString(KEY_LOCATION_LABEL, locationLabel)
                 .putString(KEY_LAT, latitude.toString())
                 .putString(KEY_LON, longitude.toString())
@@ -66,12 +64,17 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
                 .putBoolean(KEY_USE_24H, use24HourClock)
                 .apply()
 
+            refreshWidgets(context)
+        }
+
+        fun refreshWidgets(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, PrayerTimesWidgetProvider::class.java))
             if (ids.isNotEmpty()) {
                 updateWidgets(context, manager, ids)
             }
             NextPrayerCompactWidgetProvider.refreshWidgets(context)
+            FastingNightWidgetProvider.refreshWidgets(context)
         }
 
         private fun updateWidgets(
@@ -79,7 +82,7 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetIds: IntArray,
         ) {
-            val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val prefs = context.getSharedPreferences(WIDGET_PREFS, Context.MODE_PRIVATE)
             val label = prefs.getString(KEY_LOCATION_LABEL, null) ?: PresetCities.DEFAULT.displayLabel
             val lat = prefs.getString(KEY_LAT, null)?.toDoubleOrNull() ?: PresetCities.DEFAULT.latitude
             val lon = prefs.getString(KEY_LON, null)?.toDoubleOrNull() ?: PresetCities.DEFAULT.longitude
@@ -110,15 +113,6 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             }
         }
 
-        fun refreshWidgets(context: Context) {
-            val manager = AppWidgetManager.getInstance(context)
-            val ids = manager.getAppWidgetIds(ComponentName(context, PrayerTimesWidgetProvider::class.java))
-            if (ids.isNotEmpty()) {
-                updateWidgets(context, manager, ids)
-            }
-            NextPrayerCompactWidgetProvider.refreshWidgets(context)
-        }
-
         private fun buildRemoteViews(
             context: Context,
             locationLabel: String,
@@ -127,60 +121,74 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
             use24h: Boolean,
         ): RemoteViews {
             val locContext = LocalizationHelper.localizedContextFromPrefs(context)
-            val activeLang = LocalizationHelper.getCachedLanguage(context)
-            val activeLocale = LocalizationHelper.resolveLocale(activeLang)
-            val pattern = if (use24h) "HH:mm" else "h:mm a"
-            val formatter = DateTimeFormatter.ofPattern(pattern, activeLocale).withZone(zoneId)
+            val activeLocale = LocalizationHelper.resolveLocale(LocalizationHelper.getCachedLanguage(context))
+            val fullFmt = DateTimeFormatter.ofPattern(if (use24h) "HH:mm" else "h:mm a", activeLocale).withZone(zoneId)
+            val compactFmt = DateTimeFormatter.ofPattern(if (use24h) "HH:mm" else "h:mm", activeLocale).withZone(zoneId)
             val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
 
-            views.setTextViewText(R.id.widget_app_title, locContext.getString(R.string.app_name))
-            views.setTextViewText(R.id.widget_location, locationLabel)
-            val nextPrayerName = locContext.getString(schedule.nextPrayer.labelRes())
-            views.setTextViewText(
-                R.id.widget_next_prayer_label,
-                locContext.getString(R.string.widget_next_prayer_prefix, nextPrayerName),
+            val city = shortCityName(locationLabel)
+            val hijri = shortHijriDate(schedule.hijriDateLabel)
+            views.setTextViewText(R.id.widget_location_hijri, "$city  •  $hijri")
+            views.setViewVisibility(
+                R.id.widget_jummah_badge,
+                if (isJummahWindow(schedule, zoneId)) View.VISIBLE else View.GONE,
             )
+
+            val nextPrayerName = locContext.getString(schedule.nextPrayer.labelRes())
+            views.setTextViewText(R.id.widget_next_prayer_label, nextPrayerName)
             views.setTextViewText(
                 R.id.widget_next_prayer_time,
-                formatter.format(Instant.ofEpochMilli(schedule.nextPrayerTimeEpochMillis)),
+                fullFmt.format(Instant.ofEpochMilli(schedule.nextPrayerTimeEpochMillis)),
             )
-
-            views.setTextViewText(R.id.widget_fajr_label, locContext.getString(R.string.prayer_fajr))
-            views.setTextViewText(R.id.widget_dhuhr_label, locContext.getString(R.string.prayer_dhuhr))
-            views.setTextViewText(R.id.widget_asr_label, locContext.getString(R.string.prayer_asr))
-            views.setTextViewText(R.id.widget_maghrib_label, locContext.getString(R.string.prayer_maghrib))
-            views.setTextViewText(R.id.widget_isha_label, locContext.getString(R.string.prayer_isha))
+            views.setTextViewText(
+                R.id.widget_countdown_pill,
+                formatCountdownShort(schedule.nextPrayerTimeEpochMillis),
+            )
 
             val timesByType = schedule.entries.associateBy { it.type }
-            fun timeOf(type: PrayerType): String = timesByType[type]?.let {
-                formatter.format(Instant.ofEpochMilli(it.timeEpochMillis))
+            fun fullTime(type: PrayerType): String = timesByType[type]?.let {
+                fullFmt.format(Instant.ofEpochMilli(it.timeEpochMillis))
+            } ?: "--:--"
+            fun compactTime(type: PrayerType): String = timesByType[type]?.let {
+                compactFmt.format(Instant.ofEpochMilli(it.timeEpochMillis))
             } ?: "--:--"
 
-            val sunriseText = timeOf(PrayerType.SUNRISE)
+            val sunriseText = fullTime(PrayerType.SUNRISE)
             val sunsetText = if (schedule.sunsetEpochMillis > 0L) {
-                formatter.format(Instant.ofEpochMilli(schedule.sunsetEpochMillis))
+                fullFmt.format(Instant.ofEpochMilli(schedule.sunsetEpochMillis))
             } else {
-                timeOf(PrayerType.MAGHRIB)
+                fullTime(PrayerType.MAGHRIB)
             }
-            views.setTextViewText(
-                R.id.widget_solar_line,
-                "${locContext.getString(R.string.prayer_sunrise)} $sunriseText  •  ${locContext.getString(R.string.prayer_sunset)} $sunsetText",
-            )
+            views.setTextViewText(R.id.widget_solar_line, "Rise $sunriseText  •  Set $sunsetText")
 
-            views.setTextViewText(R.id.widget_fajr_time, timeOf(PrayerType.FAJR))
-            views.setTextViewText(R.id.widget_dhuhr_time, timeOf(PrayerType.DHUHR))
-            views.setTextViewText(R.id.widget_asr_time, timeOf(PrayerType.ASR))
-            views.setTextViewText(R.id.widget_maghrib_time, timeOf(PrayerType.MAGHRIB))
-            views.setTextViewText(R.id.widget_isha_time, timeOf(PrayerType.ISHA))
+            val activeTextColor = ContextCompat.getColor(context, R.color.widget_pill_active_text)
+            val mutedColor = ContextCompat.getColor(context, R.color.widget_text_muted)
+            val primaryColor = ContextCompat.getColor(context, R.color.widget_text_primary)
 
-            val launchIntent = Intent(context, MainActivity::class.java)
-            val pendingIntent = PendingIntent.getActivity(
-                context,
-                0,
-                launchIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            val cols = listOf(
+                Triple(PrayerType.FAJR, R.id.widget_col_fajr, R.id.widget_fajr_label to R.id.widget_fajr_time),
+                Triple(PrayerType.DHUHR, R.id.widget_col_dhuhr, R.id.widget_dhuhr_label to R.id.widget_dhuhr_time),
+                Triple(PrayerType.ASR, R.id.widget_col_asr, R.id.widget_asr_label to R.id.widget_asr_time),
+                Triple(PrayerType.MAGHRIB, R.id.widget_col_maghrib, R.id.widget_maghrib_label to R.id.widget_maghrib_time),
+                Triple(PrayerType.ISHA, R.id.widget_col_isha, R.id.widget_isha_label to R.id.widget_isha_time),
             )
-            views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+            cols.forEach { (type, colId, textIds) ->
+                val (labelId, timeId) = textIds
+                val isNext = schedule.nextPrayer == type
+                views.setTextViewText(labelId, locContext.getString(type.labelRes()))
+                views.setTextViewText(timeId, compactTime(type))
+                if (isNext) {
+                    views.setInt(colId, "setBackgroundResource", R.drawable.widget_pill_active)
+                    views.setTextColor(labelId, activeTextColor)
+                    views.setTextColor(timeId, activeTextColor)
+                } else {
+                    views.setInt(colId, "setBackgroundResource", 0)
+                    views.setTextColor(labelId, mutedColor)
+                    views.setTextColor(timeId, primaryColor)
+                }
+            }
+
+            views.setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent(context, 4201))
             return views
         }
     }

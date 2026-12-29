@@ -69,7 +69,7 @@
         <receiver
             android:name=".feature.widget.PrayerTimesWidgetProvider"
             android:exported="true"
-            android:label="@string/app_name">
+            android:label="@string/widget_label_prayer_times">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -81,10 +81,11 @@
         <receiver
             android:name=".feature.widget.DailyAyahWidgetProvider"
             android:exported="true"
-            android:label="@string/daily_ayah_widget_title">
+            android:label="@string/widget_label_daily_ayah">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.bootscreen.hidaya.ACTION_REFRESH_DAILY_AYAH" />
+                <action android:name="com.bootscreen.hidaya.ACTION_TOGGLE_DAILY_MODE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -94,7 +95,7 @@
         <receiver
             android:name=".feature.widget.NextPrayerCompactWidgetProvider"
             android:exported="true"
-            android:label="@string/widget_next_prayer_title">
+            android:label="@string/widget_label_next_prayer">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
@@ -106,7 +107,7 @@
         <receiver
             android:name=".feature.widget.TasbihWidgetProvider"
             android:exported="true"
-            android:label="@string/widget_tasbih_title">
+            android:label="@string/widget_label_tasbih">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.bootscreen.hidaya.ACTION_TASBIH_INCREMENT" />
@@ -121,7 +122,7 @@
         <receiver
             android:name=".feature.widget.AsmaUlHusnaWidgetProvider"
             android:exported="true"
-            android:label="@string/widget_names_title">
+            android:label="@string/widget_label_asma">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.bootscreen.hidaya.ACTION_NEXT_ASMA_NAME" />
@@ -132,64 +133,15 @@
         </receiver>
 
         <receiver
-            android:name=".feature.widget.DailyDhikrWidgetProvider"
+            android:name=".feature.widget.FastingNightWidgetProvider"
             android:exported="true"
-            android:label="@string/widget_dhikr_title">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.bootscreen.hidaya.ACTION_NEXT_DHIKR" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/hidaya_extra_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".feature.widget.JummahWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_jummah_title">
+            android:label="@string/widget_label_fasting_night">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
-                android:resource="@xml/hidaya_extra_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".feature.widget.RamadanWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_ramadan_title">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/hidaya_extra_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".feature.widget.NightPrayerWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_night_prayer_title">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/hidaya_extra_widget_info" />
-        </receiver>
-
-        <receiver
-            android:name=".feature.widget.MinimalPrayerWidgetProvider"
-            android:exported="true"
-            android:label="@string/widget_minimal_prayer_title">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/hidaya_extra_widget_info" />
+                android:resource="@xml/fasting_night_widget_info" />
         </receiver>
 
         <service
