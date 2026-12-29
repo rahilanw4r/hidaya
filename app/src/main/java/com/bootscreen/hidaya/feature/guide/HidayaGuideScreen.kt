@@ -1,6 +1,7 @@
 package com.bootscreen.hidaya.feature.guide
 
 import android.content.Context
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
@@ -216,7 +217,17 @@ fun HidayaGuideScreen(
                 color = colors.surface,
                 border = BorderStroke(1.dp, colors.outline),
             ) {
-                IconButton(onClick = onBack, modifier = Modifier.size(44.dp)) {
+                IconButton(
+                    onClick = {
+                        if (exchanges.isNotEmpty()) {
+                            exchanges.clear()
+                            conversationContext = HidayaConversationContext()
+                        } else {
+                            onBack()
+                        }
+                    },
+                    modifier = Modifier.size(44.dp),
+                ) {
                     Icon(
                         imageVector = IslamicIcons.ArrowLeft,
                         contentDescription = "Back",
@@ -274,39 +285,6 @@ fun HidayaGuideScreen(
             if (exchanges.isEmpty()) {
                 item(key = "welcome_actions") {
                     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        // Direct quick actions requested: Recite Al-Fatihah, Open Quran, Open Hadith
-                        Text(
-                            text = "Quick Access",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = colors.textMuted,
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            QuickAiActionChip(
-                                icon = IslamicIcons.Play,
-                                label = "Recite Al-Fatihah",
-                                highlighted = true,
-                                onClick = { reciteSurah(1) },
-                                modifier = Modifier.weight(1.25f),
-                            )
-                            QuickAiActionChip(
-                                icon = IslamicIcons.Quran,
-                                label = "Open Quran",
-                                highlighted = false,
-                                onClick = onOpenQuran,
-                                modifier = Modifier.weight(1f),
-                            )
-                            QuickAiActionChip(
-                                icon = IslamicIcons.Books,
-                                label = "Open Hadith",
-                                highlighted = false,
-                                onClick = onOpenHadithBooks,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-
                         if (recentSearches.isNotEmpty()) {
                             Text(
                                 text = "Recent",
@@ -493,72 +471,83 @@ fun HidayaGuideScreen(
                                     }
                                 }
 
-                                // Direct clickable links to Quran, Recite Surah, or Hadith
+                                // Direct clickable links (row 1) + clean Copy & Share buttons (row 2)
                                 val hasQuranLink = reply.quranSurahId != null
                                 val hasHadithLink = reply.hadithCollectionId != null
-                                FlowRow(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    if (hasQuranLink) {
-                                        val surahId = reply.quranSurahId!!
-                                        val surahLabel = reply.quranSurahName ?: "Surah $surahId"
-                                        ActionPillButton(
-                                            icon = IslamicIcons.Quran,
-                                            label = "Open in Quran",
-                                            highlighted = true,
-                                            onClick = { onOpenQuranSurah(surahId, reply.quranAyahNumber) },
-                                        )
-                                        ActionPillButton(
-                                            icon = IslamicIcons.Play,
-                                            label = "Recite $surahLabel",
-                                            highlighted = false,
-                                            onClick = { reciteSurah(surahId) },
-                                        )
+                                val formattedText = buildString {
+                                    append(reply.title)
+                                    append("\n\n")
+                                    append(reply.body)
+                                    if (reply.sourceNote.isNotBlank()) {
+                                        append("\n\nSource: ")
+                                        append(reply.sourceNote)
                                     }
-                                    if (hasHadithLink) {
-                                        val colId = reply.hadithCollectionId!!
-                                        val ch = reply.hadithChapterNumber
-                                        ActionPillButton(
-                                            icon = IslamicIcons.Books,
-                                            label = if (ch != null) "Open Hadith" else "Open Books",
-                                            highlighted = true,
-                                            onClick = {
-                                                if (ch != null) {
-                                                    onOpenHadithReader(colId, ch, reply.hadithNumber)
-                                                } else {
-                                                    onOpenHadithCollection(colId)
-                                                }
-                                            },
-                                        )
-                                    }
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = colors.surfaceHigh,
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(50))
-                                            .clickable {
-                                                clipboard.setText(
-                                                    AnnotatedString(
-                                                        buildString {
-                                                            append(reply.title)
-                                                            append("\n\n")
-                                                            append(reply.body)
-                                                            if (reply.sourceNote.isNotBlank()) {
-                                                                append("\n\nSource: ")
-                                                                append(reply.sourceNote)
-                                                            }
-                                                        },
-                                                    ),
+                                    append("\n\n— Hidaya")
+                                }
+                                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    if (hasQuranLink || hasHadithLink) {
+                                        Row(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            if (hasQuranLink) {
+                                                val surahId = reply.quranSurahId!!
+                                                val surahLabel = reply.quranSurahName ?: "Surah $surahId"
+                                                ActionPillButton(
+                                                    icon = IslamicIcons.Quran,
+                                                    label = "Open in Quran",
+                                                    highlighted = true,
+                                                    onClick = { onOpenQuranSurah(surahId, reply.quranAyahNumber) },
                                                 )
+                                                ActionPillButton(
+                                                    icon = IslamicIcons.Play,
+                                                    label = "Recite $surahLabel",
+                                                    highlighted = false,
+                                                    onClick = { reciteSurah(surahId) },
+                                                )
+                                            }
+                                            if (hasHadithLink) {
+                                                val colId = reply.hadithCollectionId!!
+                                                val ch = reply.hadithChapterNumber
+                                                ActionPillButton(
+                                                    icon = IslamicIcons.Books,
+                                                    label = if (ch != null) "Open Hadith" else "Open Books",
+                                                    highlighted = true,
+                                                    onClick = {
+                                                        if (ch != null) {
+                                                            onOpenHadithReader(colId, ch, reply.hadithNumber)
+                                                        } else {
+                                                            onOpenHadithCollection(colId)
+                                                        }
+                                                    },
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        ActionPillButton(
+                                            icon = IslamicIcons.Copy,
+                                            label = "Copy",
+                                            highlighted = false,
+                                            onClick = {
+                                                clipboard.setText(AnnotatedString(formattedText))
                                                 Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
                                             },
-                                    ) {
-                                        Text(
-                                            text = "Copy",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = colors.textPrimary,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                        )
+                                        ActionPillButton(
+                                            icon = IslamicIcons.Share,
+                                            label = "Share",
+                                            highlighted = false,
+                                            onClick = {
+                                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                                    type = "text/plain"
+                                                    putExtra(Intent.EXTRA_TEXT, formattedText)
+                                                }
+                                                context.startActivity(Intent.createChooser(shareIntent, "Share via"))
+                                            },
                                         )
                                     }
                                 }

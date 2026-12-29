@@ -218,6 +218,8 @@ fun IslamicAppShell(
                     onOpenDownloads = { navController.navigate(AppRoutes.QURAN_DOWNLOADS) },
                     onOpenProUpgrade = { navController.navigate(AppRoutes.PRO_UPGRADE) },
                     onOpenCalendar = { navController.navigate(AppRoutes.hijriCalendar(ramadanTab = false)) },
+                    onOpenZakat = { navController.navigate(AppRoutes.ZAKAT) },
+                    onOpenNamesOfAllah = { navController.navigate(AppRoutes.NAMES_OF_ALLAH) },
                 )
             }
             composable(BottomNavDestination.QURAN.route) {

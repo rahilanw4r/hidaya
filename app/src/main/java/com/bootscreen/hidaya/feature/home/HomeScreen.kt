@@ -147,6 +147,8 @@ fun HomeScreen(
     onOpenDownloads: () -> Unit = {},
     onOpenProUpgrade: () -> Unit = {},
     onOpenCalendar: () -> Unit = {},
+    onOpenZakat: () -> Unit = {},
+    onOpenNamesOfAllah: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -659,49 +661,40 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f),
                 )
             }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                QuickActionCard(
+                    icon = IslamicIcons.Calendar,
+                    label = "Hijri",
+                    subtitle = "Calendar",
+                    onClick = onOpenCalendar,
+                    modifier = Modifier.weight(1f),
+                )
+                QuickActionCard(
+                    icon = IslamicIcons.Sliders,
+                    label = "Zakat",
+                    subtitle = "Calculator",
+                    onClick = onOpenZakat,
+                    modifier = Modifier.weight(1f),
+                )
+                QuickActionCard(
+                    icon = IslamicIcons.Star,
+                    label = "99 Names",
+                    subtitle = "Asma-ul-Husna",
+                    onClick = onOpenNamesOfAllah,
+                    modifier = Modifier.weight(1f),
+                )
+            }
 
             if (schedule != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.todays_prayers),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = colors.textPrimary,
-                        maxLines = 1,
-                    )
-                    Spacer(modifier = Modifier.weight(1f))
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = colors.surface,
-                        border = BorderStroke(1.dp, colors.outline),
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .clickable(role = Role.Button) { showMethodSheet = true },
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(
-                                text = uiState.calculationMethod.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = colors.textMuted,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            Icon(
-                                imageVector = IslamicIcons.ChevronDown,
-                                contentDescription = "Change calculation method",
-                                tint = colors.textMuted,
-                                modifier = Modifier.size(13.dp),
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text = stringResource(R.string.todays_prayers),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colors.textPrimary,
+                    maxLines = 1,
+                )
                 PrayerTimetableCard(
                     entries = schedule.entries,
                     sunsetEpochMillis = schedule.sunsetEpochMillis,
@@ -712,51 +705,83 @@ fun HomeScreen(
                 )
             }
 
-            uiState.dailyAyah?.let { ayah ->
-                DailyAyahCard(
-                    ayah = ayah,
-                    isPlaying = uiState.isDailyAyahPlaying,
-                    onPlayToggle = viewModel::toggleDailyAyahPlayback,
-                    onBookmarkToggle = viewModel::toggleDailyAyahBookmark,
-                    onShare = {
-                        viewModel.dailyAyahShareText()?.let { text ->
+            // Merged single card with clean segmented toggle: Daily Ayah | Daily Dhikr
+            var dailyTab by remember { mutableStateOf(0) }
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = colors.surface,
+                    border = BorderStroke(1.dp, colors.outline),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        listOf("Daily Ayah", "Daily Dhikr").forEachIndexed { index, label ->
+                            val selected = dailyTab == index
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (selected) colors.primaryGreen else Color.Transparent,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(50))
+                                    .clickable { dailyTab = index },
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(vertical = 8.dp),
+                                ) {
+                                    Text(
+                                        text = label,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                        color = if (selected) colors.onHeroPrimary else colors.textMuted,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (dailyTab == 0) {
+                    uiState.dailyAyah?.let { ayah ->
+                        DailyAyahCard(
+                            ayah = ayah,
+                            isPlaying = uiState.isDailyAyahPlaying,
+                            onPlayToggle = viewModel::toggleDailyAyahPlayback,
+                            onBookmarkToggle = viewModel::toggleDailyAyahBookmark,
+                            onShare = {
+                                viewModel.dailyAyahShareText()?.let { text ->
+                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_TEXT, text)
+                                    }
+                                    context.startActivity(Intent.createChooser(shareIntent, "Share Daily Ayah"))
+                                }
+                            },
+                            onOpenInQuran = { onOpenQuranReader(ayah.surahId, ayah.ayahNumber) },
+                            onRefresh = viewModel::refreshDailyAyah,
+                            onOpenReminders = onOpenQuranReminders,
+                        )
+                    }
+                } else {
+                    SmartDailyDhikrCard(
+                        zoneId = uiState.zoneId,
+                        onOpenTasbih = onOpenTasbih,
+                        onShare = { text ->
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
                                 putExtra(Intent.EXTRA_TEXT, text)
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "Share Daily Ayah"))
-                        }
-                    },
-                    onOpenInQuran = { onOpenQuranReader(ayah.surahId, ayah.ayahNumber) },
-                    onRefresh = viewModel::refreshDailyAyah,
-                    onOpenReminders = onOpenQuranReminders,
-                )
+                            context.startActivity(Intent.createChooser(shareIntent, "Share Daily Dhikr"))
+                        },
+                    )
+                }
             }
-
-            SmartDailyDhikrCard(
-                zoneId = uiState.zoneId,
-                onOpenTasbih = onOpenTasbih,
-                onShare = { text ->
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, text)
-                    }
-                    context.startActivity(Intent.createChooser(shareIntent, "Share Daily Dhikr"))
-                },
-            )
-
-            SectionHeader(title = stringResource(R.string.nav_quran))
-            HomeContinueReadingCard(
-                progress = uiState.readingProgress,
-                onClick = {
-                    val prog = uiState.readingProgress
-                    if (prog != null) {
-                        onOpenQuranReader(prog.surahId, prog.ayahNumber)
-                    } else {
-                        onOpenQuranReader(1, 1)
-                    }
-                },
-            )
                 }
             }
         }
@@ -1264,6 +1289,7 @@ private fun HomeMenuSheetContent(
     onOpenBuyMeACoffee: () -> Unit,
 ) {
     val colors = IslamicThemeTokens.colors
+    val context = LocalContext.current
     val bottomClearance = LocalScaffoldBottomPadding.current
     Column(
         modifier = Modifier
@@ -1426,6 +1452,29 @@ private fun HomeMenuSheetContent(
                     title = "Offline Downloads",
                     subtitle = "Translations, Tajweed & audio",
                     onClick = onOpenDownloads,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
+                    icon = IslamicIcons.Refresh,
+                    title = "Check for updates",
+                    subtitle = "Version ${BuildConfig.VERSION_NAME}",
+                    onClick = onCheckUpdates,
+                )
+                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                HomeMenuRow(
+                    icon = IslamicIcons.Share,
+                    title = "Share Hidaya",
+                    subtitle = "Share with family & friends",
+                    onClick = {
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(
+                                Intent.EXTRA_TEXT,
+                                "Hidaya — Calm, offline-first Islamic worship companion:\nhttps://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}",
+                            )
+                        }
+                        context.startActivity(Intent.createChooser(shareIntent, "Share Hidaya"))
+                    },
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
