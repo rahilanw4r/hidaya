@@ -6,6 +6,7 @@ import com.bootscreen.hidaya.domain.HidayaAiReply
 import com.bootscreen.hidaya.domain.HidayaConversationContext
 import com.bootscreen.hidaya.domain.HidayaGuideCategory
 import com.bootscreen.hidaya.domain.HidayaResponseMode
+import com.bootscreen.hidaya.domain.model.SurahInfo
 import com.bootscreen.hidaya.domain.repository.HadithRepository
 import com.bootscreen.hidaya.domain.repository.QuranRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,9 +25,14 @@ class HidayaGuideViewModel @Inject constructor(
     private val hadithRepository: HadithRepository,
 ) : ViewModel() {
 
+    suspend fun getSurahInfo(surahId: Int): SurahInfo? = withContext(Dispatchers.IO) {
+        quranRepository.ensureInitialized()
+        quranRepository.observeSurah(surahId).first()
+    }
+
     suspend fun ask(
         rawQuery: String,
-        mode: HidayaResponseMode,
+        mode: HidayaResponseMode = HidayaResponseMode.SIMPLE,
         context: HidayaConversationContext,
     ): HidayaAiReply = withContext(Dispatchers.IO) {
         val trimmed = rawQuery.trim()
@@ -67,6 +73,9 @@ class HidayaGuideViewModel @Inject constructor(
                         hadith.chapterTitle.takeIf { it.isNotBlank() },
                         gradeText,
                     ).joinToString(" · "),
+                    hadithCollectionId = hadith.collectionId,
+                    hadithChapterNumber = hadith.chapterNumber,
+                    hadithNumber = hadith.hadithNumber,
                     updatedContext = HidayaConversationContext(
                         lastCategory = HidayaGuideCategory.ALL,
                         lastTitle = "${citation.displayName} ${hadith.hadithNumber}",
@@ -79,9 +88,9 @@ class HidayaGuideViewModel @Inject constructor(
             } else {
                 val col = hadithRepository.observeCollection(citation.collectionId).first()
                 val note = if (col != null && !col.isDownloaded) {
-                    "${citation.displayName} isn't downloaded for offline lookup yet. Open Books → ${citation.displayName} to download it, then ask again."
+                    "${citation.displayName} isn't downloaded yet. Open Books → ${citation.displayName} to download it, then ask again."
                 } else {
-                    "I couldn't find Hadith #${citation.hadithNumber} in ${citation.displayName} offline. Check the number or download the collection in Books."
+                    "I couldn't find Hadith #${citation.hadithNumber} in ${citation.displayName}. Check the number or open Books."
                 }
                 return@withContext HidayaAiReply(
                     title = "${citation.displayName} ${citation.hadithNumber}",
@@ -89,6 +98,7 @@ class HidayaGuideViewModel @Inject constructor(
                     category = HidayaGuideCategory.ALL,
                     mode = mode,
                     isNoMatch = true,
+                    hadithCollectionId = citation.collectionId,
                     updatedContext = context,
                 )
             }
@@ -107,6 +117,9 @@ class HidayaGuideViewModel @Inject constructor(
                         mode = mode,
                         arabic = hit.textUthmani,
                         sourceNote = "Quran ${hit.surahId}:${hit.ayahNumber} · Juz ${hit.juzNumber} · Page ${hit.pageNumber}",
+                        quranSurahId = hit.surahId,
+                        quranAyahNumber = hit.ayahNumber,
+                        quranSurahName = hit.surahNameEnglish,
                         updatedContext = HidayaConversationContext(
                             lastCategory = HidayaGuideCategory.QURAN,
                             lastTitle = "${hit.surahNameEnglish} ${hit.surahId}:${hit.ayahNumber}",
@@ -130,6 +143,9 @@ class HidayaGuideViewModel @Inject constructor(
                         mode = mode,
                         arabic = firstAyah?.textUthmani ?: surah.nameArabic,
                         sourceNote = "Quran · Surah ${surah.id} (${surah.nameEnglish})",
+                        quranSurahId = surah.id,
+                        quranAyahNumber = 1,
+                        quranSurahName = surah.nameEnglish,
                         updatedContext = HidayaConversationContext(
                             lastCategory = HidayaGuideCategory.QURAN,
                             lastTitle = "Surah ${surah.nameEnglish}",
@@ -153,6 +169,9 @@ class HidayaGuideViewModel @Inject constructor(
                         mode = mode,
                         arabic = firstAyah?.textUthmani ?: surahMatch.nameArabic,
                         sourceNote = "Quran · Surah ${surahMatch.id} (${surahMatch.nameEnglish})",
+                        quranSurahId = surahMatch.id,
+                        quranAyahNumber = 1,
+                        quranSurahName = surahMatch.nameEnglish,
                         updatedContext = HidayaConversationContext(
                             lastCategory = HidayaGuideCategory.QURAN,
                             lastTitle = "Surah ${surahMatch.nameEnglish}",
@@ -166,7 +185,7 @@ class HidayaGuideViewModel @Inject constructor(
             }
         }
 
-        // 3. Verified offline Islamic knowledge base & conversational follow-up engine (always searches ALL topics)
+        // 3. Verified Islamic knowledge base & conversational follow-up engine
         val engineReply = HidayaAiEngine.respond(
             rawQuery = trimmed,
             selectedCategory = HidayaGuideCategory.ALL,
@@ -174,10 +193,27 @@ class HidayaGuideViewModel @Inject constructor(
             context = context,
         )
         if (!engineReply.isNoMatch) {
-            return@withContext engineReply
+            // Attach direct Surah action when well-known Surahs are discussed (e.g., Al-Kahf, Al-Fatihah)
+            val inferredSurah = when {
+                engineReply.title.contains("Kahf", ignoreCase = true) -> 18 to "Al-Kahf"
+                engineReply.title.contains("Fatihah", ignoreCase = true) ||
+                    engineReply.title.contains("Fatiha", ignoreCase = true) -> 1 to "Al-Fatihah"
+                engineReply.title.contains("Yasin", ignoreCase = true) -> 36 to "Ya-Sin"
+                engineReply.title.contains("Mulk", ignoreCase = true) -> 67 to "Al-Mulk"
+                else -> null
+            }
+            return@withContext if (inferredSurah != null) {
+                engineReply.copy(
+                    quranSurahId = inferredSurah.first,
+                    quranAyahNumber = 1,
+                    quranSurahName = inferredSurah.second,
+                )
+            } else {
+                engineReply
+            }
         }
 
-        // 4. Fallback: search real offline Quran verses and downloaded Hadiths before saying no match
+        // 4. Fallback: search real Quran verses and downloaded Hadiths before saying no match
         quranRepository.ensureInitialized()
         val ayahHit = quranRepository.searchAyahs(trimmed, "").firstOrNull()
         if (ayahHit != null) {
@@ -188,6 +224,9 @@ class HidayaGuideViewModel @Inject constructor(
                 mode = mode,
                 arabic = ayahHit.textUthmani,
                 sourceNote = "Quran ${ayahHit.surahId}:${ayahHit.ayahNumber} · Page ${ayahHit.pageNumber}",
+                quranSurahId = ayahHit.surahId,
+                quranAyahNumber = ayahHit.ayahNumber,
+                quranSurahName = ayahHit.surahNameEnglish,
                 updatedContext = HidayaConversationContext(
                     lastCategory = HidayaGuideCategory.QURAN,
                     lastTitle = "${ayahHit.surahNameEnglish} ${ayahHit.surahId}:${ayahHit.ayahNumber}",
@@ -209,6 +248,9 @@ class HidayaGuideViewModel @Inject constructor(
                 mode = mode,
                 arabic = hadithHit.textArabic,
                 sourceNote = "${hadithHit.collectionName} #${hadithHit.hadithNumber}",
+                hadithCollectionId = hadithHit.collectionId,
+                hadithChapterNumber = hadithHit.chapterNumber,
+                hadithNumber = hadithHit.hadithNumber,
                 updatedContext = HidayaConversationContext(
                     lastCategory = HidayaGuideCategory.ALL,
                     lastTitle = "${hadithHit.collectionName} ${hadithHit.hadithNumber}",

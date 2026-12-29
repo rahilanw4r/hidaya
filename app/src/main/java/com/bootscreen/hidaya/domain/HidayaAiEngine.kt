@@ -63,6 +63,12 @@ data class HidayaAiReply(
     val exampleNote: String = "",
     val isGreeting: Boolean = false,
     val isNoMatch: Boolean = false,
+    val quranSurahId: Int? = null,
+    val quranAyahNumber: Int? = null,
+    val quranSurahName: String? = null,
+    val hadithCollectionId: String? = null,
+    val hadithChapterNumber: Int? = null,
+    val hadithNumber: String? = null,
     val updatedContext: HidayaConversationContext,
 )
 

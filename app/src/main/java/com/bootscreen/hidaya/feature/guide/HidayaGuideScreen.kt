@@ -6,7 +6,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -26,7 +25,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
@@ -34,15 +32,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -66,27 +60,27 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.bootscreen.hidaya.core.designsystem.components.VoiceSearchButton
-import kotlinx.coroutines.launch
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.ArabicTypography
 import com.bootscreen.hidaya.core.theme.IslamicThemeTokens
+import com.bootscreen.hidaya.data.audio.ReciterCatalog
 import com.bootscreen.hidaya.domain.HidayaAiEngine
 import com.bootscreen.hidaya.domain.HidayaAiReply
 import com.bootscreen.hidaya.domain.HidayaConversationContext
 import com.bootscreen.hidaya.domain.HidayaGuideCategory
 import com.bootscreen.hidaya.domain.HidayaResponseMode
+import com.bootscreen.hidaya.feature.reciters.AudioPlayerViewModel
 import java.util.UUID
+import kotlinx.coroutines.launch
 
-private data class GuideMessage(
+private data class GuideExchange(
     val id: String = UUID.randomUUID().toString(),
-    val isUser: Boolean,
-    val query: String = "",
-    val reply: HidayaAiReply? = null,
+    val query: String,
+    val reply: HidayaAiReply,
     val feedback: Int = 0, // 0 none, 1 up, -1 down
 )
 
@@ -94,15 +88,23 @@ private const val GUIDE_PREFS = "hidaya_guide_prefs"
 private const val KEY_RECENT_QUERIES = "recent_queries"
 
 /**
- * Offline-first, zero-API-key Intelligent Search & Islamic Tutor screen for Hidaya.
- * Honestly labeled `OFFLINE VERIFIED NOTES` with no fake online LLM calls.
+ * Clean Hidaya AI screen with a single bottom input bar (voice + text),
+ * per-message delete, and direct actions to open Quran, open Hadith, or recite Surahs.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HidayaGuideScreen(
     onBack: () -> Unit,
+    onOpenQuran: () -> Unit = {},
+    onOpenQuranSurah: (surahId: Int, ayahNumber: Int?) -> Unit = { _, _ -> onOpenQuran() },
+    onOpenHadithBooks: () -> Unit = {},
+    onOpenHadithCollection: (collectionId: String) -> Unit = { onOpenHadithBooks() },
+    onOpenHadithReader: (collectionId: String, chapterNumber: Int, hadithNumber: String?) -> Unit = { _, _, _ ->
+        onOpenHadithBooks()
+    },
     modifier: Modifier = Modifier,
     viewModel: HidayaGuideViewModel = hiltViewModel(),
+    audioPlayerViewModel: AudioPlayerViewModel = hiltViewModel(),
 ) {
     val colors = IslamicThemeTokens.colors
     val context = LocalContext.current
@@ -112,14 +114,11 @@ fun HidayaGuideScreen(
     val scope = rememberCoroutineScope()
     val prefs = remember { context.getSharedPreferences(GUIDE_PREFS, Context.MODE_PRIVATE) }
 
-    var searchQuery by remember { mutableStateOf("") }
-    var chatInput by remember { mutableStateOf("") }
+    var inputText by remember { mutableStateOf("") }
     var isThinking by remember { mutableStateOf(false) }
-    var showClearDialog by remember { mutableStateOf(false) }
-    var selectedMode by remember { mutableStateOf(HidayaResponseMode.SIMPLE) }
-    var beginnerMode by remember { mutableStateOf(false) }
+    var showClearAllDialog by remember { mutableStateOf(false) }
     var conversationContext by remember { mutableStateOf(HidayaConversationContext()) }
-    val messages = remember { mutableStateListOf<GuideMessage>() }
+    val exchanges = remember { mutableStateListOf<GuideExchange>() }
     val recentSearches = remember {
         mutableStateListOf<String>().apply {
             val saved = prefs.getString(KEY_RECENT_QUERIES, "").orEmpty()
@@ -129,8 +128,12 @@ fun HidayaGuideScreen(
         }
     }
 
-    val liveSuggestions = remember(searchQuery) {
-        HidayaAiEngine.searchTopics(searchQuery, HidayaGuideCategory.ALL, limit = 5)
+    val liveSuggestions = remember(inputText) {
+        if (inputText.trim().length >= 2) {
+            HidayaAiEngine.searchTopics(inputText, HidayaGuideCategory.ALL, limit = 4)
+        } else {
+            emptyList()
+        }
     }
 
     fun saveRecent(query: String) {
@@ -142,8 +145,25 @@ fun HidayaGuideScreen(
         prefs.edit().putString(KEY_RECENT_QUERIES, recentSearches.joinToString("||")).apply()
     }
 
-    fun clearHistory() {
-        messages.clear()
+    fun reciteSurah(surahId: Int) {
+        scope.launch {
+            val surah = viewModel.getSurahInfo(surahId)
+            val defaultReciter = ReciterCatalog.ENTRIES.first().info
+            if (surah != null) {
+                audioPlayerViewModel.playSurahWithReciter(defaultReciter, surah)
+                Toast.makeText(
+                    context,
+                    "Reciting Surah ${surah.nameEnglish}",
+                    Toast.LENGTH_SHORT,
+                ).show()
+            } else {
+                onOpenQuranSurah(surahId, 1)
+            }
+        }
+    }
+
+    fun clearAllHistory() {
+        exchanges.clear()
         recentSearches.clear()
         conversationContext = HidayaConversationContext()
         prefs.edit().remove(KEY_RECENT_QUERIES).apply()
@@ -152,30 +172,26 @@ fun HidayaGuideScreen(
 
     fun send(raw: String) {
         val trimmed = raw.trim()
-        val effectiveMode = if (beginnerMode) HidayaResponseMode.BEGINNER else selectedMode
+        if (trimmed.isEmpty() || isThinking) return
         focusManager.clearFocus()
-        if (trimmed.isNotEmpty()) {
-            messages.add(GuideMessage(isUser = true, query = trimmed))
-            saveRecent(trimmed)
-        }
-        searchQuery = ""
-        chatInput = ""
+        saveRecent(trimmed)
+        inputText = ""
         isThinking = true
         scope.launch {
             val reply = viewModel.ask(
                 rawQuery = trimmed,
-                mode = effectiveMode,
+                mode = HidayaResponseMode.SIMPLE,
                 context = conversationContext,
             )
             conversationContext = reply.updatedContext
-            messages.add(GuideMessage(isUser = false, query = trimmed, reply = reply))
+            exchanges.add(GuideExchange(query = trimmed, reply = reply))
             isThinking = false
         }
     }
 
-    LaunchedEffect(messages.size) {
-        if (messages.isNotEmpty()) {
-            listState.animateScrollToItem(messages.lastIndex)
+    LaunchedEffect(exchanges.size) {
+        if (exchanges.isNotEmpty()) {
+            listState.animateScrollToItem(exchanges.lastIndex)
         }
     }
 
@@ -187,7 +203,7 @@ fun HidayaGuideScreen(
             .navigationBarsPadding()
             .imePadding(),
     ) {
-        // Header with honest OFFLINE VERIFIED NOTES badge
+        // Minimal clean header — no offline badge
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -209,29 +225,14 @@ fun HidayaGuideScreen(
                     )
                 }
             }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    text = "Hidaya AI",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.textPrimary,
-                    maxLines = 1,
-                )
-                Surface(
-                    shape = RoundedCornerShape(50),
-                    color = colors.primaryGreen.copy(alpha = 0.16f),
-                    border = BorderStroke(1.dp, colors.primaryGreen.copy(alpha = 0.4f)),
-                ) {
-                    Text(
-                        text = "OFFLINE QURAN, HADITH & NOTES",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = colors.selectedAccentText,
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                        maxLines = 1,
-                    )
-                }
-            }
+            Text(
+                text = "Hidaya AI",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = colors.textPrimary,
+                maxLines = 1,
+                modifier = Modifier.weight(1f),
+            )
             Surface(
                 shape = CircleShape,
                 color = colors.surface,
@@ -239,8 +240,8 @@ fun HidayaGuideScreen(
             ) {
                 IconButton(
                     onClick = {
-                        if (messages.isNotEmpty() || recentSearches.isNotEmpty()) {
-                            showClearDialog = true
+                        if (exchanges.isNotEmpty() || recentSearches.isNotEmpty()) {
+                            showClearAllDialog = true
                         } else {
                             Toast.makeText(context, "Chat history is already empty", Toast.LENGTH_SHORT).show()
                         }
@@ -249,201 +250,66 @@ fun HidayaGuideScreen(
                 ) {
                     Icon(
                         imageVector = IslamicIcons.Trash,
-                        contentDescription = "Delete chat history",
-                        tint = if (messages.isNotEmpty() || recentSearches.isNotEmpty()) colors.textPrimary else colors.textMuted.copy(alpha = 0.45f),
+                        contentDescription = "Clear all chat history",
+                        tint = if (exchanges.isNotEmpty() || recentSearches.isNotEmpty()) {
+                            colors.textPrimary
+                        } else {
+                            colors.textMuted.copy(alpha = 0.45f)
+                        },
                         modifier = Modifier.size(19.dp),
                     )
                 }
             }
         }
 
-        // Prominent top full-pill search bar (46.dp)
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = colors.surface,
-                border = BorderStroke(1.dp, colors.outline),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(46.dp),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(start = 14.dp, end = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        imageVector = IslamicIcons.Search,
-                        contentDescription = null,
-                        tint = colors.goldAccent,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                        if (searchQuery.isEmpty()) {
-                            Text(
-                                text = "Ask anything about Islam",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = colors.textMuted,
-                                maxLines = 1,
-                            )
-                        }
-                        BasicTextField(
-                            value = searchQuery,
-                            onValueChange = { searchQuery = it },
-                            singleLine = true,
-                            textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.textPrimary),
-                            cursorBrush = SolidColor(colors.goldAccent),
-                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                            keyboardActions = KeyboardActions(onSearch = { send(searchQuery) }),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchQuery = "" }, modifier = Modifier.size(32.dp)) {
-                            Icon(
-                                imageVector = IslamicIcons.Close,
-                                contentDescription = "Clear search",
-                                tint = colors.textMuted,
-                                modifier = Modifier.size(16.dp),
-                            )
-                        }
-                        Surface(
-                            shape = CircleShape,
-                            color = colors.primaryGreen,
-                            modifier = Modifier
-                                .size(34.dp)
-                                .clip(CircleShape)
-                                .clickable(role = Role.Button) { send(searchQuery) },
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = IslamicIcons.Send,
-                                    contentDescription = "Search",
-                                    tint = colors.onHeroPrimary,
-                                    modifier = Modifier.size(16.dp),
-                                )
-                            }
-                        }
-                    } else {
-                        VoiceSearchButton(
-                            prompt = "Speak your Islamic question or topic",
-                            onResult = { spoken ->
-                                searchQuery = spoken
-                                send(spoken)
-                            },
-                            buttonSize = 34.dp,
-                        )
-                    }
-                }
-            }
-
-            // Live instant suggestions dropdown
-            AnimatedVisibility(visible = liveSuggestions.isNotEmpty()) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = colors.surface,
-                    border = BorderStroke(1.dp, colors.outline),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 6.dp),
-                ) {
-                    Column {
-                        liveSuggestions.forEachIndexed { idx, hit ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { send(hit.topic.title) }
-                                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = hit.topic.title,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = colors.textPrimary,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Surface(
-                                    shape = RoundedCornerShape(50),
-                                    color = colors.surfaceHigh,
-                                ) {
-                                    Text(
-                                        text = hit.topic.category.label,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = colors.goldAccent,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                                    )
-                                }
-                            }
-                            if (idx < liveSuggestions.lastIndex) {
-                                HorizontalDivider(color = colors.outline.copy(alpha = 0.5f))
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Response mode chips + Beginner toggle (category filter removed so AI searches everything)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            HidayaResponseMode.entries.forEach { mode ->
-                val selected = !beginnerMode && selectedMode == mode
-                FilterChip(
-                    selected = selected,
-                    onClick = {
-                        beginnerMode = false
-                        selectedMode = mode
-                    },
-                    label = { Text(mode.label, maxLines = 1) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = colors.selectedTint,
-                        selectedLabelColor = colors.selectedAccentText,
-                        containerColor = colors.surface,
-                        labelColor = colors.textMuted,
-                    ),
-                )
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.padding(start = 6.dp),
-            ) {
-                Text("Plain mode", style = MaterialTheme.typography.labelMedium, color = colors.textMuted)
-                Switch(
-                    checked = beginnerMode,
-                    onCheckedChange = { beginnerMode = it },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = colors.onHeroPrimary,
-                        checkedTrackColor = colors.primaryGreen,
-                    ),
-                )
-            }
-        }
-
-        // Conversation list or empty starter state
+        // Conversation list or quick-access welcome state
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            if (messages.isEmpty()) {
-                item(key = "empty_starters") {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (exchanges.isEmpty()) {
+                item(key = "welcome_actions") {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        // Direct quick actions requested: Recite Al-Fatihah, Open Quran, Open Hadith
+                        Text(
+                            text = "Quick Access",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.textMuted,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            QuickAiActionChip(
+                                icon = IslamicIcons.Play,
+                                label = "Recite Al-Fatihah",
+                                highlighted = true,
+                                onClick = { reciteSurah(1) },
+                                modifier = Modifier.weight(1.25f),
+                            )
+                            QuickAiActionChip(
+                                icon = IslamicIcons.Quran,
+                                label = "Open Quran",
+                                highlighted = false,
+                                onClick = onOpenQuran,
+                                modifier = Modifier.weight(1f),
+                            )
+                            QuickAiActionChip(
+                                icon = IslamicIcons.Books,
+                                label = "Open Hadith",
+                                highlighted = false,
+                                onClick = onOpenHadithBooks,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+
                         if (recentSearches.isNotEmpty()) {
                             Text(
-                                text = "Recent Searches",
+                                text = "Recent",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = colors.textMuted,
                             )
@@ -460,27 +326,53 @@ fun HidayaGuideScreen(
                                             .clip(RoundedCornerShape(50))
                                             .clickable { send(recent) },
                                     ) {
-                                        Text(
-                                            text = recent,
-                                            style = MaterialTheme.typography.labelMedium,
-                                            color = colors.textPrimary,
-                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                            modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+                                        ) {
+                                            Text(
+                                                text = recent,
+                                                style = MaterialTheme.typography.labelMedium,
+                                                color = colors.textPrimary,
+                                            )
+                                            Icon(
+                                                imageVector = IslamicIcons.Close,
+                                                contentDescription = "Remove $recent",
+                                                tint = colors.textMuted,
+                                                modifier = Modifier
+                                                    .size(16.dp)
+                                                    .clip(CircleShape)
+                                                    .clickable {
+                                                        recentSearches.remove(recent)
+                                                        prefs.edit()
+                                                            .putString(KEY_RECENT_QUERIES, recentSearches.joinToString("||"))
+                                                            .apply()
+                                                    },
+                                            )
+                                        }
                                     }
                                 }
                             }
                         }
 
                         Text(
-                            text = "Try Asking",
+                            text = "Try asking",
                             style = MaterialTheme.typography.labelLarge,
-                            color = colors.goldAccent,
+                            color = colors.textMuted,
                         )
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            HidayaAiEngine.STARTER_PROMPTS.forEach { starter ->
+                            listOf(
+                                "Surah Al-Fatihah",
+                                "2:255",
+                                "Sahih Muslim 726",
+                                "How many rakahs in Fajr?",
+                                "Dua for anxiety",
+                                "Difference between Fard and Wajib",
+                            ).forEach { starter ->
                                 Surface(
                                     shape = RoundedCornerShape(50),
                                     color = colors.surfaceHigh,
@@ -501,27 +393,28 @@ fun HidayaGuideScreen(
                     }
                 }
             } else {
-                items(messages, key = { it.id }) { msg ->
-                    if (msg.isUser) {
-                        Row(
+                items(exchanges, key = { it.id }) { exchange ->
+                    val reply = exchange.reply
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // User bubble
+                        Box(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.End,
+                            contentAlignment = Alignment.CenterEnd,
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(topStart = 18.dp, topEnd = 18.dp, bottomStart = 18.dp, bottomEnd = 6.dp),
-                                color = colors.deepGreen,
-                                modifier = Modifier.padding(start = 48.dp),
+                                shape = RoundedCornerShape(18.dp, 18.dp, 4.dp, 18.dp),
+                                color = colors.primaryGreen,
                             ) {
                                 Text(
-                                    text = msg.query,
+                                    text = exchange.query,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = colors.onHeroPrimary,
                                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
                                 )
                             }
                         }
-                    } else if (msg.reply != null) {
-                        val reply = msg.reply
+
+                        // Assistant answer card with per-item Delete + direct Quran/Hadith/Recite actions
                         Surface(
                             shape = RoundedCornerShape(18.dp),
                             color = colors.surface,
@@ -544,11 +437,20 @@ fun HidayaGuideScreen(
                                         color = colors.textPrimary,
                                         modifier = Modifier.weight(1f),
                                     )
-                                    Text(
-                                        text = "${reply.category?.label ?: "Guide"} · ${reply.mode.label}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = colors.goldAccent,
-                                    )
+                                    IconButton(
+                                        onClick = {
+                                            exchanges.removeAll { it.id == exchange.id }
+                                            Toast.makeText(context, "Message deleted", Toast.LENGTH_SHORT).show()
+                                        },
+                                        modifier = Modifier.size(32.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = IslamicIcons.Trash,
+                                            contentDescription = "Delete this message",
+                                            tint = colors.textMuted,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    }
                                 }
 
                                 if (reply.arabic.isNotBlank()) {
@@ -576,7 +478,7 @@ fun HidayaGuideScreen(
                                     ) {
                                         Column(modifier = Modifier.padding(10.dp)) {
                                             Text(
-                                                text = "Verified source: ${reply.sourceNote}",
+                                                text = "Source: ${reply.sourceNote}",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = colors.selectedAccentText,
                                             )
@@ -591,11 +493,45 @@ fun HidayaGuideScreen(
                                     }
                                 }
 
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
+                                // Direct clickable links to Quran, Recite Surah, or Hadith
+                                val hasQuranLink = reply.quranSurahId != null
+                                val hasHadithLink = reply.hadithCollectionId != null
+                                FlowRow(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
+                                    if (hasQuranLink) {
+                                        val surahId = reply.quranSurahId!!
+                                        val surahLabel = reply.quranSurahName ?: "Surah $surahId"
+                                        ActionPillButton(
+                                            icon = IslamicIcons.Quran,
+                                            label = "Open in Quran",
+                                            highlighted = true,
+                                            onClick = { onOpenQuranSurah(surahId, reply.quranAyahNumber) },
+                                        )
+                                        ActionPillButton(
+                                            icon = IslamicIcons.Play,
+                                            label = "Recite $surahLabel",
+                                            highlighted = false,
+                                            onClick = { reciteSurah(surahId) },
+                                        )
+                                    }
+                                    if (hasHadithLink) {
+                                        val colId = reply.hadithCollectionId!!
+                                        val ch = reply.hadithChapterNumber
+                                        ActionPillButton(
+                                            icon = IslamicIcons.Books,
+                                            label = if (ch != null) "Open Hadith" else "Open Books",
+                                            highlighted = true,
+                                            onClick = {
+                                                if (ch != null) {
+                                                    onOpenHadithReader(colId, ch, reply.hadithNumber)
+                                                } else {
+                                                    onOpenHadithCollection(colId)
+                                                }
+                                            },
+                                        )
+                                    }
                                     Surface(
                                         shape = RoundedCornerShape(50),
                                         color = colors.surfaceHigh,
@@ -603,7 +539,17 @@ fun HidayaGuideScreen(
                                             .clip(RoundedCornerShape(50))
                                             .clickable {
                                                 clipboard.setText(
-                                                    AnnotatedString("${reply.title}\n\n${reply.body}\n\nSource: ${reply.sourceNote}"),
+                                                    AnnotatedString(
+                                                        buildString {
+                                                            append(reply.title)
+                                                            append("\n\n")
+                                                            append(reply.body)
+                                                            if (reply.sourceNote.isNotBlank()) {
+                                                                append("\n\nSource: ")
+                                                                append(reply.sourceNote)
+                                                            }
+                                                        },
+                                                    ),
                                                 )
                                                 Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show()
                                             },
@@ -615,53 +561,6 @@ fun HidayaGuideScreen(
                                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                         )
                                     }
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = colors.surfaceHigh,
-                                        modifier = Modifier
-                                            .clip(RoundedCornerShape(50))
-                                            .clickable {
-                                                scope.launch {
-                                                    val regen = viewModel.ask(
-                                                        rawQuery = msg.query,
-                                                        mode = if (beginnerMode) HidayaResponseMode.BEGINNER else selectedMode,
-                                                        context = conversationContext,
-                                                    )
-                                                    val idx = messages.indexOfFirst { it.id == msg.id }
-                                                    if (idx >= 0) {
-                                                        messages[idx] = msg.copy(reply = regen)
-                                                    }
-                                                }
-                                            },
-                                    ) {
-                                        Text(
-                                            text = "Regenerate",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = colors.textPrimary,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.weight(1f))
-                                    Text(
-                                        text = "👍",
-                                        modifier = Modifier
-                                            .clip(CircleShape)
-                                            .clickable {
-                                                val idx = messages.indexOfFirst { it.id == msg.id }
-                                                if (idx >= 0) messages[idx] = msg.copy(feedback = 1)
-                                            }
-                                            .padding(horizontal = 6.dp, vertical = 4.dp),
-                                    )
-                                    Text(
-                                        text = "👎",
-                                        modifier = Modifier
-                                            .clip(CircleShape)
-                                            .clickable {
-                                                val idx = messages.indexOfFirst { it.id == msg.id }
-                                                if (idx >= 0) messages[idx] = msg.copy(feedback = -1)
-                                            }
-                                            .padding(horizontal = 6.dp, vertical = 4.dp),
-                                    )
                                 }
                             }
                         }
@@ -670,7 +569,49 @@ fun HidayaGuideScreen(
             }
         }
 
-        // Bottom chat input bar (shares send())
+        // Live suggestions appear right above the single bottom input bar while typing
+        AnimatedVisibility(visible = liveSuggestions.isNotEmpty()) {
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = colors.surface,
+                border = BorderStroke(1.dp, colors.outline),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp, vertical = 4.dp),
+            ) {
+                Column {
+                    liveSuggestions.forEachIndexed { idx, hit ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { send(hit.topic.title) }
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = IslamicIcons.Search,
+                                contentDescription = null,
+                                tint = colors.goldAccent,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Text(
+                                text = hit.topic.title,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = colors.textPrimary,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(start = 10.dp),
+                            )
+                        }
+                        if (idx < liveSuggestions.lastIndex) {
+                            HorizontalDivider(color = colors.outline.copy(alpha = 0.5f))
+                        }
+                    }
+                }
+            }
+        }
+
+        // Single merged bottom input bar (Ask anything about Islam + follow-up + mic + send)
         Surface(
             color = colors.surface,
             border = BorderStroke(1.dp, colors.outline),
@@ -679,34 +620,53 @@ fun HidayaGuideScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (chatInput.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 40.dp)
+                        .padding(horizontal = 6.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    if (inputText.isEmpty()) {
                         Text(
-                            text = if (isThinking) "Searching offline sources…" else "Ask a follow-up",
+                            text = if (isThinking) "Searching…" else "Ask anything about Islam",
                             style = MaterialTheme.typography.bodyMedium,
                             color = colors.textMuted,
                             maxLines = 1,
                         )
                     }
                     BasicTextField(
-                        value = chatInput,
-                        onValueChange = { chatInput = it },
+                        value = inputText,
+                        onValueChange = { inputText = it },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyMedium.copy(color = colors.textPrimary),
                         cursorBrush = SolidColor(colors.goldAccent),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = { send(chatInput) }),
+                        keyboardActions = KeyboardActions(onSend = { send(inputText) }),
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
+                if (inputText.isNotEmpty()) {
+                    IconButton(
+                        onClick = { inputText = "" },
+                        modifier = Modifier.size(34.dp),
+                    ) {
+                        Icon(
+                            imageVector = IslamicIcons.Close,
+                            contentDescription = "Clear text",
+                            tint = colors.textMuted,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
                 }
                 VoiceSearchButton(
                     prompt = "Speak your question",
                     onResult = { spoken ->
-                        chatInput = spoken
+                        inputText = spoken
                         send(spoken)
                     },
                     buttonSize = 36.dp,
@@ -717,7 +677,9 @@ fun HidayaGuideScreen(
                     modifier = Modifier
                         .size(40.dp)
                         .clip(CircleShape)
-                        .clickable(enabled = !isThinking, role = Role.Button) { send(chatInput) },
+                        .clickable(enabled = !isThinking && inputText.isNotBlank(), role = Role.Button) {
+                            send(inputText)
+                        },
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         if (isThinking) {
@@ -740,37 +702,115 @@ fun HidayaGuideScreen(
         }
     }
 
-    if (showClearDialog) {
+    if (showClearAllDialog) {
         AlertDialog(
-            onDismissRequest = { showClearDialog = false },
+            onDismissRequest = { showClearAllDialog = false },
             containerColor = colors.surface,
-            title = {
-                Text(
-                    text = "Clear chat history?",
-                    color = colors.textPrimary,
-                )
-            },
+            title = { Text("Clear all chat history?", color = colors.textPrimary) },
             text = {
                 Text(
-                    text = "This will delete all messages and recent searches in Hidaya AI.",
+                    "You can also delete individual messages using the trash icon on each answer.",
                     color = colors.textMuted,
                 )
             },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        clearHistory()
-                        showClearDialog = false
+                        clearAllHistory()
+                        showClearAllDialog = false
                     },
                 ) {
-                    Text("Delete", color = colors.error, fontWeight = FontWeight.SemiBold)
+                    Text("Clear all", color = colors.error, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showClearDialog = false }) {
+                TextButton(onClick = { showClearAllDialog = false }) {
                     Text("Cancel", color = colors.textMuted)
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun QuickAiActionChip(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    highlighted: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = if (highlighted) colors.deepGreen else colors.surface,
+        border = BorderStroke(
+            1.dp,
+            if (highlighted) colors.goldAccent.copy(alpha = 0.5f) else colors.outline,
+        ),
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (highlighted) colors.goldAccent else colors.primaryGreen,
+                modifier = Modifier.size(18.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = if (highlighted) colors.onHeroPrimary else colors.textPrimary,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ActionPillButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    highlighted: Boolean,
+    onClick: () -> Unit,
+) {
+    val colors = IslamicThemeTokens.colors
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = if (highlighted) colors.primaryGreen else colors.surfaceHigh,
+        border = BorderStroke(
+            1.dp,
+            if (highlighted) colors.primaryGreen else colors.outline,
+        ),
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (highlighted) colors.onHeroPrimary else colors.goldAccent,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = if (highlighted) colors.onHeroPrimary else colors.textPrimary,
+                maxLines = 1,
+            )
+        }
     }
 }
