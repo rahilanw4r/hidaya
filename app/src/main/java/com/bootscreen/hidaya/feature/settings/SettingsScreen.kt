@@ -321,7 +321,12 @@ fun SettingsScreen(
                     } else {
                         "Arabic only in reader by default"
                     },
-                    trailingValue = "${prefs.quranArabicFontSizeSp} sp",
+                    trailingValue = when {
+                        prefs.quranArabicFontSizeSp <= 26 -> "Small"
+                        prefs.quranArabicFontSizeSp <= 30 -> "Medium"
+                        prefs.quranArabicFontSizeSp <= 36 -> "Large"
+                        else -> "Extra Large"
+                    },
                     onClick = { activeSheet = SettingsSheet.QURAN_DEFAULTS },
                 )
             }
@@ -332,7 +337,7 @@ fun SettingsScreen(
                 SettingsRowWithIcon(
                     icon = IslamicIcons.MapPin,
                     title = stringResource(R.string.settings_section_location),
-                    subtitle = "City, GPS, or custom coordinates",
+                    subtitle = "Auto location or choose city",
                     trailingValue = locationSummaryValue,
                     onClick = { activeSheet = SettingsSheet.LOCATION_CITY },
                 )
@@ -358,7 +363,7 @@ fun SettingsScreen(
                     title = "Advanced prayer options",
                     subtitle = if (showAdvancedPrayer) "Tap to collapse" else "Minute offsets, high-latitude & Qibla unit",
                     trailingValue = if (prefs.prayerAdjustments.hasAnyOffset) "Custom" else null,
-                    isSelector = true,
+                    isSelector = false,
                     onClick = { showAdvancedPrayer = !showAdvancedPrayer },
                 )
                 AnimatedVisibility(visible = showAdvancedPrayer) {
@@ -395,6 +400,13 @@ fun SettingsScreen(
                             subtitle = "Adhkar, Hisnul Muslim, Calendar & Zakat",
                             onClick = onOpenTools,
                         )
+                        HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
+                        SettingsRowWithIcon(
+                            icon = IslamicIcons.RotateCcw,
+                            title = stringResource(R.string.settings_reset_defaults),
+                            subtitle = "Restore original app preferences",
+                            onClick = { showResetConfirm = true },
+                        )
                     }
                 }
             }
@@ -429,7 +441,7 @@ fun SettingsScreen(
                 SettingsToggleRowWithIcon(
                     icon = IslamicIcons.Bell,
                     title = stringResource(R.string.settings_prayer_notif),
-                    subtitle = "Quietly alert at each daily prayer",
+                    subtitle = "Notify you at each prayer time",
                     checked = prefs.prayerNotificationsEnabled,
                     onCheckedChange = { enabled ->
                         if (enabled) {
@@ -456,12 +468,12 @@ fun SettingsScreen(
                         )
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             PrayerType.entries.filter { it.isFard }.forEach { prayer ->
                                 val enabled = prayer in prefs.enabledPrayerReminders
                                 Surface(
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = RoundedCornerShape(12.dp),
                                     color = if (enabled) {
                                         colors.primaryGreen.copy(alpha = 0.22f)
                                     } else {
@@ -473,21 +485,22 @@ fun SettingsScreen(
                                     ),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .heightIn(min = 38.dp)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .heightIn(min = 42.dp)
+                                        .clip(RoundedCornerShape(12.dp))
                                         .clickable {
                                             viewModel.setPrayerReminderEnabled(prayer, !enabled)
                                         },
                                 ) {
                                     Box(
                                         contentAlignment = Alignment.Center,
-                                        modifier = Modifier.padding(horizontal = 3.dp),
+                                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
                                     ) {
                                         Text(
                                             text = prayer.displayName,
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontWeight = if (enabled) FontWeight.SemiBold else FontWeight.Normal,
-                                                fontSize = 10.sp,
+                                                fontSize = 10.5.sp,
+                                                letterSpacing = (-0.25).sp,
                                             ),
                                             color = if (enabled) colors.goldAccent else colors.textMuted,
                                             maxLines = 1,
@@ -543,7 +556,7 @@ fun SettingsScreen(
                 SettingsRowWithIcon(
                     icon = IslamicIcons.Reciters,
                     title = stringResource(R.string.settings_audio_quality),
-                    subtitle = "Balance mobile data and studio clarity",
+                    subtitle = "Choose audio clarity or save data",
                     trailingValue = stringResource(prefs.audioQuality.labelRes()),
                     isSelector = true,
                     onClick = { activeSheet = SettingsSheet.AUDIO_QUALITY },
@@ -562,14 +575,14 @@ fun SettingsScreen(
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
                     icon = IslamicIcons.Trash,
-                    title = "Clear temporary cache",
-                    subtitle = "Keeps saved books, bookmarks & audio intact",
+                    title = "Free up space",
+                    subtitle = "Clear extra files without losing books or audio",
                     trailingValue = cacheLabel,
                     onClick = {
                         val freed = viewModel.clearTemporaryCache()
                         cacheBytes = viewModel.measureTemporaryCacheBytes()
                         val freedMb = String.format(java.util.Locale.US, "%.1f MB", freed / (1024.0 * 1024.0))
-                        Toast.makeText(context, "Temporary cache cleared ($freedMb)", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Extra files cleared ($freedMb)", Toast.LENGTH_SHORT).show()
                     },
                 )
             }
@@ -577,18 +590,6 @@ fun SettingsScreen(
             // 7. ABOUT & SUPPORT
             SettingsGroupLabel(title = "About & Support")
             SettingsSectionCard {
-                SettingsRowWithIcon(
-                    icon = IslamicIcons.Star,
-                    title = "Hidaya Pro & Ad-Free Pass",
-                    subtitle = "Support development & remove download gates",
-                    trailingValue = when {
-                        monetizationState.isPro -> "Pro Active"
-                        monetizationState.isRewardedPassActive -> "24h Pass"
-                        else -> "₹29/mo · ₹299 lifetime"
-                    },
-                    onClick = onOpenProUpgrade,
-                )
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
                     icon = IslamicIcons.Info,
                     title = "About ${stringResource(R.string.app_name)}",
@@ -635,9 +636,8 @@ fun SettingsScreen(
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 SettingsRowWithIcon(
                     icon = IslamicIcons.Coffee,
-                    title = "Support Development",
+                    title = "Support Hidaya",
                     subtitle = "Optional contribution",
-                    trailingValue = "Support",
                     onClick = openBuyMeACoffee,
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
@@ -657,12 +657,6 @@ fun SettingsScreen(
                     icon = IslamicIcons.Lightbulb,
                     title = stringResource(R.string.settings_request_feature),
                     onClick = sendFeatureRequestEmail,
-                )
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
-                SettingsRowWithIcon(
-                    icon = IslamicIcons.RotateCcw,
-                    title = stringResource(R.string.settings_reset_defaults),
-                    onClick = { showResetConfirm = true },
                 )
             }
 
@@ -741,24 +735,27 @@ fun SettingsScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .navigationBarsPadding()
                                 .padding(horizontal = 20.dp)
-                                .padding(bottom = 12.dp),
-                            horizontalArrangement = Arrangement.Start,
+                                .padding(bottom = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(50),
+                                shape = RoundedCornerShape(14.dp),
                                 color = if (testAudioPlaying) {
                                     colors.goldAccent.copy(alpha = 0.18f)
                                 } else {
-                                    colors.primaryGreen.copy(alpha = 0.18f)
+                                    colors.surfaceHigh
                                 },
                                 border = BorderStroke(
                                     1.dp,
-                                    if (testAudioPlaying) colors.goldAccent else colors.primaryGreen,
+                                    if (testAudioPlaying) colors.goldAccent else colors.outline,
                                 ),
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .clip(RoundedCornerShape(14.dp))
                                     .clickable {
                                         if (testAudioPlaying) {
                                             com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.stopTestPreview()
@@ -793,9 +790,9 @@ fun SettingsScreen(
                                     },
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp),
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                    horizontalArrangement = Arrangement.Center,
                                 ) {
                                     Icon(
                                         imageVector = if (testAudioPlaying) IslamicIcons.BellOff else IslamicIcons.Bell,
@@ -803,11 +800,39 @@ fun SettingsScreen(
                                         tint = if (testAudioPlaying) colors.goldAccent else colors.selectedAccentText,
                                         modifier = Modifier.size(16.dp),
                                     )
+                                    Spacer(modifier = Modifier.size(6.dp))
                                     Text(
-                                        text = if (testAudioPlaying) "Stop preview" else "Test notification",
+                                        text = if (testAudioPlaying) "Stop" else "Test sound",
                                         style = MaterialTheme.typography.labelLarge,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = if (testAudioPlaying) colors.goldAccent else colors.selectedAccentText,
+                                        color = if (testAudioPlaying) colors.goldAccent else colors.textPrimary,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = colors.primaryGreen,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .defaultMinSize(minHeight = 48.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        com.bootscreen.hidaya.feature.home.PrayerReminderReceiver.stopTestPreview()
+                                        testAudioPlaying = false
+                                        activeSheet = null
+                                    },
+                            ) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                ) {
+                                    Text(
+                                        text = "Done",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = colors.onHeroPrimary,
+                                        maxLines = 1,
                                     )
                                 }
                             }

@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bootscreen.hidaya.audio.QuranAudioController
 import com.bootscreen.hidaya.data.audio.ReciterCatalog
+import com.bootscreen.hidaya.data.downloads.OfflinePackScheduler
 import com.bootscreen.hidaya.data.quran.QiraatRepository
 import com.bootscreen.hidaya.data.quran.QuranAssetImporter
 import com.bootscreen.hidaya.data.quran.QuranRiwayah
@@ -68,6 +69,7 @@ data class QuranReaderUiState(
     val isTajweedDownloaded: Boolean = false,
     val showTajweedColors: Boolean = false,
     val activeTranslationLanguage: String = "English",
+    val translationPacks: List<TranslationPack> = emptyList(),
     val arabicFontSizeSp: Int = 28,
     val elderFriendlyMode: Boolean = false,
     val selectedRiwayah: QuranRiwayah = QuranRiwayah.HAFS,
@@ -110,6 +112,7 @@ class QuranReaderViewModel @Inject constructor(
     private val qiraatRepository: QiraatRepository,
     private val recitersRepository: RecitersRepository,
     private val audioController: QuranAudioController,
+    private val packScheduler: OfflinePackScheduler,
 ) : ViewModel() {
 
     private val initialSurahArg: Int? = savedStateHandle.get<Int>("surahId")?.takeIf { it > 0 }
@@ -300,12 +303,16 @@ class QuranReaderViewModel @Inject constructor(
             else -> {
                 val surahInfo = activeSurah
                 if (surahInfo != null) {
-                    val pageLabel = if (surahInfo.startPage == surahInfo.endPage) {
-                        "Page ${surahInfo.startPage}"
+                    if (meta.mode == QuranReaderMode.BOOK) {
+                        "${surahInfo.ayahCount} ayahs  •  ${overlay.riwayah.label}"
                     } else {
-                        "Pages ${surahInfo.startPage}–${surahInfo.endPage}"
+                        val pageLabel = if (surahInfo.startPage == surahInfo.endPage) {
+                            "Page ${surahInfo.startPage}"
+                        } else {
+                            "Pages ${surahInfo.startPage}–${surahInfo.endPage}"
+                        }
+                        "${surahInfo.ayahCount} ayahs  •  $pageLabel"
                     }
-                    "${surahInfo.ayahCount} ayahs  •  $pageLabel"
                 } else {
                     overlay.riwayah.label
                 }
@@ -332,6 +339,7 @@ class QuranReaderViewModel @Inject constructor(
                 tajweedPack?.isDownloaded == true &&
                 tajweedPack.isEnabled,
             activeTranslationLanguage = activeTranslation,
+            translationPacks = meta.translations,
             arabicFontSizeSp = meta.fontSizeSp,
             elderFriendlyMode = meta.elderFriendly,
             selectedRiwayah = overlay.riwayah,
@@ -429,6 +437,25 @@ class QuranReaderViewModel @Inject constructor(
 
     fun toggleTranslation() {
         showTranslation.value = !showTranslation.value
+    }
+
+    fun selectArabicOnly() {
+        showTranslation.value = false
+    }
+
+    fun selectTranslationPack(pack: TranslationPack) {
+        viewModelScope.launch {
+            if (pack.isDownloaded || pack.isBundled) {
+                quranRepository.selectTranslationPack(pack.id)
+                showTranslation.value = true
+            } else {
+                packScheduler.enqueueTranslationDownload(pack.id, pack.resourceId)
+            }
+        }
+    }
+
+    fun setArabicFontSize(sizeSp: Int) {
+        arabicFontSizeSp.value = sizeSp.coerceIn(22, 42)
     }
 
     fun toggleTajweedColors() {

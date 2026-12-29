@@ -194,18 +194,18 @@ fun FloatingNavPill(
         Brush.verticalGradient(
             colorStops = arrayOf(
                 0.0f to Color.Transparent,
-                0.28f to colors.background.copy(alpha = 0.60f),
-                0.65f to colors.background.copy(alpha = 0.88f),
-                1.0f to colors.background.copy(alpha = 0.96f),
+                0.22f to colors.background.copy(alpha = 0.78f),
+                0.58f to colors.background.copy(alpha = 0.95f),
+                1.0f to colors.background.copy(alpha = 0.99f),
             ),
         )
     } else {
         Brush.verticalGradient(
             colorStops = arrayOf(
                 0.0f to Color.Transparent,
-                0.28f to colors.background.copy(alpha = 0.65f),
-                0.65f to colors.background.copy(alpha = 0.90f),
-                1.0f to colors.background.copy(alpha = 0.97f),
+                0.22f to colors.background.copy(alpha = 0.80f),
+                0.58f to colors.background.copy(alpha = 0.96f),
+                1.0f to colors.background.copy(alpha = 0.99f),
             ),
         )
     }
@@ -222,8 +222,8 @@ fun FloatingNavPill(
         val glassBrush = if (colors.isDark) {
             Brush.verticalGradient(
                 listOf(
-                    Color(0xFF1F3329).copy(alpha = 0.88f),
-                    Color(0xFF16251D).copy(alpha = 0.86f),
+                    Color(0xFF1F3329).copy(alpha = 0.95f),
+                    Color(0xFF16251D).copy(alpha = 0.94f),
                 ),
             )
         } else {

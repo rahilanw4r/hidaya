@@ -23,8 +23,8 @@
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_system">System</string>
-    <string name="audio_standard">Standard (64 kbps)</string>
-    <string name="audio_high">High (128 kbps)</string>
+    <string name="audio_standard">Data Saver</string>
+    <string name="audio_high">Clear</string>
     <string name="alert_sound">Sound</string>
     <string name="alert_vibrate">Vibrate</string>
     <string name="alert_silent">Silent</string>
@@ -49,7 +49,7 @@
     <string name="qa_mosques_title">Mosques</string>
     <string name="qa_mosques_sub">Nearest</string>
     <string name="qa_tools_short">Tools</string>
-    <string name="qa_tools_sub">Hijri &amp; Zakat</string>
+    <string name="qa_tools_sub">All Tools</string>
     <string name="continue_reading">Continue reading</string>
     <string name="read_the_quran">Read the Quran</string>
     <string name="quran_begin_offline">Al-Fatihah  •  Begin offline reading</string>
