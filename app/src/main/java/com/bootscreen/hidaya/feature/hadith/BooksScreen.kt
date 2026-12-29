@@ -110,9 +110,6 @@ fun BooksScreen(
         IslamicScreenHeader(
             title = stringResource(R.string.nav_books),
             subtitle = stringResource(R.string.books_subtitle),
-            actionIcon = IslamicIcons.Search,
-            actionContentDescription = stringResource(R.string.cd_search_hadith),
-            onActionClick = onOpenSearch,
         )
 
         LazyColumn(
@@ -155,7 +152,9 @@ fun BooksScreen(
                 }
             }
 
-            uiState.readingHistory?.let { history ->
+            uiState.readingHistory?.takeIf {
+                it.collectionName.isNotBlank() && it.chapterTitle.isNotBlank()
+            }?.let { history ->
                 item(key = "hadith_reading_history") {
                     Surface(
                         shape = RoundedCornerShape(18.dp),

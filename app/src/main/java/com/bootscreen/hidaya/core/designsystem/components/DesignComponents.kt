@@ -395,43 +395,8 @@ fun IslamicGeometricMotif(
     modifier: Modifier = Modifier,
     accentColor: Color = IslamicThemeTokens.colors.goldAccent,
 ) {
-    Canvas(modifier = modifier) {
-        val center = Offset(size.width * 0.84f, size.height * 0.42f)
-        val baseRadius = size.minDimension * 0.56f
-        val stroke = Stroke(width = 1.2.dp.toPx())
-
-        drawCircle(
-            color = accentColor.copy(alpha = 0.14f),
-            radius = baseRadius,
-            center = center,
-            style = stroke,
-        )
-        drawCircle(
-            color = accentColor.copy(alpha = 0.09f),
-            radius = baseRadius * 0.72f,
-            center = center,
-            style = stroke,
-        )
-
-        val side = baseRadius * 1.15f
-        val topLeft = Offset(center.x - side / 2f, center.y - side / 2f)
-        rotate(degrees = 15f, pivot = center) {
-            drawRect(
-                color = accentColor.copy(alpha = 0.13f),
-                topLeft = topLeft,
-                size = Size(side, side),
-                style = stroke,
-            )
-        }
-        rotate(degrees = 60f, pivot = center) {
-            drawRect(
-                color = accentColor.copy(alpha = 0.13f),
-                topLeft = topLeft,
-                size = Size(side, side),
-                style = stroke,
-            )
-        }
-    }
+    // Removed repeated geometric circle watermark for a cleaner, quieter surface aesthetic.
+    Spacer(modifier = modifier)
 }
 
 /**

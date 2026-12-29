@@ -949,6 +949,22 @@ object IslamicIcons {
         }
     }
 
+    val Clock: ImageVector by lazy {
+        lineIcon("Clock") {
+            strokePath {
+                moveTo(12f, 22f)
+                arcTo(10f, 10f, 0f, isMoreThanHalf = true, isPositiveArc = false, 12f, 2f)
+                arcTo(10f, 10f, 0f, isMoreThanHalf = true, isPositiveArc = false, 12f, 22f)
+                close()
+            }
+            strokePath {
+                moveTo(12f, 6f)
+                verticalLineTo(12f)
+                lineTo(16f, 14f)
+            }
+        }
+    }
+
     private fun lineIcon(
         name: String,
         content: ImageVector.Builder.() -> Unit,

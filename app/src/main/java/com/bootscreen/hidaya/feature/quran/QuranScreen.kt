@@ -89,9 +89,6 @@ fun QuranScreen(
         IslamicScreenHeader(
             title = stringResource(R.string.nav_quran),
             subtitle = stringResource(R.string.quran_subtitle),
-            actionIcon = IslamicIcons.Search,
-            actionContentDescription = stringResource(R.string.cd_search_quran),
-            onActionClick = onOpenSearch,
         )
 
         if (uiState.isImporting && uiState.surahs.isEmpty()) {
@@ -237,7 +234,7 @@ fun QuranScreen(
             }
 
             item(key = "bottom_spacer") {
-                HidayaBrandFooter()
+                Spacer(modifier = Modifier.height(com.bootscreen.hidaya.core.designsystem.components.LocalScaffoldBottomPadding.current + 16.dp))
             }
         }
     }

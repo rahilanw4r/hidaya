@@ -365,7 +365,12 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = 0.dp, bottom = 10.dp),
+                .padding(
+                    start = 20.dp,
+                    end = 20.dp,
+                    top = 0.dp,
+                    bottom = LocalScaffoldBottomPadding.current + 24.dp,
+                ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             var showMadhhabMenu by remember { mutableStateOf(false) }
@@ -752,8 +757,6 @@ fun HomeScreen(
                     }
                 },
             )
-
-            HidayaBrandFooter()
                 }
             }
         }
@@ -1426,27 +1429,6 @@ private fun HomeMenuSheetContent(
                 )
                 HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
                 HomeMenuRow(
-                    icon = IslamicIcons.Refresh,
-                    title = "Check for updates",
-                    subtitle = "Version ${BuildConfig.VERSION_NAME}",
-                    onClick = onCheckUpdates,
-                )
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
-                HomeMenuRow(
-                    icon = IslamicIcons.Send,
-                    title = "Telegram Channel",
-                    subtitle = "t.me/BootScreenLabs",
-                    onClick = onOpenTelegram,
-                )
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
-                HomeMenuRow(
-                    icon = IslamicIcons.User,
-                    title = "Developer Contact",
-                    subtitle = "Message on Telegram",
-                    onClick = onOpenSupport,
-                )
-                HorizontalDivider(color = colors.outline.copy(alpha = 0.6f))
-                HomeMenuRow(
                     icon = IslamicIcons.Coffee,
                     title = "Buy Me a Coffee",
                     subtitle = "Support Hidaya development",
@@ -1654,23 +1636,12 @@ private fun NextPrayerHeroCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .alpha(beaconAlpha)
-                                .background(gold, CircleShape),
-                        )
-                        Text(
-                            text = "UPCOMING PRAYER",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = gold,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    }
+                    Text(
+                        text = "Upcoming prayer",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = gold,
+                        fontWeight = FontWeight.SemiBold,
+                    )
 
                     Surface(
                         shape = RoundedCornerShape(50),
@@ -1782,7 +1753,6 @@ private fun QuickActionCard(
             .clickable(role = Role.Button, onClick = onClick),
         shape = MaterialTheme.shapes.large,
         color = colors.surface,
-        border = BorderStroke(1.dp, colors.outline),
         shadowElevation = 0.dp,
     ) {
         Column(

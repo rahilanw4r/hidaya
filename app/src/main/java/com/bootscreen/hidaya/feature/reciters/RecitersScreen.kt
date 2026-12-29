@@ -292,7 +292,7 @@ fun RecitersScreen(
             }
 
             item(key = "bottom_spacer") {
-                HidayaBrandFooter()
+                Spacer(modifier = Modifier.height(com.bootscreen.hidaya.core.designsystem.components.LocalScaffoldBottomPadding.current + 16.dp))
             }
         }
     }
@@ -401,7 +401,7 @@ private fun ReciterOfTheDayCard(
                         text = reciter.name,
                         style = MaterialTheme.typography.titleLarge,
                         color = onCardPrimary,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
@@ -519,7 +519,7 @@ private fun ReciterListRowCard(
                         text = reciter.name,
                         style = MaterialTheme.typography.titleMedium,
                         color = colors.textPrimary,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(

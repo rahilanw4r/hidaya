@@ -300,7 +300,12 @@ class QuranReaderViewModel @Inject constructor(
             else -> {
                 val surahInfo = activeSurah
                 if (surahInfo != null) {
-                    "${overlay.riwayah.label}  •  ${surahInfo.ayahCount} ayahs  •  Pages ${surahInfo.startPage}-${surahInfo.endPage}"
+                    val pageLabel = if (surahInfo.startPage == surahInfo.endPage) {
+                        "Page ${surahInfo.startPage}"
+                    } else {
+                        "Pages ${surahInfo.startPage}–${surahInfo.endPage}"
+                    }
+                    "${surahInfo.ayahCount} ayahs  •  $pageLabel"
                 } else {
                     overlay.riwayah.label
                 }
