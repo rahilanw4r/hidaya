@@ -74,6 +74,11 @@ class HomeViewModel @Inject constructor(
     private var lastComputedDate: LocalDate? = null
     private var lastComputedZoneId: ZoneId? = null
 
+    private val dailyCardLanguageFlow = MutableStateFlow(
+        context.getSharedPreferences("hidaya_daily_card_prefs", Context.MODE_PRIVATE)
+            .getString("language", "English") ?: "English",
+    )
+
     init {
         observePreferences()
         observeReadingProgress()
@@ -81,11 +86,6 @@ class HomeViewModel @Inject constructor(
         observePlaybackForDailyAyah()
         startCountdownTicker()
     }
-
-    private val dailyCardLanguageFlow = MutableStateFlow(
-        context.getSharedPreferences("hidaya_daily_card_prefs", Context.MODE_PRIVATE)
-            .getString("language", "English") ?: "English",
-    )
 
     fun setDailyCardLanguage(language: String) {
         dailyCardLanguageFlow.value = language
