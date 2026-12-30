@@ -46,7 +46,10 @@ class DailyAyahRepository @Inject constructor(
 
     val reminderSettings: Flow<QuranReminderSettings> = preferences.settings
 
-    suspend fun getOrCreateTodayAyah(forceNext: Boolean = false): DailyAyah? = withContext(Dispatchers.IO) {
+    suspend fun getOrCreateTodayAyah(
+        forceNext: Boolean = false,
+        overrideLanguage: String? = null,
+    ): DailyAyah? = withContext(Dispatchers.IO) {
         quranRepository.ensureInitialized()
         val today = LocalDate.now().toString()
         val snap = preferences.getSnapshot()
@@ -65,12 +68,35 @@ class DailyAyahRepository @Inject constructor(
             picked
         }
 
-        val fallbackLang = appLanguageToPackLanguage(appPrefs.appLanguage)
-        val base = quranRepository.getDailyAyahByKey(
-            ayahKey = selectedKey,
-            preferredPackId = reminderSettings.translationPackId,
-            fallbackLanguageName = fallbackLang,
-        ) ?: return@withContext null
+        val effectiveOverride = overrideLanguage ?: context
+            .getSharedPreferences("hidaya_daily_card_prefs", Context.MODE_PRIVATE)
+            .getString("language", "English")
+            ?: "English"
+
+        val base = when (effectiveOverride) {
+            "English", "Arabic only" -> quranRepository.getDailyAyahByKey(
+                ayahKey = selectedKey,
+                preferredPackId = "en_saheeh",
+                fallbackLanguageName = "English",
+            )
+            else -> {
+                val (packId, resourceId, langName, author) = dailyCardLanguageSpec(effectiveOverride)
+                val fromRoom = quranRepository.getDailyAyahByKey(
+                    ayahKey = selectedKey,
+                    preferredPackId = packId,
+                    fallbackLanguageName = langName,
+                )
+                if (fromRoom != null && !fromRoom.localizedTranslation.isNullOrBlank()) {
+                    fromRoom
+                } else {
+                    val fetched = resolveOrFetchSingleTranslation(resourceId, selectedKey)
+                    fromRoom?.copy(
+                        localizedTranslation = fetched,
+                        localizedTranslationSource = if (fetched != null) author else null,
+                    )
+                }
+            }
+        } ?: return@withContext null
 
         val translit = if (reminderSettings.showDailyAyahTransliteration) {
             resolveOrFetchTransliteration(selectedKey, snap.transliterationCache)
@@ -130,6 +156,44 @@ class DailyAyahRepository @Inject constructor(
         }.getOrNull()
         if (fetched != null) {
             preferences.cacheTransliteration(ayahKey, fetched)
+        }
+        return fetched
+    }
+
+    private fun dailyCardLanguageSpec(label: String): DailyLangSpec = when (label) {
+        "Urdu" -> DailyLangSpec("ur_jalandhari", 234, "Urdu", "Fatah Muhammad Jalandhari")
+        "Hindi" -> DailyLangSpec("hi_farooq", 122, "Hindi", "Maulana Azizul Haque al-Umari")
+        "Hinglish" -> DailyLangSpec("ur_roman", 831, "Roman Urdu", "Abul Ala Maududi")
+        "Bengali" -> DailyLangSpec("bn_taisirul", 161, "Bengali", "Taisirul Quran")
+        else -> DailyLangSpec("en_saheeh", 20, "English", "Saheeh International")
+    }
+
+    private data class DailyLangSpec(
+        val packId: String,
+        val resourceId: Int,
+        val languageName: String,
+        val author: String,
+    )
+
+    private suspend fun resolveOrFetchSingleTranslation(
+        resourceId: Int,
+        ayahKey: String,
+    ): String? {
+        val prefs = context.getSharedPreferences("hidaya_daily_trans_cache", Context.MODE_PRIVATE)
+        val cacheKey = "${resourceId}_$ayahKey"
+        prefs.getString(cacheKey, null)?.takeIf { it.isNotBlank() }?.let { return it }
+
+        val fetched = runCatching {
+            val body = TranslationDownloadWorker.fetchUrl(
+                "https://api.quran.com/api/v4/quran/translations/$resourceId?verse_key=$ayahKey",
+            )
+            val parsed = json.decodeFromString<SingleTranslitResponse>(body)
+            parsed.translations.firstOrNull()?.text
+                ?.let { QuranTextParser.cleanTranslationText(it) }
+                ?.takeIf { it.isNotBlank() }
+        }.getOrNull()
+        if (fetched != null) {
+            prefs.edit().putString(cacheKey, fetched).apply()
         }
         return fetched
     }

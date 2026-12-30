@@ -242,6 +242,9 @@ fun QuranReaderScreen(
 
             when (uiState.mode) {
                 QuranReaderMode.AYAH -> {
+                    val isRtlTranslation = uiState.activeTranslationLanguage.equals("Urdu", ignoreCase = true) ||
+                        uiState.activeTranslationLanguage.equals("Persian", ignoreCase = true) ||
+                        uiState.activeTranslationLanguage.equals("Arabic", ignoreCase = true)
                     LazyColumn(
                         state = listState,
                         modifier = Modifier
@@ -273,6 +276,7 @@ fun QuranReaderScreen(
                                         isSurahPlaying = isSurahPlaying,
                                         elderFriendlyMode = uiState.elderFriendlyMode,
                                         showTranslation = uiState.showTranslation,
+                                        isRtlTranslation = isRtlTranslation,
                                         showTajweedColors = uiState.showTajweedColors,
                                         arabicFontSizeSp = uiState.arabicFontSizeSp,
                                         onPlayRecitation = { viewModel.togglePlayRecitation(ayah.surahId) },
@@ -317,6 +321,9 @@ fun QuranReaderScreen(
                         initialSurahId = uiState.activeSurahId,
                         initialAyahNumber = uiState.initialTargetAyahNumber,
                         showTranslation = uiState.showTranslation,
+                        isRtlTranslation = uiState.activeTranslationLanguage.equals("Urdu", ignoreCase = true) ||
+                            uiState.activeTranslationLanguage.equals("Persian", ignoreCase = true) ||
+                            uiState.activeTranslationLanguage.equals("Arabic", ignoreCase = true),
                         arabicFontSizeSp = uiState.arabicFontSizeSp,
                         activePlaybackSurahId = uiState.activePlaybackSurahId,
                         activeRecitedAyahNumber = uiState.activeRecitedAyahNumber,
@@ -1035,6 +1042,7 @@ private fun QuranBookPagerView(
     initialSurahId: Int,
     initialAyahNumber: Int,
     showTranslation: Boolean,
+    isRtlTranslation: Boolean,
     arabicFontSizeSp: Int,
     activePlaybackSurahId: Int?,
     activeRecitedAyahNumber: Int?,
@@ -1135,6 +1143,7 @@ private fun QuranBookPagerView(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                         Box(modifier = Modifier.fillMaxSize()) {
+                            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                             Box(
                                 modifier = Modifier
                                     .fillMaxHeight()
@@ -1238,15 +1247,21 @@ private fun QuranBookPagerView(
                                             )
                                         }
                                         if (showTranslation) {
-                                            Text(
-                                                text = "${ayah.ayahNumber}. ${ayah.translationText}",
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = colors.textMuted,
-                                            )
+                                            CompositionLocalProvider(
+                                                LocalLayoutDirection provides if (isRtlTranslation) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                                            ) {
+                                                Text(
+                                                    text = "${ayah.ayahNumber}. ${ayah.translationText}",
+                                                    style = MaterialTheme.typography.bodyMedium,
+                                                    color = colors.textMuted,
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                )
+                                            }
                                         }
                                         HorizontalDivider(color = colors.outline.copy(alpha = 0.35f))
                                     }
                                 }
+                            }
                             }
                         }
                     }
@@ -1272,7 +1287,7 @@ private fun QuranBookPagerView(
                     },
                 )
                 Text(
-                    text = "Page ${pagerState.currentPage + 1} / ${bookPages.size}",
+                    text = "Page ${bookPages.size} / ${pagerState.currentPage + 1}",
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.textMuted,
                 )
@@ -1427,6 +1442,7 @@ private fun MushafPagerView(
                     border = BorderStroke(1.5.dp, colors.goldAccent.copy(alpha = 0.45f)),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1498,6 +1514,7 @@ private fun MushafPagerView(
                             }
                         }
                     }
+                    }
                 }
 
                 if (showLoadedData && pageLines.isEmpty()) {
@@ -1552,7 +1569,7 @@ private fun MushafPagerView(
                     },
                 )
                 Text(
-                    text = "Page ${pagerState.currentPage + 1} / 604",
+                    text = "Page 604 / ${pagerState.currentPage + 1}",
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.textMuted,
                 )
@@ -1664,6 +1681,7 @@ private fun AyahCard(
     isSurahPlaying: Boolean,
     elderFriendlyMode: Boolean,
     showTranslation: Boolean,
+    isRtlTranslation: Boolean = false,
     showTajweedColors: Boolean,
     arabicFontSizeSp: Int,
     onPlayRecitation: () -> Unit,
@@ -1748,11 +1766,16 @@ private fun AyahCard(
             }
 
             if (showTranslation) {
-                Text(
-                    text = ayah.translationText,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = colors.textMuted,
-                )
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (isRtlTranslation) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                ) {
+                    Text(
+                        text = ayah.translationText,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = colors.textMuted,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
 
             Row(
