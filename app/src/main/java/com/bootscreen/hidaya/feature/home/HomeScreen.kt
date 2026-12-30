@@ -924,6 +924,7 @@ fun HomeScreen(
                                     .clickable {
                                         dailyCardLang = lang
                                         dailyCardPrefs.edit().putString("language", lang).apply()
+                                        viewModel.setDailyCardLanguage(lang)
                                         showDailyLanguageSheet = false
                                     },
                             ) {
@@ -1990,9 +1991,11 @@ private fun QuickActionCard(
     ) {
         Column(
             modifier = Modifier
+                .fillMaxWidth()
                 .defaultMinSize(minHeight = 72.dp)
-                .padding(horizontal = 7.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+                .padding(horizontal = 6.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
         ) {
             Surface(
                 shape = RoundedCornerShape(8.dp),
@@ -2007,27 +2010,34 @@ private fun QuickActionCard(
                         .size(15.dp),
                 )
             }
-            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(1.dp),
+            ) {
                 Text(
                     text = label,
                     style = MaterialTheme.typography.titleSmall.copy(
-                        fontSize = 14.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = (-0.2).sp,
+                        letterSpacing = (-0.25).sp,
                     ),
                     color = colors.textPrimary,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     maxLines = 1,
                     softWrap = false,
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.labelSmall.copy(
-                        fontSize = 11.sp,
-                        letterSpacing = (-0.25).sp,
+                        fontSize = 12.sp,
+                        letterSpacing = (-0.3).sp,
                     ),
                     color = colors.textMuted,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     maxLines = 1,
                     softWrap = false,
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

@@ -82,9 +82,27 @@ class HomeViewModel @Inject constructor(
         startCountdownTicker()
     }
 
+    private val dailyCardLanguageFlow = MutableStateFlow(
+        context.getSharedPreferences("hidaya_daily_card_prefs", Context.MODE_PRIVATE)
+            .getString("language", "English") ?: "English",
+    )
+
+    fun setDailyCardLanguage(language: String) {
+        dailyCardLanguageFlow.value = language
+        viewModelScope.launch {
+            val ayah = withContext(Dispatchers.IO) {
+                dailyAyahRepository.getOrCreateTodayAyah(forceNext = false, overrideLanguage = language)
+            }
+            _uiState.update { it.copy(dailyAyah = ayah) }
+        }
+    }
+
     fun refreshDailyAyah() {
         viewModelScope.launch {
-            val ayah = dailyAyahRepository.getOrCreateTodayAyah(forceNext = true)
+            val ayah = dailyAyahRepository.getOrCreateTodayAyah(
+                forceNext = true,
+                overrideLanguage = dailyCardLanguageFlow.value,
+            )
             _uiState.update { it.copy(dailyAyah = ayah) }
         }
     }
@@ -139,13 +157,14 @@ class HomeViewModel @Inject constructor(
             combine(
                 preferencesRepository.preferences.map { it.appLanguage }.distinctUntilChanged(),
                 dailyAyahRepository.reminderSettings.map { it.translationPackId }.distinctUntilChanged(),
+                dailyCardLanguageFlow,
                 quranRepository.observeBookmarks().map { list -> list.map { it.ayahKey } }.distinctUntilChanged(),
                 quranRepository.observeTranslationPacks().map { packs ->
                     packs.filter { it.isDownloaded }.map { it.id }
                 }.distinctUntilChanged(),
-            ) { _, _, _, _ -> Unit }.collect {
+            ) { _, _, selectedLang, _, _ -> selectedLang }.collect { selectedLang ->
                 val ayah = withContext(Dispatchers.IO) {
-                    dailyAyahRepository.getOrCreateTodayAyah(forceNext = false)
+                    dailyAyahRepository.getOrCreateTodayAyah(forceNext = false, overrideLanguage = selectedLang)
                 }
                 _uiState.update { it.copy(dailyAyah = ayah) }
             }
