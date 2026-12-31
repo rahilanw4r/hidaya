@@ -53,6 +53,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.bootscreen.hidaya.core.designsystem.components.HidayaCategoryChip
 import com.bootscreen.hidaya.core.designsystem.components.HidayaDuaCard
+import com.bootscreen.hidaya.core.designsystem.components.HidayaEmptyState
+import com.bootscreen.hidaya.core.designsystem.components.HidayaErrorState
 import com.bootscreen.hidaya.core.designsystem.components.HidayaLoadingState
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
@@ -73,6 +75,7 @@ data class SukoonUiState(
     val isLoading: Boolean = true,
     val groups: List<SukoonEmotionGroup> = emptyList(),
     val selectedEmotionId: String = "anxiety",
+    val errorMessage: String? = null,
 ) {
     val activeGroup: SukoonEmotionGroup?
         get() = groups.firstOrNull { it.emotionId == selectedEmotionId } ?: groups.firstOrNull()
@@ -87,16 +90,38 @@ class SukoonViewModel @Inject constructor(
     val uiState: StateFlow<SukoonUiState> = _uiState.asStateFlow()
 
     init {
+        loadEmotions()
+    }
+
+    fun loadEmotions() {
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
-            val loaded = toolsRepository.loadSukoonEmotions()
-            _uiState.update {
-                it.copy(
-                    isLoading = false,
-                    groups = loaded,
-                    selectedEmotionId = loaded.firstOrNull()?.emotionId ?: "anxiety",
-                )
-            }
+            runCatching { toolsRepository.loadSukoonEmotions() }
+                .onSuccess { loaded ->
+                    _uiState.update { state ->
+                        val keepSelected = loaded.any { it.emotionId == state.selectedEmotionId }
+                        state.copy(
+                            isLoading = false,
+                            groups = loaded,
+                            errorMessage = null,
+                            selectedEmotionId = if (keepSelected) state.selectedEmotionId
+                            else (loaded.firstOrNull()?.emotionId ?: "anxiety"),
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = err.message ?: "Unable to load duas right now.",
+                        )
+                    }
+                }
         }
+    }
+
+    fun retry() {
+        loadEmotions()
     }
 
     fun selectEmotion(emotionId: String) {
@@ -131,71 +156,106 @@ fun SukoonScreen(
             onNavigationClick = onBack,
         )
 
-        if (uiState.isLoading) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                HidayaLoadingState(message = "Loading duas…")
+        when {
+            uiState.isLoading -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    HidayaLoadingState(message = "Loading duas…")
+                }
             }
-        } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                uiState.groups.forEach { group ->
-                    HidayaCategoryChip(
-                        label = group.emotion,
-                        selected = group.emotionId == uiState.activeGroup?.emotionId,
-                        onClick = { viewModel.selectEmotion(group.emotionId) },
+            uiState.errorMessage != null -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    HidayaErrorState(
+                        title = "Couldn't load duas",
+                        message = uiState.errorMessage ?: "Please try again.",
+                        icon = IslamicIcons.Info,
+                        retryLabel = "Retry",
+                        onRetry = viewModel::retry,
                     )
                 }
             }
-
-            val group = uiState.activeGroup
-            if (group != null) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+            uiState.groups.isEmpty() -> {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    HidayaEmptyState(
+                        icon = IslamicIcons.Moon,
+                        title = "No duas available",
+                        message = "There are no emotion collections loaded right now.",
+                        actionLabel = "Reload",
+                        onAction = viewModel::retry,
+                    )
+                }
+            }
+            else -> {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    item(key = "emotion_banner") {
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = colors.deepGreen,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 18.dp, vertical = 16.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                    uiState.groups.forEach { group ->
+                        HidayaCategoryChip(
+                            label = group.emotion,
+                            selected = group.emotionId == uiState.activeGroup?.emotionId,
+                            onClick = { viewModel.selectEmotion(group.emotionId) },
+                        )
+                    }
+                }
+
+                val group = uiState.activeGroup
+                if (group != null) {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        item(key = "emotion_banner") {
+                            Surface(
+                                shape = RoundedCornerShape(20.dp),
+                                color = colors.deepGreen,
+                                modifier = Modifier.fillMaxWidth(),
                             ) {
-                                Text(
-                                    text = "Feeling ${group.emotion}",
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = colors.onHeroGold,
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 18.dp, vertical = 16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        text = "Feeling ${group.emotion}",
+                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                        color = colors.onHeroGold,
+                                    )
+                                    Text(
+                                        text = group.subtitle,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = colors.onHeroPrimary,
+                                    )
+                                }
+                            }
+                        }
+
+                        if (group.duas.isEmpty()) {
+                            item(key = "empty_group_duas") {
+                                HidayaEmptyState(
+                                    icon = IslamicIcons.Moon,
+                                    title = "No duas in this category",
+                                    message = "Try selecting another emotion category above.",
                                 )
-                                Text(
-                                    text = group.subtitle,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = colors.onHeroPrimary,
+                            }
+                        } else {
+                            items(group.duas, key = { it.id }) { dua ->
+                                HidayaDuaCard(
+                                    title = dua.title,
+                                    arabic = dua.arabic,
+                                    transliteration = dua.transliteration,
+                                    translation = dua.translation,
+                                    note = dua.reflection,
+                                    source = dua.source,
+                                    onCopy = { copySukoonDua(context, dua) },
+                                    onShare = { shareSukoonDua(context, dua) },
                                 )
                             }
                         }
-                    }
-
-                    items(group.duas, key = { it.id }) { dua ->
-                        HidayaDuaCard(
-                            title = dua.title,
-                            arabic = dua.arabic,
-                            transliteration = dua.transliteration,
-                            translation = dua.translation,
-                            note = dua.reflection,
-                            source = dua.source,
-                            onCopy = { copySukoonDua(context, dua) },
-                            onShare = { shareSukoonDua(context, dua) },
-                        )
                     }
                 }
             }

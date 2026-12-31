@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -172,10 +173,11 @@ fun SalahGuideScreen(
     }
     val activeGuide = guides.firstOrNull { it.id == selectedGuideId } ?: guides.first()
 
-    // Interactive step walkthrough state
-    var stepIndex by remember(activeGuide.id) { mutableIntStateOf(0) }
+    // Interactive step walkthrough state — strictly clamped to valid bounds
+    var stepIndex by rememberSaveable(activeGuide.id) { mutableIntStateOf(0) }
     val steps = SalahGuideCatalog.STANDARD_RAKAH_STEPS
-    val currentStep = steps[stepIndex.coerceIn(steps.indices)]
+    val safeStepIndex = stepIndex.coerceIn(0, steps.lastIndex.coerceAtLeast(0))
+    val currentStep = steps[safeStepIndex]
     val nightWindow = initialGuideData.second
 
     var editingJummah by remember { mutableStateOf(false) }
@@ -426,13 +428,13 @@ fun SalahGuideScreen(
                                 color = colors.textPrimary,
                             )
                             Text(
-                                text = "Step ${stepIndex + 1} / ${steps.size}",
+                                text = "Step ${safeStepIndex + 1} / ${steps.size}",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = colors.selectedAccentText,
                             )
                         }
                         LinearProgressIndicator(
-                            progress = { (stepIndex + 1).toFloat() / steps.size.toFloat() },
+                            progress = { (safeStepIndex + 1).toFloat() / steps.size.toFloat() },
                             color = colors.primaryGreen,
                             trackColor = colors.surfaceHigh,
                             modifier = Modifier.fillMaxWidth(),
@@ -472,24 +474,25 @@ fun SalahGuideScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             OutlinedButton(
-                                onClick = { if (stepIndex > 0) stepIndex-- },
-                                enabled = stepIndex > 0,
+                                onClick = { stepIndex = (safeStepIndex - 1).coerceAtLeast(0) },
+                                enabled = safeStepIndex > 0,
                                 border = BorderStroke(1.dp, colors.outline),
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text("Previous", color = colors.textPrimary)
+                                Text("Previous", color = if (safeStepIndex > 0) colors.textPrimary else colors.textMuted)
                             }
                             Button(
                                 onClick = {
-                                    stepIndex = if (stepIndex < steps.lastIndex) stepIndex + 1 else 0
+                                    stepIndex = (safeStepIndex + 1).coerceAtMost(steps.lastIndex)
                                 },
+                                enabled = safeStepIndex < steps.lastIndex,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = colors.primaryGreen,
                                     contentColor = colors.onHeroPrimary,
                                 ),
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text(if (stepIndex < steps.lastIndex) "Next Step" else "Restart")
+                                Text("Next Step")
                             }
                         }
                     }
