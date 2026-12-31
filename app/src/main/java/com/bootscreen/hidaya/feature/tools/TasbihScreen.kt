@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -50,6 +52,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -212,9 +215,10 @@ fun TasbihScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterVertically),
         ) {
             val selectPreset: (Int) -> Unit = { index ->
                 selectedPresetIndex = index
@@ -231,9 +235,10 @@ fun TasbihScreen(
                     color = if (selected) colors.deepGreen else colors.surface,
                     border = BorderStroke(1.dp, if (selected) colors.primaryGreen else colors.outline),
                     modifier = modifier
-                        .defaultMinSize(minHeight = 40.dp)
+                        .defaultMinSize(minHeight = 48.dp)
                         .clip(RoundedCornerShape(50))
-                        .clickable { selectPreset(index) },
+                        .semantics { this.selected = selected }
+                        .clickable(role = Role.Tab) { selectPreset(index) },
                 ) {
                     Box(
                         contentAlignment = Alignment.Center,
@@ -308,7 +313,11 @@ fun TasbihScreen(
                         .clip(CircleShape)
                         .clickable(role = Role.Button, onClick = onTapCounter)
                         .semantics {
-                            contentDescription = "Tap to count dhikr. Current count $count"
+                            contentDescription = if (targetCount > 0) {
+                                "Tap to count dhikr. Current count $count of $targetCount"
+                            } else {
+                                "Tap to count dhikr. Current count $count"
+                            }
                         },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -387,12 +396,14 @@ fun TasbihScreen(
                                     if (selected) colors.primaryGreen else colors.outline,
                                 ),
                                 modifier = Modifier
-                                    .defaultMinSize(minWidth = 64.dp, minHeight = 42.dp)
+                                    .defaultMinSize(minWidth = 64.dp, minHeight = 48.dp)
                                     .clip(RoundedCornerShape(50))
-                                    .clickable {
+                                    .semantics { this.selected = selected }
+                                    .clickable(role = Role.Tab) {
                                         targetCount = target
                                         if (target > 0 && count >= target) {
-                                            count = 0
+                                            cycles += count / target
+                                            count %= target
                                         }
                                         persist()
                                     },

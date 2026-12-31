@@ -22,6 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -48,9 +51,10 @@ fun HidayaCategoryChip(
         shape = RoundedCornerShape(50),
         color = if (selected) colors.deepGreen else colors.surface,
         modifier = modifier
-            .defaultMinSize(minHeight = 40.dp)
+            .defaultMinSize(minHeight = 44.dp)
             .clip(RoundedCornerShape(50))
-            .clickable(onClick = onClick),
+            .semantics { this.selected = selected }
+            .clickable(role = Role.Tab, onClick = onClick),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -114,8 +118,6 @@ fun HidayaDuaCard(
                                 text = title,
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                                 color = colors.selectedAccentText,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
                             )
                         }
                         if (badge.isNotBlank()) {
@@ -200,8 +202,6 @@ fun HidayaDuaCard(
                     text = source,
                     style = MaterialTheme.typography.labelSmall,
                     color = colors.textMuted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .weight(1f)
                         .padding(end = 8.dp),
