@@ -1,8 +1,8 @@
+<h1 align="center"><img src=".github/assets/header.svg" width="100%" alt="Hidaya: Prayer times, Qibla and Quran" /></h1>
+
 <div align="center">
 
-<img src="docs/play_store_icon_512.png" alt="Hidaya App Icon" width="112" height="112" />
 
-# Hidaya
 
 **Calm, offline-first Islamic worship companion for Android.**  
 Developed by **BootScreen Labs**
@@ -22,6 +22,22 @@ Developed by **BootScreen Labs**
 </div>
 
 ---
+
+## Start here
+
+**Use it**
+
+1. Download the APK from the [latest release](https://github.com/rahilanw4r/hidaya/releases/latest).
+2. Open it and allow installs from your browser if Android asks.
+3. Or install it from [Google Play](https://play.google.com/store/apps/details?id=com.bootscreen.hidaya).
+
+**Get the code**
+
+```bash
+git clone https://github.com/rahilanw4r/hidaya.git
+cd hidaya
+./gradlew assembleDebug   # on Windows: gradlew.bat assembleDebug
+```
 
 ## About Hidaya
 
@@ -200,10 +216,8 @@ Want to learn from or fork Hidaya for your own Android project? Follow these ste
 - **Support Development:** [Buy Me a Coffee](https://buymeacoffee.com/RahilAnwar)
 - **Email:** [bootsreencircle@gmail.com](mailto:bootsreencircle@gmail.com)
 
----
+## License
 
-<div align="center">
+MIT. See [LICENSE](LICENSE).
 
-Developed by **Rahil Anwar** · **BootScreen Labs** · © 2026 Hidaya
-
-</div>
+<p align="center"><img src=".github/assets/footer.svg" width="100%" alt="Made by Rahil Anwar" /></p>
