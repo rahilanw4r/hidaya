@@ -22,12 +22,12 @@ class ToolsScreensStateTest {
         val morning = AdhkarItem(
             id = "m1", title = "Morning Praise", arabic = "سُبْحَانَ اللَّهِ",
             transliteration = "SubhanAllah", translation = "Glory be to Allah",
-            repeatCount = 3, source = "Sahih Muslim",
+            notes = "", repeatCount = 3, benefit = "", source = "Sahih Muslim",
         )
         val evening = AdhkarItem(
             id = "e1", title = "Evening Protection", arabic = "أَعُوذُ بِكَلِمَاتِ اللَّهِ",
             transliteration = "A'udhu bi kalimatillah", translation = "I seek refuge",
-            repeatCount = 3, source = "Sahih Muslim",
+            notes = "", repeatCount = 3, benefit = "", source = "Sahih Muslim",
         )
         val state = AdhkarUiState(
             isLoading = false,
