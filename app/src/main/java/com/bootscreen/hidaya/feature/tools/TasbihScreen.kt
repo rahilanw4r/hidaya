@@ -254,22 +254,27 @@ fun TasbihScreen(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PresetPill(0, Modifier.fillMaxWidth())
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    PresetPill(0, Modifier.weight(1f))
                     PresetPill(1, Modifier.weight(1f))
-                    PresetPill(2, Modifier.weight(1f))
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    PresetPill(2, Modifier.weight(1f))
                     PresetPill(3, Modifier.weight(1f))
-                    PresetPill(4, Modifier.weight(1f))
                 }
-                PresetPill(5, Modifier.fillMaxWidth())
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PresetPill(4, Modifier.weight(1f))
+                    PresetPill(5, Modifier.weight(1f))
+                }
             }
 
             Column(

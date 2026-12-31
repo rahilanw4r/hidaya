@@ -51,7 +51,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.bootscreen.hidaya.core.designsystem.components.IslamicGeometricMotif
+import com.bootscreen.hidaya.core.designsystem.components.HidayaCategoryChip
+import com.bootscreen.hidaya.core.designsystem.components.HidayaDuaCard
+import com.bootscreen.hidaya.core.designsystem.components.HidayaLoadingState
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.ArabicTypography
@@ -131,7 +133,7 @@ fun SukoonScreen(
 
         if (uiState.isLoading) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = colors.primaryGreen)
+                HidayaLoadingState(message = "Loading duas…")
             }
         } else {
             Row(
@@ -142,29 +144,10 @@ fun SukoonScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 uiState.groups.forEach { group ->
-                    val selected = group.emotionId == uiState.activeGroup?.emotionId
-                    FilterChip(
-                        selected = selected,
+                    HidayaCategoryChip(
+                        label = group.emotion,
+                        selected = group.emotionId == uiState.activeGroup?.emotionId,
                         onClick = { viewModel.selectEmotion(group.emotionId) },
-                        label = {
-                            Text(
-                                text = group.emotion,
-                                maxLines = 1,
-                                softWrap = false,
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = colors.deepGreen,
-                            selectedLabelColor = colors.onHeroPrimary,
-                            containerColor = colors.surface,
-                            labelColor = colors.textMuted,
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = selected,
-                            borderColor = colors.outline,
-                            selectedBorderColor = colors.deepGreen,
-                        ),
                     )
                 }
             }
@@ -174,57 +157,42 @@ fun SukoonScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     item(key = "emotion_banner") {
-                        val bannerShape = RoundedCornerShape(20.dp)
                         Surface(
-                            shape = bannerShape,
+                            shape = RoundedCornerShape(20.dp),
                             color = colors.deepGreen,
-                            border = BorderStroke(
-                                1.dp,
-                                if (colors.isDark) colors.onHeroGold.copy(alpha = 0.35f) else colors.primaryGreen.copy(alpha = 0.25f),
-                            ),
-                            shadowElevation = 0.dp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(bannerShape),
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Box(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(bannerShape),
+                                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                IslamicGeometricMotif(
-                                    accentColor = colors.onHeroGold.copy(alpha = 0.14f),
-                                    modifier = Modifier
-                                        .size(110.dp)
-                                        .align(Alignment.TopEnd),
+                                Text(
+                                    text = "Feeling ${group.emotion}",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = colors.onHeroGold,
                                 )
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = 20.dp, vertical = 18.dp),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                                ) {
-                                    Text(
-                                        text = "Feeling ${group.emotion}",
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                        color = colors.onHeroGold,
-                                    )
-                                    Text(
-                                        text = group.subtitle,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = colors.onHeroPrimary,
-                                    )
-                                }
+                                Text(
+                                    text = group.subtitle,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = colors.onHeroPrimary,
+                                )
                             }
                         }
                     }
 
                     items(group.duas, key = { it.id }) { dua ->
-                        SukoonDuaCard(
-                            dua = dua,
+                        HidayaDuaCard(
+                            title = dua.title,
+                            arabic = dua.arabic,
+                            transliteration = dua.transliteration,
+                            translation = dua.translation,
+                            note = dua.reflection,
+                            source = dua.source,
                             onCopy = { copySukoonDua(context, dua) },
                             onShare = { shareSukoonDua(context, dua) },
                         )

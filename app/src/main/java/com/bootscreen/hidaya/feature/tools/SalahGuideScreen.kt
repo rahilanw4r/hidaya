@@ -48,6 +48,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import com.bootscreen.hidaya.core.designsystem.components.HidayaCategoryChip
 import com.bootscreen.hidaya.core.designsystem.components.IslamicScreenHeader
 import com.bootscreen.hidaya.core.designsystem.icons.IslamicIcons
 import com.bootscreen.hidaya.core.theme.ArabicTypography
@@ -201,36 +202,17 @@ fun SalahGuideScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .horizontalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = 2.dp, bottom = 2.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             guides.forEach { guide ->
-                val selected = guide.id == activeGuide.id
-                FilterChip(
-                    selected = selected,
+                HidayaCategoryChip(
+                    label = if (guide.id == "jummah" && isFriday) "Jummah (Today)" else guide.title,
+                    selected = guide.id == activeGuide.id,
                     onClick = {
                         userManuallySelected = true
                         selectedGuideId = guide.id
                     },
-                    label = {
-                        Text(
-                            text = if (guide.id == "jummah" && isFriday) "Jummah (Today)" else guide.title,
-                            maxLines = 1,
-                            softWrap = false,
-                        )
-                    },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = colors.deepGreen,
-                        selectedLabelColor = colors.onHeroPrimary,
-                        containerColor = colors.surface,
-                        labelColor = colors.textMuted,
-                    ),
-                    border = FilterChipDefaults.filterChipBorder(
-                        enabled = true,
-                        selected = selected,
-                        borderColor = colors.outline,
-                        selectedBorderColor = colors.deepGreen,
-                    ),
                 )
             }
         }
